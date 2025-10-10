@@ -1,8 +1,9 @@
-package labyrinthe.vue;
+package labyrinthe;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import labyrinthe.vue.MazeView;
 
 public class App extends Application {
     @Override

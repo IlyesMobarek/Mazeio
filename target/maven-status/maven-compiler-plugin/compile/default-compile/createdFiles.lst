@@ -1,0 +1,6 @@
+labyrinthe/modele/Game.class
+labyrinthe/modele/Player.class
+labyrinthe/modele/MazeGenerator.class
+labyrinthe/modele/Position.class
+labyrinthe/modele/MazeCanvas.class
+labyrinthe/modele/Maze.class
