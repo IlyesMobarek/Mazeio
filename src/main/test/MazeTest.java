@@ -1,11 +1,15 @@
-package labyrinthe.modele;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+import labyrinthe.modele.Maze;
+import labyrinthe.modele.MazeGenerator;
+import labyrinthe.modele.Player;
+import labyrinthe.modele.Position;
+import org.junit.jupiter.api.*;
 
 import java.util.LinkedList;
 import java.util.Queue;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 
 /**
  * Tests unitaires pour la génération et le fonctionnement du labyrinthe.
