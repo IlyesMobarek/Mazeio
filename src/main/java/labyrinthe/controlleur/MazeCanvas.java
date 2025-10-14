@@ -1,8 +1,11 @@
-package labyrinthe.modele;
+package labyrinthe.controlleur;
 
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
+import labyrinthe.modele.Maze;
+import labyrinthe.modele.Player;
+import labyrinthe.modele.Position;
 
 public class MazeCanvas extends Canvas {
 

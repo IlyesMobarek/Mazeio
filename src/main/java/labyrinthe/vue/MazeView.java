@@ -9,6 +9,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.layout.*;
 import javafx.scene.text.Text;
 import javafx.util.Duration;
+import labyrinthe.controlleur.MazeCanvas;
 import labyrinthe.modele.*;
 
 public class MazeView extends BorderPane {

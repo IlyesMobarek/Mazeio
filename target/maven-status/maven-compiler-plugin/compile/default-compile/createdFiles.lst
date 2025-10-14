@@ -4,5 +4,6 @@ labyrinthe/App.class
 labyrinthe/modele/MazeGenerator.class
 labyrinthe/modele/Position.class
 labyrinthe/modele/MazeCanvas.class
+labyrinthe/modele/Profil.class
 labyrinthe/vue/MazeView.class
 labyrinthe/modele/Maze.class
