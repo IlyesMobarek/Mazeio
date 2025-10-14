@@ -7,7 +7,7 @@ public class Profil {
     private int niveauIndex;
 
 
-    public Game(String nom, int mondeIndex, int niveauIndex) {
+    public Profil(String nom, int mondeIndex, int niveauIndex) {
         this.nom = nom;
         this.mondeIndex = mondeIndex;
         this.niveauIndex = niveauIndex;
