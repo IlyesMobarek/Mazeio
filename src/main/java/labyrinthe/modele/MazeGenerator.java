@@ -10,9 +10,15 @@ public class MazeGenerator {
         wallPercent = Math.max(0, Math.min(100, wallPercent));
 
         boolean[][] free = new boolean[height][width];
-        Position entry = new Position(0, 0);
-        Position exit  = new Position(width - 1, height - 1);
-
+        Position entry;
+        Position exit;
+        if(rnd.nextInt(2) == 0){
+            entry = new Position(0, rnd.nextInt(height));
+            exit  = new Position(width-1, rnd.nextInt(height));
+        }else {
+            entry = new Position(rnd.nextInt(width), 0);
+            exit = new Position(rnd.nextInt(width), height-1);
+        }
         List<Position> path = buildPathDFS(width, height, entry, exit);
 
         Set<Position> pathSet = new HashSet<>(path);
