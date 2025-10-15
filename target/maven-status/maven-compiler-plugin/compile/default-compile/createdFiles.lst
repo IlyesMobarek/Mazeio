@@ -1,9 +1,9 @@
 labyrinthe/modele/Game.class
 labyrinthe/modele/Player.class
 labyrinthe/modele/Position.class
-labyrinthe/modele/Profil.class
 labyrinthe/vue/Menu.class
 labyrinthe/vue/MazeView.class
+labyrinthe/modele/Profil.class
 labyrinthe/App.class
 labyrinthe/modele/MazeGenerator.class
 labyrinthe/controlleur/MazeCanvas.class

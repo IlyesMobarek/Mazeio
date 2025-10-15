@@ -47,7 +47,7 @@ public class Menu extends StackPane {
         quitBtn.getStyleClass().add("menu-btn");
 
         libreBtn.setOnAction(e -> {
-            MazeView mazeView = new MazeView();
+            MazeView mazeView = new MazeView(true);
             Scene mazeScene = new Scene(mazeView, 900, 700);
             stage.setScene(mazeScene);
             stage.setTitle("Mode Libre");
@@ -57,9 +57,12 @@ public class Menu extends StackPane {
 
         progressionBtn.setOnAction(e -> {
             Alert a = new Alert(Alert.AlertType.INFORMATION);
-            a.setHeaderText("Mode Progressif");
-            a.setContentText("Ce mode n’est pas encore implémenté. Revenez après le Jalon 2.");
-            a.showAndWait();
+            MazeView mazeView = new MazeView(false);
+            Scene mazeScene = new Scene(mazeView, 900, 700);
+            stage.setScene(mazeScene);
+            stage.setTitle("Mode Libre");
+            stage.setFullScreen(true);
+            stage.setFullScreenExitHint("");
         });
 
         quitBtn.setOnAction(e -> stage.close());
