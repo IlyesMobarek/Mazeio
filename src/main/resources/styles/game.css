@@ -1,0 +1,42 @@
+/* HUD (barre paramètres) */
+.hud {
+    -fx-background-color: rgba(0,0,0,0.45);
+    -fx-background-radius: 14;
+    -fx-padding: 10 12;
+    -fx-border-color: rgba(255,212,0,0.85);
+    -fx-border-radius: 14;
+    -fx-border-width: 1.2;
+}
+
+/* Labels et textes clairs avec petite ombre */
+.label, .text, .footer {
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 6, 0.3, 0, 2);
+}
+
+/* Bouton thème jaune */
+.button {
+    -fx-background-color:
+        linear-gradient(#ffd400, #ffcc00),
+        radial-gradient(center 50% 0%, radius 100%, rgba(255,255,255,0.35), rgba(255,255,255,0));
+    -fx-text-fill: #1e1e1e;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12;
+    -fx-padding: 8 14;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 8, 0.25, 0, 3);
+    -fx-cursor: hand;
+}
+.button:hover { -fx-scale-x: 1.03; -fx-scale-y: 1.03; }
+.button:pressed { -fx-scale-x: 0.98; -fx-scale-y: 0.98; }
+
+/* Footer (temps + statut) */
+.footer {
+    -fx-padding: 8 12;
+}
+
+/* Canvas contour léger pour bien le détacher */
+.maze-canvas {
+    -fx-border-color: rgba(255,212,0,0.8);
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+}

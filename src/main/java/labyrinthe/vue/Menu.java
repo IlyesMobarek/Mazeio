@@ -14,21 +14,19 @@ import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+import java.net.URL;
+
 public class Menu extends StackPane {
 
-    private final Stage stage;
-
     public Menu(Stage stage) {
-        this.stage = stage;
-
-        Image bg = new Image(getClass().getResource("/images/fullground.png").toExternalForm(), false);
+        Image bg = new Image(must("/images/fullground.png").toExternalForm(), false);
         ImageView bgView = new ImageView(bg);
         bgView.setPreserveRatio(false);
         bgView.setSmooth(true);
         bgView.fitWidthProperty().bind(widthProperty());
         bgView.fitHeightProperty().bind(heightProperty());
 
-        Image logoImg = new Image(getClass().getResource("/images/logo.png").toExternalForm(), 300, 120, true, true);
+        Image logoImg = new Image(must("/images/logo.png").toExternalForm(), 300, 120, true, true);
         ImageView logo = new ImageView(logoImg);
         logo.setFitWidth(300);
         logo.setPreserveRatio(true);
@@ -36,15 +34,14 @@ public class Menu extends StackPane {
         HBox topLogo = new HBox(logo);
         topLogo.setAlignment(Pos.TOP_CENTER);
         topLogo.setPadding(new Insets(30, 20, 0, 20));
+        topLogo.setOpacity(0);
 
-        Text title = new Text("🏁 SAE S3.02 — Labyrinthe");
+        Text title = new Text("SAE S3.02 Labyrinthe");
         title.getStyleClass().add("title");
-
 
         Button libreBtn = new Button("Mode Libre");
         Button progressionBtn = new Button("Mode Progressif");
         Button quitBtn = new Button("Quitter");
-
         libreBtn.getStyleClass().add("menu-btn");
         progressionBtn.getStyleClass().add("menu-btn");
         quitBtn.getStyleClass().add("menu-btn");
@@ -54,12 +51,14 @@ public class Menu extends StackPane {
             Scene mazeScene = new Scene(mazeView, 900, 700);
             stage.setScene(mazeScene);
             stage.setTitle("Mode Libre");
+            stage.setFullScreen(true);
+            stage.setFullScreenExitHint("");
         });
 
         progressionBtn.setOnAction(e -> {
             Alert a = new Alert(Alert.AlertType.INFORMATION);
             a.setHeaderText("Mode Progressif");
-            a.setContentText("🚧 Ce mode n’est pas encore implémenté.\nRevenez après le Jalon 2 !");
+            a.setContentText("Ce mode n’est pas encore implémenté. Revenez après le Jalon 2.");
             a.showAndWait();
         });
 
@@ -72,10 +71,12 @@ public class Menu extends StackPane {
         buttons.setOpacity(0);
         buttons.setTranslateY(30);
 
+        Image fullLogoImg = new Image(must("/images/fulllogo.png").toExternalForm(), 260, 260, true, true);
+        ImageView splashLogo = new ImageView(fullLogoImg);
+        splashLogo.setPreserveRatio(true);
 
-        ImageView splashLogo = new ImageView(logoImg);
         ProgressBar bar = new ProgressBar(0);
-        bar.setPrefWidth(300);
+        bar.setPrefWidth(320);
         bar.getStyleClass().add("progress");
 
         VBox loadingBox = new VBox(18, splashLogo, bar);
@@ -84,34 +85,22 @@ public class Menu extends StackPane {
         StackPane overlay = new StackPane(loadingBox);
         overlay.getStyleClass().add("overlay");
 
-
         getChildren().addAll(bgView, topLogo, buttons, overlay);
-        getStylesheets().add(getClass().getResource("/styles/style_menu.css").toExternalForm());
+        getStylesheets().add(must("/styles/menu.css").toExternalForm());
 
         stage.setFullScreen(true);
         stage.setFullScreenExitHint("");
 
-        playLoadingThenReveal(overlay, bar, buttons, topLogo);
-    }
-
-    private void playLoadingThenReveal(StackPane overlay, ProgressBar bar, VBox buttons, HBox topLogo) {
-
         Timeline tl = new Timeline(
-                new KeyFrame(Duration.ZERO,     new KeyValue(bar.progressProperty(), 0)),
+                new KeyFrame(Duration.ZERO, new KeyValue(bar.progressProperty(), 0)),
                 new KeyFrame(Duration.seconds(1), new KeyValue(bar.progressProperty(), 0.35)),
                 new KeyFrame(Duration.seconds(2), new KeyValue(bar.progressProperty(), 0.7)),
                 new KeyFrame(Duration.seconds(2.6), new KeyValue(bar.progressProperty(), 1.0))
         );
 
-
         FadeTransition fadeOut = new FadeTransition(Duration.millis(450), overlay);
         fadeOut.setFromValue(1);
         fadeOut.setToValue(0);
-
-
-        ScaleTransition logoPop = new ScaleTransition(Duration.millis(350), topLogo);
-        logoPop.setFromX(0.95); logoPop.setFromY(0.95);
-        logoPop.setToX(1.0);    logoPop.setToY(1.0);
 
         FadeTransition btnFade = new FadeTransition(Duration.millis(400), buttons);
         btnFade.setFromValue(0);
@@ -121,16 +110,33 @@ public class Menu extends StackPane {
         btnSlide.setFromY(30);
         btnSlide.setToY(0);
 
+        topLogo.setScaleX(0.95);
+        topLogo.setScaleY(0.95);
+        FadeTransition logoFade = new FadeTransition(Duration.millis(300), topLogo);
+        logoFade.setFromValue(0);
+        logoFade.setToValue(1);
+        ScaleTransition logoPop = new ScaleTransition(Duration.millis(300), topLogo);
+        logoPop.setFromX(0.95);
+        logoPop.setFromY(0.95);
+        logoPop.setToX(1.0);
+        logoPop.setToY(1.0);
+
         tl.setOnFinished(ev -> {
             overlay.setMouseTransparent(true);
             fadeOut.play();
-            SequentialTransition showMenu = new SequentialTransition(
+            SequentialTransition seq = new SequentialTransition(
                     new PauseTransition(Duration.millis(120)),
-                    new ParallelTransition(btnFade, btnSlide, logoPop)
+                    new ParallelTransition(btnFade, btnSlide, new ParallelTransition(logoFade, logoPop))
             );
-            showMenu.play();
+            seq.play();
         });
 
         tl.play();
+    }
+
+    private URL must(String path) {
+        URL url = getClass().getResource(path);
+        if (url == null) throw new IllegalStateException("Ressource introuvable: " + path);
+        return url;
     }
 }
