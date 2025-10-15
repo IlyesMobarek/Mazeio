@@ -77,6 +77,8 @@ public class MazeView extends BorderPane {
                             "Bravo, sortie atteinte en " + game.getFormattedTime());
                     a.setHeaderText("Victoire !");
                     a.showAndWait();
+                    generateMaze();
+
                 } else {
                     statusText.setText("Position : " + p.getPosition());
                 }
@@ -84,6 +86,7 @@ public class MazeView extends BorderPane {
         });
 
         generateMaze();
+        javafx.application.Platform.runLater(this::requestFocus);
     }
 
     private void generateMaze() {
@@ -104,7 +107,7 @@ public class MazeView extends BorderPane {
         game.startTimer();
         startUITimer();
 
-        requestFocus();
+        this.requestFocus();
     }
 
     private void startUITimer() {

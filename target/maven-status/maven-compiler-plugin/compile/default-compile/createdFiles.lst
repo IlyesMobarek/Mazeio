@@ -3,7 +3,8 @@ labyrinthe/modele/Player.class
 labyrinthe/App.class
 labyrinthe/modele/MazeGenerator.class
 labyrinthe/modele/Position.class
-labyrinthe/modele/MazeCanvas.class
+labyrinthe/controlleur/MazeCanvas.class
 labyrinthe/modele/Profil.class
+labyrinthe/vue/Menu.class
 labyrinthe/vue/MazeView.class
 labyrinthe/modele/Maze.class
