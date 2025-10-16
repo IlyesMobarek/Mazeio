@@ -2,3 +2,11 @@
 
 target/
 *.class
+# Fichiers de configuration IntelliJ
+.idea/
+
+# Fichiers compilés par Maven
+target/
+
+# Fichiers système macOS (au cas où)
+.DS_Store
