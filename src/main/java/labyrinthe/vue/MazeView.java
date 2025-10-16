@@ -63,13 +63,23 @@ public class MazeView extends BorderPane {
         controls.setVgap(8);
         controls.setAlignment(Pos.CENTER_LEFT);
         controls.getStyleClass().add("hud");
-        controls.getChildren().addAll(
-                new Label("Largeur:"), widthField,
-                new Label("Hauteur:"), heightField,
-                new Label("% murs:"), wallPctField,
-                new Label("Nom:"), nameField,
-                generateBtn
-        );
+        if(estLibre) {
+            controls.getChildren().addAll(
+                    new Label("Largeur:"), widthField,
+                    new Label("Hauteur:"), heightField,
+                    new Label("% murs:"), wallPctField,
+                    new Label("Nom:"), nameField,
+                    generateBtn
+            );
+        }else {
+            controls.getChildren().addAll(
+                    new Label("Largeur: " +this.profil.getHauteur() ),
+                    new Label("Hauteur: " + this.profil.getHauteur()),
+                    new Label("% murs: " + this.profil.getPct()),
+                    new Label("Nom: " +this.profil.getNom())
+            );
+        }
+
 
         VBox top = new VBox(10, logoBar, controls);
         top.setPadding(new Insets(10, 10, 0, 10));
@@ -160,39 +170,10 @@ public class MazeView extends BorderPane {
             pct = clamp(parseOrDefault(wallPctField.getText(), 30), 0, 80);
             name = nameField.getText().isBlank() ? "Player1" : nameField.getText();
         } else {
-            // Sinon, on lit les caractéristiques du niveau depuis un fichier CSV
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(getClass().getResourceAsStream("/monde/" + profil.getMonde()))
-            )) {
-                String[] ligne = null;     // tableau contenant les valeurs de la ligne ciblée
-                String ligneLue = "";      // ligne lue depuis le fichier
-                int ligneActuelle = 0;     // compteur de ligne
-
-                // Lecture ligne par ligne jusqu'à atteindre celle correspondant au niveau du profil
-                while ((ligneLue = reader.readLine()) != null) {
-                    if (ligneActuelle == this.profil.getNiveauIndex() + 1) {
-                        ligne = ligneLue.split(","); // séparation des valeurs par virgule
-                    }
-                    ligneActuelle++;
-                }
-
-                // Si la ligne a été trouvée, on extrait les valeurs
-                if (ligne != null) {
-                    w = Integer.parseInt(ligne[0]); // largeur
-                    h = Integer.parseInt(ligne[0]); // hauteur (attention : probablement une erreur ici)
-                    pct = Integer.parseInt(ligne[1]); // pourcentage de murs
-                    name = profil.getNom(); // nom du joueur depuis le profil
-                } else {
-                    throw new IOException(); // si la ligne n'existe pas, on déclenche une exception
-                }
-
-            } catch (IOException e) {
-                System.out.println(e.getMessage()); // erreur de lecture du fichier
-            } catch (NumberFormatException e) {
-                System.out.println(e.getMessage()); // erreur de conversion des valeurs
-            } catch (Exception e) {
-                System.out.println(e.getMessage()); // autre erreur
-            }
+            w=this.profil.getHauteur();
+            h=this.profil.getHauteur();
+            pct=this.profil.getPct();
+            name=this.profil.getNom();
         }
 
         // Génération du labyrinthe avec les paramètres obtenus
