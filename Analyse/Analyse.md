@@ -30,6 +30,25 @@ _**Membres :**_
         -   _Charger un profil_
     - J'ai conçu les **prototypes d’interface** associés aux principales fonctionnalités du projet.
 
+-   **Rôle de Dimitri Kaimakliotis dans la conception (analyse) :**
+    - J'ai modelisé le diagramme de classe et réalisé plusieurs versions:
+
+        -   une première version, montrée à notre enseignant de TD
+        -   ainsi qu'une version revisée et corrigée suite aux differents retours de notre enseignant.
+
+-   **Rôle de Aubin Cambier dans la conception (analyse) :**
+    - J'ai réalisé le cas d'utilisation du mode libre tel que :
+
+        -   le cas lancer une partie (mode libre) 
+        -   ainsi que le cas d'utilisation 'afficher progression' pour le mode progressif.
+
+-   **Rôle de Tristan Roman-Gouin dans la conception (analyse) :**
+    - J'ai réalisé les cas d'utilisation et fiches descriptives suivantes :
+
+        -   commencer (creation partie) le mode progression (gestion profils etc)
+        -   ainsi que les cas liées a la sauvegarde des progressions des differents profils.
+
+
 ## Cas d’utilisation
 
 **diagramme de cas d’utilisation :**
