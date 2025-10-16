@@ -9,11 +9,11 @@ _Nom de l’équipe : G3_
 
 _**Membres :**_
 
--   **Aubin Cambier** (Owner)
+-   **Aubin Cambier** 
 
 -   **Ilyes Mobarek**
 
--   **Dimitri Kaimakliotis** (Maintainer)
+-   **Dimitri Kaimakliotis** 
 
 -   **Tristan Roman–Gouin**
 
@@ -56,99 +56,163 @@ _**Membres :**_
 ![Diagramme de cas d'utilisation](diagramme%20UseCase.png)
 
 
-_**fiches descriptives : **_
+**Fiches descriptives :**
 
--   Ilyes Fiche descriptives Charger profils
 
-Système :  Labyrinthe S3.02
-Cas d’utilisation :  Un profil et déjà créé a déjà été lancer
+
+Système : Labyrinthe S3.02
+
+Cas d’utilisation : Un profil déjà créé a déjà été lancé
+
 Acteur principal : Utilisateur
-Déclencheur :/
-Autres acteurs :/
-Préconditions :
-L’utilisateur a déjà un profil charger.
-Garanties en cas de succès :
-L’utilisateur peut accéder au monde avec ses mode déjà charger
-Garanties minimales :
-L’utilisateur reprend sa progression là où il l’avait laissée
-Scénario nominal :
-1-L’utilisateur choisit le monde ou il veut jouer ( ses ancien monde ou le monde ou il est actuellement)
-2-Le système lance le monde choisit
-3-L’utilisateur Se déplacer dans le labyrinthe
-4-Le système débloque le monde suivant et met à jour la sauvegarde de progression
 
+Déclencheur : /
+
+Autres acteurs : /
+
+Préconditions :
+
+L’utilisateur a déjà un profil chargé.
+
+Garanties en cas de succès :
+
+L’utilisateur peut accéder au monde avec ses modes déjà chargés.
+
+Garanties minimales :
+
+L’utilisateur reprend sa progression là où il l’avait laissée.
+
+Scénario nominal :
+
+L’utilisateur choisit le monde où il veut jouer (ses anciens mondes ou le monde actuel).
+
+Le système lance le monde choisi.
+
+L’utilisateur se déplace dans le labyrinthe.
+
+Le système débloque le monde suivant et met à jour la sauvegarde de progression.
 
 Scénarios alternatifs :
+
 2a. Si le monde choisi n’est pas débloqué, le système affiche un message d’erreur et propose les mondes disponibles.
 
+----
 
+Système : Labyrinthe
 
+Cas d’utilisation : Afficher progression
 
-
-Système :  Labyrinthe (Aubin)
-Cas d’utilisation :  Afficher progresion
 Acteur principal : Joueur
-Déclencheur :/
+
+Déclencheur : /
+
 Autres acteurs : /
-Préconditions : lancer une partie en mode progression
-Garanties en cas de succès :
-Le joueur la liste des monde et niveau avec la liste des mondes
-Garanties minimales : /
-Scénario nominal :
-1-Le joueur sélectionné la fonctionnalité “lancer une partie en mode progression “
-2-Le système affiche la liste des mondes et niveau pour chaque monde avec pour chaque monde les niveau fais non grisé
 
-3-Le joueur choisit la taille (Largeur, Hauteur) et le pourcentage de murs puis valide
-
-4-Le système vérifie que les informations entrée par le joueur est valide puis affiche le monde avec les caractéristique entrée par l’utilisateur
-
-
-
-Scénarios alternatifs :
-A :Defaut de saisie incorrecte, l’utilisateur a entrée une donnée invalide dans l’etape 4
-4(A). le système affiche une notification saisie incorect puis revient a l’étape 3
-
-
-
-Ilyes Fiche descriptives Lancer une partie en mode progression
-
-Système :  Labyrinthe S3.02
-Cas d’utilisation :  Lancer une partie en mode progression
-Acteur principal : Utilisateur
-Déclencheur :/
-Autres acteurs :/
 Préconditions :
-L’utilisateur choisit le monde ou il veut jouer + le défi
+
+Lancer une partie en mode progression.
+
 Garanties en cas de succès :
-Le labyrinthe de la partie choisie s’affiche correctement
+
+Le joueur voit la liste des mondes et niveaux disponibles.
+
 Garanties minimales :
-Un message d’erreur s’affiche expliquant la cause du non lancement de labyrinthe, l’utilisateur reste dans le choix des mondes.
-Scénario nominal :
 
-1-L’utilisateur  choisit de lancer une partie en mode progression
-2-Le système affiche labyrinthe
-
-
-Scénarios alternatifs :
 /
 
-Cas d’utilisation : Se déplacer dans le labyrinthe.
-Acteur principal : Utilisateur
-Acteur(s) secondaire(s) :
-• Aucun
-Déclencheur : \
-Préconditions : Le joueur est déjà dans une partie (libre ou progression)
-Garantie de succès :
-• Le déplacement est effectué et l’écran est mis a jour avec la nouvelle position du joueur.
-Garantie minimale : le mouvement n’est pas possible ou n’a pas eu lieu, dans ce cas le personnage n’est pas sensé bouger ou alors change de couleur pour montrer l’erreur qui s’est passée.
-Scénario nominal
-L’Utilisateur performe l’action d’un déplacement (flèches, boutons..) dans un labyrinthite. 	
-Le Système récupère la position actuelle ainsi que le mouvement que l’utilisateur souhaite réaliser et vérifie si cette nouvelle position est atteignable, si oui, le mouvement est réalisé et la position est affinée et affichée à l’écran.
-Scénarios alternatifs : (ceux de la garantie minimale) :
-A : Le mouvement n’est pas possible car la nouvelle position serait un mur.
-2(A) : Le Système récupère la position actuelle ainsi que le mouvement que l’utilisateur souhaite réaliser et vérifie si cette nouvelle position est atteignable, ici, ce n’est pas possible donc cette vérification échoue, renvoie l’info sur l’écran en ne modifiant pas la position du joueur et possiblement en affichant également cette erreur via une changement de couleur.
-B : Le déplacement est le dernier du labyrinthe et marque la fin de la partie
+Scénario nominal :
 
+Le joueur sélectionne la fonctionnalité “Lancer une partie en mode progression”.
+
+Le système affiche la liste des mondes et niveaux (les niveaux déjà faits sont non grisés).
+
+Le joueur choisit la taille (largeur, hauteur) et le pourcentage de murs, puis valide.
+
+Le système vérifie que les informations entrées sont valides, puis affiche le monde avec les caractéristiques saisies.
+
+Scénarios alternatifs :
+
+A. Défaut de saisie incorrecte :
+
+4(A). Le système affiche une notification d’erreur et revient à l’étape 3.
+
+
+----
+
+Système : Labyrinthe S3.02
+
+Cas d’utilisation : Lancer une partie en mode progression
+
+Acteur principal : Utilisateur
+
+Déclencheur : /
+
+Autres acteurs : /
+
+Préconditions :
+
+L’utilisateur choisit le monde où il veut jouer + le défi.
+
+Garanties en cas de succès :
+
+Le labyrinthe de la partie choisie s’affiche correctement.
+
+Garanties minimales :
+
+Un message d’erreur s’affiche si le lancement échoue, l’utilisateur reste dans le menu de choix des mondes.
+
+Scénario nominal :
+
+L’utilisateur choisit de lancer une partie en mode progression.
+
+Le système affiche le labyrinthe.
+
+Scénarios alternatifs : /
+
+
+
+----
+
+
+Système : Labyrinthe S3.02
+
+Cas d’utilisation : Se déplacer dans le labyrinthe
+
+Acteur principal : Utilisateur
+
+Acteur(s) secondaire(s) : Aucun
+
+Déclencheur : /
+
+Préconditions :
+
+Le joueur est déjà dans une partie (libre ou progression).
+
+Garantie de succès :
+
+Le déplacement est effectué et l’écran est mis à jour avec la nouvelle position du joueur.
+
+Garantie minimale :
+
+Si le mouvement est impossible, le personnage ne bouge pas ou change de couleur pour indiquer l’erreur.
+
+Scénario nominal :
+
+L’utilisateur effectue une action de déplacement (flèches, boutons...).
+
+Le système récupère la position actuelle et vérifie si la nouvelle position est atteignable.
+
+Si oui, le mouvement est réalisé et la position affichée à l’écran.
+
+Scénarios alternatifs :
+
+A. Le mouvement n’est pas possible (mur) :
+
+Le système ne déplace pas le joueur et affiche une indication d’erreur (changement de couleur, etc.).
+
+B. Le déplacement marque la fin du labyrinthe et termine la partie.
+
+----
 
 _Chaque prototype d’interface est constitué d’une suite d’écrans qui correspondent aux différentes étapes de l’interaction dans le cadre du cas d’utilisation. (Si plusieurs chemins d’interactions sont possibles, on aurait une arborescence d’écrans et non une suite.) Les prototypes peuvent être en faible fidélité. Ils peuvent être dessinés à la main ou générés en utilisant un logiciel._
 
