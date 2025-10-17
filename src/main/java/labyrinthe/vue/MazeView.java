@@ -134,7 +134,7 @@ public class MazeView extends BorderPane {
                     Alert a = new Alert(Alert.AlertType.INFORMATION, "Sortie atteinte en " + game.getFormattedTime());
                     a.setHeaderText("Victoire");
                     a.showAndWait();
-                    this.profil.debloquerNiveauSuivant();
+                    if(!estLibre) this.profil.debloquerNiveauSuivant();
                     generateMaze();
                 } else {
                     statusText.setText("Position " + game.getPlayer().getPosition());
