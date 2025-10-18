@@ -174,7 +174,7 @@ public class MazeView extends BorderPane {
 
         // Génération du labyrinthe avec les paramètres obtenus
         MazeGenerator gen = new MazeGenerator();
-        Maze maze = gen.buid(w, h, pct);
+        Maze maze = gen.build(w, h, pct);
 
         // Création du joueur à la position d'entrée du labyrinthe
         Player player = new Player(name, maze.getEntry());

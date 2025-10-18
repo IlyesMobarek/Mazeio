@@ -8,8 +8,8 @@ public class MazeGenerator implements MazeBuilder {
 
     private final Random rnd = new Random();
 
-
-    public Maze buid(int width, int height, int wallPercent) {
+    @Override
+    public Maze build(int width, int height, int wallPercent) {
         wallPercent = Math.max(0, Math.min(100, wallPercent));
 
         boolean[][] free = new boolean[height][width];
@@ -158,4 +158,6 @@ public class MazeGenerator implements MazeBuilder {
     private boolean isInside(int x, int y, int w, int h) {
         return x >= 0 && y >= 0 && x < w && y < h;
     }
+
+
 }

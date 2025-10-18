@@ -1,3 +1,4 @@
 labyrinthe/vue/WorldSelectController.class
 labyrinthe/modele/MoveValidator.class
+labyrinthe/controlleur/MazeBuilder.class
 labyrinthe/vue/TestWorldSelect.class
