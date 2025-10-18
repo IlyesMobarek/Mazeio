@@ -1,6 +1,6 @@
 package labyrinthe.modele;
 
-public class Maze {
+public class Maze implements MoveValidator {
     private final int width;
     private final int height;
     private final boolean[][] free; // free[y][x] == true -> case franchissable
@@ -15,6 +15,9 @@ public class Maze {
         this.exit = exit;
     }
 
+    public boolean canMove(Position from, Position to) {
+        return isInside(to.getX(), to.getY()) && isFree(to.getX(), to.getY());
+    }
     public int getWidth() { return width; }
     public int getHeight() { return height; }
 

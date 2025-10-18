@@ -14,8 +14,8 @@ public class Profil {
     private int pct;
     public Profil(String nom) {
         this.nom = nom;
-        int mondeIndex = 0;
-        int niveauIndex = 0;
+        this.mondeIndex = 0;
+        this.niveauIndex = 0;
         this.monde = "facile.csv";
         miseAJourValeurLabirinthe();
     }

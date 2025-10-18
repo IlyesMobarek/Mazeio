@@ -12,9 +12,9 @@ public class Player {
     public String getName() { return name; }
     public Position getPosition() { return position; }
 
-    public boolean move(int dx, int dy, Maze maze) {
+    public boolean move(int dx, int dy, MoveValidator validator) {
         Position n = position.translate(dx, dy);
-        if (maze.isInside(n.getX(), n.getY()) && maze.isFree(n.getX(), n.getY())) {
+        if (validator.canMove(position,n )) {
             position = n;
             return true;
         }
