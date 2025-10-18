@@ -1,13 +1,15 @@
 package labyrinthe.modele;
 
+import labyrinthe.controlleur.MazeBuilder;
+
 import java.util.*;
 
-public class MazeGenerator {
+public class MazeGenerator implements MazeBuilder {
 
     private final Random rnd = new Random();
 
 
-    public Maze generate(int width, int height, int wallPercent) {
+    public Maze buid(int width, int height, int wallPercent) {
         wallPercent = Math.max(0, Math.min(100, wallPercent));
 
         boolean[][] free = new boolean[height][width];

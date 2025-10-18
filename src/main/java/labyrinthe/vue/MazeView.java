@@ -2,7 +2,6 @@ package labyrinthe.vue;
 
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
-import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -17,9 +16,6 @@ import javafx.util.Duration;
 import labyrinthe.controlleur.MazeCanvas;
 import labyrinthe.modele.*;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
 import java.net.URL;
 
 public class MazeView extends BorderPane {
@@ -178,7 +174,7 @@ public class MazeView extends BorderPane {
 
         // Génération du labyrinthe avec les paramètres obtenus
         MazeGenerator gen = new MazeGenerator();
-        Maze maze = gen.generate(w, h, pct);
+        Maze maze = gen.buid(w, h, pct);
 
         // Création du joueur à la position d'entrée du labyrinthe
         Player player = new Player(name, maze.getEntry());
