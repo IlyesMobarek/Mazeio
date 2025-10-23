@@ -58,7 +58,20 @@ Résultat : base fonctionnelle du projet avec une génération simple de labyrin
 Résultat : l’application devient navigable, avec deux modes de jeu et une interface améliorée.
 Les principaux problèmes d’affichage et de structure de code ont été corrigés collectivement.
 
+### Semaine du 21 au 27 octobre 2025
 
+* Ilyes Mobarek
+  Création de la classe Save pour gérer la progression du joueur : mondes débloqués, difficultés terminées, meilleur temps et nombre d’essais.
+  La classe interne Meta conserve les métadonnées (date de création, dernière mise à jour, dernière difficulté jouée).
+  La méthode recordCompletion() met à jour automatiquement les statistiques et débloque le monde suivant, tandis que touch() actualise la date de modification.
+  Les attributs numériques (tries, bestTime, bestPathLen) sont en Integer pour pouvoir gérer les valeurs non initialisées (null).
+
+* Aubin Cambier
+  
+* Tristan Roman-Gouin
+  
+* Dimitri Kaimakliotis
+  
 ## Avancement global
 
 Interface utilisateur : en cours (menu et sélection de monde fonctionnels)

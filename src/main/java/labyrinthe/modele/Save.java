@@ -4,13 +4,15 @@ import java.util.*;
 
 public class Save {
     public static class DifficultyStats {
+        //Les statistique pour une diffuculté donnée
         public boolean completed;
         public Integer bestTime; // seconds
-        public Integer bestPathLen;
+        public Integer bestPathLen;//utilisation des Integer pour mettre null
         public Integer tries;
     }
 
     public static class WorldProgress {
+        //progression pour un monde specifique
         public boolean unlocked;
         public Map<String, DifficultyStats> difficulties = new HashMap<>();
         public WorldProgress() {
@@ -21,10 +23,11 @@ public class Save {
     }
 
     public static class Meta {
+        //Les données pour la sauvegarde
         public String createdAt;
         public String updatedAt;
         public Integer lastWorld;
-        public String lastDifficulty; // "easy"|"medium"|"hard"
+        public String lastDifficulty; // "easy", "medium" ou "hard"
     }
 
     private String id;
@@ -46,6 +49,7 @@ public class Save {
     }
 
     private String isoNow() {
+        //date et heure actuelle format Iso
         return java.time.ZonedDateTime.now().toString();
     }
 
@@ -58,11 +62,13 @@ public class Save {
     public void touch() { meta.updatedAt = isoNow(); }
 
     public void recordCompletion(int worldIndex, String difficulty, int timeSeconds, Integer pathLen) {
+        // mise a jour de la sauvegarde
         WorldProgress wp = progress.get(worldIndex);
         if (wp == null) return;
         DifficultyStats ds = wp.difficulties.get(difficulty);
         if (ds == null) return;
         ds.completed = true;
+
         ds.tries = (ds.tries == null ? 1 : ds.tries + 1);
         if (ds.bestTime == null || timeSeconds < ds.bestTime) ds.bestTime = timeSeconds;
         if (pathLen != null && (ds.bestPathLen == null || pathLen < ds.bestPathLen)) ds.bestPathLen = pathLen;
