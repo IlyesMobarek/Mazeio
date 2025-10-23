@@ -54,7 +54,6 @@ public class MazeTest {
         assertFalse(player.move(-1, 0, maze), "Le joueur ne doit pas pouvoir sortir du labyrinthe");
     }
 
-    // --- Utilitaire pour tester la connectivité entrée → sortie ---
     private boolean hasPath(Maze maze) {
         boolean[][] visited = new boolean[maze.getHeight()][maze.getWidth()];
         Queue<Position> q = new LinkedList<>();
