@@ -14,6 +14,7 @@ import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import labyrinthe.controlleur.MazeCanvas;
+import labyrinthe.controlleur.MazeCanvas.ViewMode;
 import labyrinthe.modele.*;
 
 import java.net.URL;
@@ -29,6 +30,7 @@ public class MazeView extends BorderPane {
     private final Text statusText = new Text("Prêt.");
     private final Label timeLabel = new Label("00:00");
     private final MazeCanvas canvas = new MazeCanvas();
+    // Contrôles de bascule retirés : affichage simultané dans GameScreen
     private Game game;
     private Timeline uiTimer;
 
@@ -68,14 +70,12 @@ public class MazeView extends BorderPane {
                     generateBtn
             );
         }else {
+            // In progression mode, show instructions instead of parameters; they are driven by selection
             controls.getChildren().addAll(
-                    new Label("Largeur: " +this.profil.getHauteur() ),
-                    new Label("Hauteur: " + this.profil.getHauteur()),
-                    new Label("% murs: " + this.profil.getPct()),
-                    new Label("Nom: " +this.profil.getNom())
+                    new Label("Progression: utilisez les écrans de sélection pour choisir monde et difficulté."),
+                    new Label("Appuyez sur L pour la Vue Locale, G pour la Vue Globale.")
             );
         }
-
 
         VBox top = new VBox(10, logoBar, controls);
         top.setPadding(new Insets(10, 10, 0, 10));
@@ -116,6 +116,8 @@ public class MazeView extends BorderPane {
                 askBackToMenu();
                 return;
             }
+            // flèches gérées dans GameScreen si affichage combiné
+            if (externalControl) return;
             if (game == null) return;
             boolean moved = false;
             if (e.getCode() == KeyCode.UP) moved = game.getPlayer().move(0, -1, game.getMaze());
@@ -127,11 +129,29 @@ public class MazeView extends BorderPane {
                 if (game.getPlayer().getPosition().equals(game.getMaze().getExit())) {
                     game.stopTimer();
                     statusText.setText("Sortie atteinte.");
+                    // Record completion if in progression via SaveSession
+                    labyrinthe.modele.PlayConfig cfgDone = labyrinthe.modele.SaveSession.getConfig();
+                    labyrinthe.modele.Save active = labyrinthe.modele.SaveSession.get();
+                    if (!estLibre && cfgDone != null && active != null) {
+                        active.recordCompletion(cfgDone.worldIndex, cfgDone.difficulty, game.getElapsedSeconds(), null);
+                        try {
+                            new labyrinthe.modele.SaveManager().saveSlot(labyrinthe.modele.SaveSession.getSlotIndex(), active);
+                        } catch (Exception ignored) {}
+                    }
                     Alert a = new Alert(Alert.AlertType.INFORMATION, "Sortie atteinte en " + game.getFormattedTime());
                     a.setHeaderText("Victoire");
                     a.showAndWait();
-                    if(!estLibre) this.profil.debloquerNiveauSuivant();
-                    generateMaze();
+                    if(estLibre) {
+                        generateMaze();
+                    } else {
+                        // Back to World select after completion
+                        Stage s = (Stage) getScene().getWindow();
+                        WorldSelectView w = new WorldSelectView(active != null ? active : new labyrinthe.modele.Save("temp","temp",3));
+                        Scene sc = new Scene(w, getWidth(), getHeight());
+                        s.setScene(sc);
+                        s.setFullScreen(true);
+                        s.setFullScreenExitHint("");
+                    }
                 } else {
                     statusText.setText("Position " + game.getPlayer().getPosition());
                 }
@@ -152,6 +172,43 @@ public class MazeView extends BorderPane {
         javafx.application.Platform.runLater(this::requestFocus);
     }
 
+    // ——— API externe (contrôleur/vues combinées) ———
+    public interface GameCreatedListener { void onGameCreated(Game game); }
+    private GameCreatedListener onGameCreated;
+    private boolean externalControl = false; // si true, les flèches sont gérées ailleurs
+
+    public void setOnGameCreated(GameCreatedListener l) {
+        this.onGameCreated = l;
+        if (l != null && game != null) l.onGameCreated(game);
+    }
+
+    public void setExternalControl(boolean enabled) { this.externalControl = enabled; }
+    public Game getGame() { return game; }
+
+    public void onExternalMove() {
+        if (game == null) return;
+        canvas.draw(game.getMaze(), game.getPlayer());
+        if (game.getPlayer().getPosition().equals(game.getMaze().getExit())) {
+            game.stopTimer();
+            statusText.setText("Sortie atteinte.");
+            labyrinthe.modele.PlayConfig cfgDone = labyrinthe.modele.SaveSession.getConfig();
+            labyrinthe.modele.Save active = labyrinthe.modele.SaveSession.get();
+            if (!estLibre && cfgDone != null && active != null) {
+                active.recordCompletion(cfgDone.worldIndex, cfgDone.difficulty, game.getElapsedSeconds(), null);
+                try { new labyrinthe.modele.SaveManager().saveSlot(labyrinthe.modele.SaveSession.getSlotIndex(), active); } catch (Exception ignored) {}
+            }
+            Alert a = new Alert(Alert.AlertType.INFORMATION, "Sortie atteinte en " + game.getFormattedTime());
+            a.setHeaderText("Victoire");
+            a.showAndWait();
+        } else {
+            statusText.setText("Position " + game.getPlayer().getPosition());
+        }
+    }
+
+    public void redraw() {
+        if (game != null) canvas.draw(game.getMaze(), game.getPlayer());
+    }
+
     private void generateMaze() {
         // Initialisation des variables du labyrinthe
         int w = 0;       // largeur
@@ -160,16 +217,19 @@ public class MazeView extends BorderPane {
         String name = ""; // nom du joueur
 
         // Si le mode libre est activé, on récupère les valeurs depuis les champs de saisie
+        labyrinthe.modele.PlayConfig cfg = labyrinthe.modele.SaveSession.getConfig();
         if (estLibre) {
             w = parseOrDefault(widthField.getText(), 15);
             h = parseOrDefault(heightField.getText(), 15);
             pct = clamp(parseOrDefault(wallPctField.getText(), 30), 0, 80);
             name = nameField.getText().isBlank() ? "Player1" : nameField.getText();
+        } else if (cfg != null) {
+            w = cfg.width;
+            h = cfg.height;
+            pct = cfg.wallPercent;
+            name = "Joueur";
         } else {
-            w=this.profil.getHauteur();
-            h=this.profil.getHauteur();
-            pct=this.profil.getPct();
-            name=this.profil.getNom();
+            w = 15; h = 15; pct = 30; name = "Joueur";
         }
 
         // Génération du labyrinthe avec les paramètres obtenus
@@ -181,7 +241,13 @@ public class MazeView extends BorderPane {
         this.game = new Game(player, maze);
 
         // Affichage du labyrinthe sur le canvas
+        canvas.resetMemory(maze);
+        // If PlayConfig is present, enforce stage step
+        if (cfg != null) canvas.setStageStep(cfg.stageStep);
+        else canvas.setStageStep(game.getStep());
         canvas.draw(maze, player);
+
+        if (onGameCreated != null) onGameCreated.onGameCreated(this.game);
 
         // Mise à jour du texte de statut
         statusText.setText("Labyrinthe " + w + "x" + h + " murs " + pct + "%");

@@ -36,7 +36,7 @@ public class Menu extends StackPane {
         topLogo.setPadding(new Insets(30, 20, 0, 20));
         topLogo.setOpacity(0);
 
-        Text title = new Text("SAE S3.02 Labyrinthe");
+        Text title = new Text("MAZEIO BETA");
         title.getStyleClass().add("title");
 
         Button libreBtn = new Button("Mode Libre");
@@ -47,20 +47,19 @@ public class Menu extends StackPane {
         quitBtn.getStyleClass().add("menu-btn");
 
         libreBtn.setOnAction(e -> {
-            MazeView mazeView = new MazeView(true);
-            Scene mazeScene = new Scene(mazeView, 900, 700);
-            stage.setScene(mazeScene);
+            GameScreen screen = new GameScreen(true);
+            Scene sc = new Scene(screen, 900, 700);
+            stage.setScene(sc);
             stage.setTitle("Mode Libre");
             stage.setFullScreen(true);
             stage.setFullScreenExitHint("");
         });
 
         progressionBtn.setOnAction(e -> {
-            Alert a = new Alert(Alert.AlertType.INFORMATION);
-            MazeView mazeView = new MazeView(false);
-            Scene mazeScene = new Scene(mazeView, 900, 700);
-            stage.setScene(mazeScene);
-            stage.setTitle("Mode Libre");
+            SaveSlotView saves = new SaveSlotView();
+            Scene sc = new Scene(saves, 900, 700);
+            stage.setScene(sc);
+            stage.setTitle("Progression");
             stage.setFullScreen(true);
             stage.setFullScreenExitHint("");
         });

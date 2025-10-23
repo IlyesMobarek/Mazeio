@@ -40,3 +40,14 @@
     -fx-border-width: 2;
     -fx-border-radius: 12;
 }
+
+/* Selection slots - bright yellow boxes, rectangular, large text */
+.save-slot, .world-slot, .difficulty-slot {
+    -fx-background-color: #ffd400;
+    -fx-background-radius: 0;
+    -fx-border-color: #b38f00;
+    -fx-border-width: 4;
+}
+.save-slot:hover, .world-slot:hover, .difficulty-slot:hover {
+    -fx-background-color: #ffe24d;
+}
