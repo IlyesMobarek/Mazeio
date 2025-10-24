@@ -69,6 +69,8 @@ Les principaux problèmes d’affichage et de structure de code ont été corrig
 * Aubin Cambier
   
 * Tristan Roman-Gouin
+  Modification de MazeView et GameScreen permettant de lancer la vue local(étape 3)
+  Fix d'un problème qui ne nous ramenais pas à la séléction des mondes à la fin d'un niveau en mode progressif
   
 * Dimitri Kaimakliotis
   
