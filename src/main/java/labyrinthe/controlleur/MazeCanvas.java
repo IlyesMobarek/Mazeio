@@ -27,7 +27,7 @@ public class MazeCanvas extends Canvas {
     private boolean fogOfWarEnabled = true;
     private int visionRadius = 4; // in tiles (default; LocalMazeView overrides)
     private boolean[][] seenMemory; // [y][x]
-    private double localZoom = 1.0; // scales tile size in local view only
+    private double localZoom = 1.0; // (fixe)
     private int stageStep = 1; // game step (stage); when >=3 hide player in GLOBAL view
 
     public MazeCanvas() {
@@ -76,17 +76,9 @@ public class MazeCanvas extends Canvas {
         redraw();
     }
 
-    public void setLocalZoom(double zoom) {
-        if (!Double.isFinite(zoom)) return;
-        this.localZoom = Math.max(0.5, Math.min(2.5, zoom));
-        redraw();
-    }
-
-    public void adjustLocalZoom(double delta) {
-        if (!Double.isFinite(delta)) return;
-        double next = localZoom + delta;
-        setLocalZoom(next);
-    }
+    // Zoom désactivé pour stabilité Linux
+    public void setLocalZoom(double zoom) { /* no-op */ }
+    public void adjustLocalZoom(double delta) { /* no-op */ }
 
     public void setStageStep(int step) {
         this.stageStep = step;
@@ -224,9 +216,9 @@ public class MazeCanvas extends Canvas {
         double perTileW = (windowTiles > 0 ? w / windowTiles : w);
         double perTileH = (windowTiles > 0 ? h / windowTiles : h);
         double baseCell = Math.floor(Math.min(perTileW, perTileH));
-        if (!Double.isFinite(baseCell) || baseCell <= 0) baseCell = 16;
+        if (!Double.isFinite(baseCell) || baseCell <= 0) baseCell = 24;
         double maxCell = Math.max(8, Math.min(perTileW, perTileH));
-        double cell = Math.floor(Math.max(8, Math.min(baseCell * localZoom, maxCell)));
+        double cell = Math.floor(Math.max(8, Math.min(baseCell, maxCell))); // zoom fixe
         if (!Double.isFinite(cell) || cell <= 0) cell = 16;
         double totalWidth = cell * windowTiles;
         double totalHeight = cell * windowTiles;

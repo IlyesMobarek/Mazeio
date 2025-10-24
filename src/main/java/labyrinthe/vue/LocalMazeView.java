@@ -115,8 +115,7 @@ public class LocalMazeView extends BorderPane {
         if (externalControl) return; // clavier désactivé en mode intégré
         if (e.getCode() == KeyCode.ESCAPE) { askBackToMenu(); e.consume(); return; }
         if (e.getCode() == KeyCode.G) { switchToGlobal(); e.consume(); return; }
-        if (e.getCode() == KeyCode.ADD || e.getCode() == KeyCode.EQUALS) { canvas.adjustLocalZoom(0.1); canvas.redraw(); e.consume(); return; }
-        if (e.getCode() == KeyCode.SUBTRACT || e.getCode() == KeyCode.MINUS) { canvas.adjustLocalZoom(-0.1); canvas.redraw(); e.consume(); return; }
+        // Zoom désactivé (stabilité)
         boolean moved = false;
         if (e.getCode() == KeyCode.UP) { moved = game.getPlayer().move(0, -1, game.getMaze()); e.consume(); }
         if (e.getCode() == KeyCode.DOWN) { moved = game.getPlayer().move(0, 1, game.getMaze()); e.consume(); }
