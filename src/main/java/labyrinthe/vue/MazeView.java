@@ -20,17 +20,35 @@ import labyrinthe.modele.*;
 
 import java.net.URL;
 
+/**
+ * Grande vue du jeu qui affiche le labyrinthe complet et le joueur sur un {@link MazeCanvas}.<br>
+ * Elle montre aussi le temps qui passe et un message d'état. Les flèches du clavier peuvent être gérées ici
+ * ou par un autre écran quand on affiche deux vues côte à côte.
+ */
 public class MazeView extends BorderPane {
+    /** vrai si on est en mode libre (paramètres par défaut) */
     private boolean estLibre;
+    /** petit profil utilisé en mode libre pour le nom du joueur */
     private Profil profil;
-    
+
+    /** texte d'état (ex: position, victoire) */
     private final Text statusText = new Text("Prêt.");
+    /** étiquette du temps au format mm:ss */
     private final Label timeLabel = new Label("00:00");
+    /** surface de dessin pour le labyrinthe */
     private final MazeCanvas canvas = new MazeCanvas();
-    // Contrôles de bascule retirés : affichage simultané dans GameScreen
+    /** la partie en cours (joueur + labyrinthe) */
     private Game game;
+    /** timer UI pour mettre à jour l'horloge chaque seconde */
     private Timeline uiTimer;
 
+    /**
+     * Crée la grande vue du labyrinthe.<br>
+     * Prépare le fond, place le {@link MazeCanvas}, la barre du bas, charge les images,
+     * et branche les touches pour bouger le joueur si besoin.
+     *
+     * @param estLibre {@code true} pour le mode libre, {@code false} pour le mode progression
+     */
     public MazeView(boolean estLibre) {
         this.estLibre = estLibre;
         if(!estLibre) {
@@ -45,8 +63,6 @@ public class MazeView extends BorderPane {
         bgView.fitWidthProperty().bind(widthProperty());
         bgView.fitHeightProperty().bind(heightProperty());
         getChildren().add(0, bgView);
-
-        
 
         StackPane canvasContainer = new StackPane();
         canvas.setManaged(false);
@@ -83,13 +99,12 @@ public class MazeView extends BorderPane {
         Image mosa = new Image(must("/images/mosa.png").toExternalForm());
         canvas.setSprites(playerSprite, exitSprite);
         canvas.setTextures(wall, ground);
-    canvas.setBackgroundTile(mosa);
+        canvas.setBackgroundTile(mosa);
 
-    // Note: generation button lives in the parent view (GameScreen).
-    // MazeView exposes generateMaze(...) public methods to be called externally.
+        // Note: le bouton de génération est dans GameScreen (affichage combiné).
+        // MazeView expose generateMaze(...) pour être pilotée de l'extérieur.
 
         setOnKeyPressed(e -> {
-            
             // flèches gérées dans GameScreen si affichage combiné
             if (externalControl) return;
             if (game == null) return;
@@ -103,7 +118,7 @@ public class MazeView extends BorderPane {
                 if (game.getPlayer().getPosition().equals(game.getMaze().getExit())) {
                     game.stopTimer();
                     statusText.setText("Sortie atteinte.");
-                    // Record completion if in progression via SaveSession
+                    // En mode progression, on enregistre la victoire
                     labyrinthe.modele.PlayConfig cfgDone = labyrinthe.modele.SaveSession.getConfig();
                     labyrinthe.modele.Save active = labyrinthe.modele.SaveSession.get();
                     if (!estLibre && cfgDone != null && active != null) {
@@ -116,7 +131,7 @@ public class MazeView extends BorderPane {
                     a.setHeaderText("Victoire");
                     a.showAndWait();
                     if(estLibre) {
-                        // En mode libre, récupérer les paramètres depuis GameScreen si disponible
+                        // Mode libre : relance immédiate avec mêmes réglages si dispos
                         Node parent = getParent();
                         while (parent != null && !(parent instanceof GameScreen)) {
                             parent = parent.getParent();
@@ -127,16 +142,15 @@ public class MazeView extends BorderPane {
                             String playerName = gameScreen.getCurrentPlayerName();
                             if (params != null) {
                                 generateMaze(params[0], params[1], params[2], playerName);
-                                // S'assurer que le Game est réattaché à la vue locale
+                                // rattache la partie à la vue locale
                                 gameScreen.attachGame(game);
                                 return;
                             }
-                        }else{
-                            // Si on ne trouve pas GameScreen ou ses paramètres, utiliser les valeurs par défaut
+                        } else {
                             generateMaze();
                         }
                     } else {
-                        // Back to World select after completion
+                        // Mode progression : retour au choix de monde
                         Stage s = (Stage) getScene().getWindow();
                         WorldSelectView w = new WorldSelectView(active != null ? active : new labyrinthe.modele.Save("temp","temp",3));
                         Scene sc = new Scene(w, getWidth(), getHeight());
@@ -150,27 +164,53 @@ public class MazeView extends BorderPane {
             }
         });
 
-        // (stabilité Linux) pas de forçage plein écran ici, ni de relayout sur changement taille
+        // pas de forçage plein écran ici
 
         generateMaze();
-        
-        
         javafx.application.Platform.runLater(this::requestFocus);
     }
 
     // ——— API externe (contrôleur/vues combinées) ———
+
+    /**
+     * Écouteur appelé quand une nouvelle partie est prête.
+     */
     public interface GameCreatedListener { void onGameCreated(Game game); }
+
+    /** callback pour prévenir le parent qu'un {@link Game} est prêt */
     private GameCreatedListener onGameCreated;
+    /** si {@code true}, les flèches sont gérées ailleurs (ex: par GameScreen) */
     private boolean externalControl = false; // si true, les flèches sont gérées ailleurs
 
+    /**
+     * Définit le callback appelé quand une partie est créée.<br>
+     * Si une partie existe déjà, on appelle le callback tout de suite.
+     *
+     * @param l écouteur à enregistrer
+     */
     public void setOnGameCreated(GameCreatedListener l) {
         this.onGameCreated = l;
         if (l != null && game != null) l.onGameCreated(game);
     }
 
+    /**
+     * Active ou désactive le contrôle externe des flèches.
+     *
+     * @param enabled {@code true} pour laisser un autre écran gérer les flèches
+     */
     public void setExternalControl(boolean enabled) { this.externalControl = enabled; }
+
+    /**
+     * Donne la partie en cours.
+     *
+     * @return le {@link Game} courant, ou {@code null} si rien n'est créé
+     */
     public Game getGame() { return game; }
 
+    /**
+     * À appeler quand le joueur a bougé depuis l'extérieur (ex: via GameScreen).<br>
+     * Redessine, vérifie la sortie et gère la victoire selon le mode.
+     */
     public void onExternalMove() {
         if (game == null) return;
         canvas.draw(game.getMaze(), game.getPlayer());
@@ -186,9 +226,9 @@ public class MazeView extends BorderPane {
             Alert a = new Alert(Alert.AlertType.INFORMATION, "Sortie atteinte en " + game.getFormattedTime());
             a.setHeaderText("Victoire");
             a.showAndWait();
-            
+
             if(estLibre) {
-                // En mode libre, récupérer les paramètres depuis GameScreen si disponible
+                // relance en mode libre si possible
                 Node parent = getParent();
                 while (parent != null && !(parent instanceof GameScreen)) {
                     parent = parent.getParent();
@@ -199,16 +239,14 @@ public class MazeView extends BorderPane {
                     String playerName = gameScreen.getCurrentPlayerName();
                     if (params != null) {
                         generateMaze(params[0], params[1], params[2], playerName);
-                        // S'assurer que le Game est réattaché à la vue locale
                         gameScreen.attachGame(game);
                         return;
                     }
                 }
-                // Si on ne trouve pas GameScreen ou ses paramètres, utiliser les valeurs par défaut
                 generateMaze();
-                
+
             } else {
-                // Back to World select after completion
+                // retour au menu des mondes
                 Stage s = (Stage) getScene().getWindow();
                 WorldSelectView w = new WorldSelectView(active != null ? active : new labyrinthe.modele.Save("temp","temp",3));
                 Scene sc = new Scene(w, getWidth(), getHeight());
@@ -221,12 +259,21 @@ public class MazeView extends BorderPane {
         }
     }
 
+    /**
+     * Redessine le labyrinthe si une partie existe.
+     */
     public void redraw() {
         if (game != null) canvas.draw(game.getMaze(), game.getPlayer());
     }
 
     /**
-     * Génère un labyrinthe avec des paramètres fournis (appelé depuis GameScreen).
+     * Génère un nouveau labyrinthe avec des paramètres précis et crée une partie.<br>
+     * Réinitialise la mémoire d'exploration, règle l'étape d'affichage, lance le timer et notifie l'écouteur.
+     *
+     * @param w largeur du labyrinthe
+     * @param h hauteur du labyrinthe
+     * @param pct pourcentage de murs (0..100)
+     * @param name nom du joueur (si vide, {@code "Player1"})
      */
     public void generateMaze(int w, int h, int pct, String name) {
         labyrinthe.modele.PlayConfig cfg = labyrinthe.modele.SaveSession.getConfig();
@@ -253,12 +300,11 @@ public class MazeView extends BorderPane {
     }
 
     /**
-     * Génère un labyrinthe en utilisant la configuration ou des valeurs par défaut.
+     * Génère un labyrinthe en utilisant la configuration active (progression) ou des valeurs par défaut (libre).
      */
     public void generateMaze() {
         labyrinthe.modele.PlayConfig cfg = labyrinthe.modele.SaveSession.getConfig();
         if (estLibre) {
-            // mode libre : valeurs par défaut si aucune config
             generateMaze(15, 15, 30, profil != null ? profil.getNom() : "Player1");
         } else if (cfg != null) {
             generateMaze(cfg.width, cfg.height, cfg.wallPercent, "Joueur");
@@ -267,8 +313,9 @@ public class MazeView extends BorderPane {
         }
     }
 
-    
-
+    /**
+     * Démarre le timer d'interface qui met à jour l'affichage du temps chaque seconde.
+     */
     private void startUITimer() {
         if (uiTimer != null) uiTimer.stop();
         uiTimer = new Timeline(new KeyFrame(Duration.seconds(1), e ->
@@ -277,15 +324,34 @@ public class MazeView extends BorderPane {
         uiTimer.play();
     }
 
-
+    /**
+     * Donne le canvas qui dessine la carte.
+     *
+     * @return le {@link MazeCanvas}
+     */
     public MazeCanvas getCanvas() {
         return canvas;
     }
 
+    /**
+     * Force une valeur à rester entre un minimum et un maximum.
+     *
+     * @param v valeur
+     * @param min minimum
+     * @param max maximum
+     * @return la valeur bornée dans [{@code min}, {@code max}]
+     */
     private int clamp(int v, int min, int max) {
         return Math.max(min, Math.min(max, v));
     }
 
+    /**
+     * Charge une ressource intégrée et lève une erreur claire si elle est introuvable.
+     *
+     * @param path chemin de ressource (ex: {@code "/images/pers1.png"})
+     * @return l'URL de la ressource
+     * @throws IllegalStateException si la ressource n'existe pas
+     */
     private URL must(String path) {
         URL url = getClass().getResource(path);
         if (url == null) throw new IllegalStateException("Ressource introuvable: " + path);
