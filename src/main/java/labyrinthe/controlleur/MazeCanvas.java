@@ -10,6 +10,9 @@ import labyrinthe.modele.Position;
 
 public class MazeCanvas extends Canvas {
 
+    public enum ViewMode { GLOBAL, LOCAL }
+    public enum VisibilityMode { RADIUS, LOS }
+
     private Maze lastMaze;
     private Player lastPlayer;
     private Image playerSprite;
@@ -17,6 +20,15 @@ public class MazeCanvas extends Canvas {
     private Image wallSprite;
     private Image groundSprite;
     private Image backgroundTile;
+
+    // Local view settings/state
+    private ViewMode viewMode = ViewMode.GLOBAL;
+    private VisibilityMode visibilityMode = VisibilityMode.RADIUS;
+    private boolean fogOfWarEnabled = true;
+    private int visionRadius = 4; // in tiles (default; LocalMazeView overrides)
+    private boolean[][] seenMemory; // [y][x]
+    private double localZoom = 1.0; // scales tile size in local view only
+    private int stageStep = 1; // game step (stage); when >=3 hide player in GLOBAL view
 
     public MazeCanvas() {
         widthProperty().addListener((obs, o, n) -> redraw());
@@ -40,6 +52,47 @@ public class MazeCanvas extends Canvas {
     public void setBackgroundTile(Image tile) {
         this.backgroundTile = tile;
         redraw();
+    }
+
+    public void setViewMode(ViewMode mode) {
+        this.viewMode = mode == null ? ViewMode.GLOBAL : mode;
+        redraw();
+    }
+
+    public ViewMode getViewMode() { return viewMode; }
+
+    public void setVisibilityMode(VisibilityMode mode) {
+        this.visibilityMode = mode == null ? VisibilityMode.RADIUS : mode;
+        redraw();
+    }
+
+    public void setFogOfWarEnabled(boolean enabled) {
+        this.fogOfWarEnabled = enabled;
+        redraw();
+    }
+
+    public void setVisionRadius(int radius) {
+        this.visionRadius = Math.max(1, radius);
+        redraw();
+    }
+
+    public void setLocalZoom(double zoom) {
+        this.localZoom = Math.max(0.5, Math.min(2.5, zoom));
+        redraw();
+    }
+
+    public void adjustLocalZoom(double delta) {
+        setLocalZoom(localZoom + delta);
+    }
+
+    public void setStageStep(int step) {
+        this.stageStep = step;
+        redraw();
+    }
+
+    public void resetMemory(Maze maze) {
+        if (maze == null) { this.seenMemory = null; return; }
+        this.seenMemory = new boolean[maze.getHeight()][maze.getWidth()];
     }
 
     public void redraw() {
@@ -67,6 +120,12 @@ public class MazeCanvas extends Canvas {
         lastMaze = maze;
         lastPlayer = player;
 
+        if (viewMode == ViewMode.LOCAL) {
+            drawLocal(maze, player);
+            return;
+        }
+
+        // GLOBAL VIEW (full map)
         GraphicsContext g = getGraphicsContext2D();
         double w = getWidth();
         double h = getHeight();
@@ -123,18 +182,187 @@ public class MazeCanvas extends Canvas {
         }
 
         Position p = player.getPosition();
-        if (playerSprite != null) g.drawImage(playerSprite, xOffset + p.getX() * cell, yOffset + p.getY() * cell, cell, cell);
-        else {
-            g.setFill(Color.web("#7289da"));
-            double padding = cell * 0.15;
-            g.fillRoundRect(xOffset + p.getX() * cell + padding,
-                    yOffset + p.getY() * cell + padding,
-                    cell - 2 * padding, cell - 2 * padding,
-                    cell * 0.2, cell * 0.2);
+        if (stageStep < 3) {
+            if (playerSprite != null) g.drawImage(playerSprite, xOffset + p.getX() * cell, yOffset + p.getY() * cell, cell, cell);
+            else {
+                g.setFill(Color.web("#7289da"));
+                double padding = cell * 0.15;
+                g.fillRoundRect(xOffset + p.getX() * cell + padding,
+                        yOffset + p.getY() * cell + padding,
+                        cell - 2 * padding, cell - 2 * padding,
+                        cell * 0.2, cell * 0.2);
+            }
         }
+        // Étape 3: affichage joueur seulement si vue locale (géré ailleurs)
 
         g.setStroke(Color.web("#ffd400", 0.8));
         g.setLineWidth(2);
         g.strokeRect(xOffset, yOffset, cols * cell, rows * cell);
+    }
+
+    private void drawLocal(Maze maze, Player player) {
+        GraphicsContext g = getGraphicsContext2D();
+        double w = getWidth();
+        double h = getHeight();
+
+        // Background
+        if (backgroundTile != null && backgroundTile.getWidth() > 0 && backgroundTile.getHeight() > 0) {
+            double tw = backgroundTile.getWidth();
+            double th = backgroundTile.getHeight();
+            for (double yy = 0; yy < h; yy += th) {
+                for (double xx = 0; xx < w; xx += tw) {
+                    g.drawImage(backgroundTile, xx, yy, tw, th);
+                }
+            }
+        } else {
+            g.setFill(Color.web("#202225"));
+            g.fillRect(0, 0, w, h);
+        }
+
+        int windowTiles = visionRadius * 2 + 1;
+        double baseCell = Math.floor(Math.min(w / windowTiles, h / windowTiles));
+        double cell = Math.floor(Math.min(baseCell * localZoom, Math.min(w / windowTiles, h / windowTiles)));
+        double totalWidth = cell * windowTiles;
+        double totalHeight = cell * windowTiles;
+        double xOffset = (w - totalWidth) / 2.0;
+        double yOffset = (h - totalHeight) / 2.0;
+
+        // Ensure memory allocated for this maze
+        if (seenMemory == null || seenMemory.length != maze.getHeight() || seenMemory[0].length != maze.getWidth()) {
+            resetMemory(maze);
+        }
+
+        int px = player.getPosition().getX();
+        int py = player.getPosition().getY();
+
+        // Compute visibility within window
+        boolean[][] visibleNow = new boolean[maze.getHeight()][maze.getWidth()];
+        int xStart = px - visionRadius;
+        int yStart = py - visionRadius;
+        for (int wy = 0; wy < windowTiles; wy++) {
+            for (int wx = 0; wx < windowTiles; wx++) {
+                int mx = xStart + wx;
+                int my = yStart + wy;
+                if (!maze.isInside(mx, my)) continue;
+                boolean vis = false;
+                if (visibilityMode == VisibilityMode.RADIUS) {
+                    int dx = Math.abs(mx - px);
+                    int dy = Math.abs(my - py);
+                    // Chebyshev distance: include diagonals within the radius
+                    vis = Math.max(dx, dy) <= visionRadius;
+                } else {
+                    vis = hasLineOfSight(maze, px, py, mx, my);
+                }
+                if (vis) {
+                    visibleNow[my][mx] = true;
+                    if (fogOfWarEnabled) seenMemory[my][mx] = true;
+                }
+            }
+        }
+
+        // Draw local window tiles
+        for (int wy = 0; wy < windowTiles; wy++) {
+            for (int wx = 0; wx < windowTiles; wx++) {
+                double cx = xOffset + wx * cell;
+                double cy = yOffset + wy * cell;
+                int mx = xStart + wx;
+                int my = yStart + wy;
+
+                if (!maze.isInside(mx, my)) {
+                    // off-bounds = dark
+                    g.setFill(Color.web("#0f1114"));
+                    g.fillRect(cx, cy, cell, cell);
+                    continue;
+                }
+
+                boolean isVisible = visibleNow[my][mx];
+                boolean wasSeen = fogOfWarEnabled && seenMemory != null && seenMemory[my][mx];
+
+                if (isVisible) {
+                    boolean free = maze.isFree(mx, my);
+                    if (free) {
+                        if (groundSprite != null) g.drawImage(groundSprite, cx, cy, cell, cell);
+                        else { g.setFill(Color.web("#2f3136")); g.fillRect(cx, cy, cell, cell); }
+                    } else {
+                        if (wallSprite != null) g.drawImage(wallSprite, cx, cy, cell, cell);
+                        else { g.setFill(Color.web("#1b1d20")); g.fillRect(cx, cy, cell, cell); }
+                    }
+                } else if (wasSeen) {
+                    // dim memory tile
+                    boolean free = maze.isFree(mx, my);
+                    if (free) {
+                        if (groundSprite != null) {
+                            g.setGlobalAlpha(0.35);
+                            g.drawImage(groundSprite, cx, cy, cell, cell);
+                            g.setGlobalAlpha(1.0);
+                        } else { g.setFill(Color.web("#222428")); g.fillRect(cx, cy, cell, cell); }
+                    } else {
+                        if (wallSprite != null) {
+                            g.setGlobalAlpha(0.35);
+                            g.drawImage(wallSprite, cx, cy, cell, cell);
+                            g.setGlobalAlpha(1.0);
+                        } else { g.setFill(Color.web("#121419")); g.fillRect(cx, cy, cell, cell); }
+                    }
+                } else {
+                    // never seen
+                    g.setFill(Color.web("#0b0d10"));
+                    g.fillRect(cx, cy, cell, cell);
+                }
+
+                // Exit highlight if visible
+                if (isVisible) {
+                    Position exit = maze.getExit();
+                    if (exit.getX() == mx && exit.getY() == my) {
+                        if (exitSprite != null) g.drawImage(exitSprite, cx, cy, cell, cell);
+                        else { g.setFill(Color.web("#ed4245")); g.fillRect(cx, cy, cell, cell); }
+                        g.setStroke(Color.web("#ff6161", 0.85));
+                        g.setLineWidth(Math.max(1, cell * 0.06));
+                        g.strokeRect(cx + cell * 0.08, cy + cell * 0.08, cell * 0.84, cell * 0.84);
+                    }
+                }
+            }
+        }
+
+        // Player marker at center of local window
+        double pcx = xOffset + visionRadius * cell;
+        double pcy = yOffset + visionRadius * cell;
+        if (playerSprite != null) g.drawImage(playerSprite, pcx, pcy, cell, cell);
+        else {
+            g.setFill(Color.web("#7289da"));
+            double padding = cell * 0.15;
+            g.fillRoundRect(pcx + padding, pcy + padding, cell - 2 * padding, cell - 2 * padding, cell * 0.2, cell * 0.2);
+        }
+
+        // Border of the local window
+        g.setStroke(Color.web("#ffd400", 0.8));
+        g.setLineWidth(2);
+        g.strokeRect(xOffset, yOffset, totalWidth, totalHeight);
+    }
+
+    private boolean hasLineOfSight(Maze maze, int x0, int y0, int x1, int y1) {
+        // Bresenham's line algorithm; walls block sight. The target wall is visible, but walls before will block.
+        int dx = Math.abs(x1 - x0);
+        int dy = Math.abs(y1 - y0);
+        int sx = x0 < x1 ? 1 : -1;
+        int sy = y0 < y1 ? 1 : -1;
+        int err = dx - dy;
+
+        int x = x0;
+        int y = y0;
+        boolean first = true;
+        while (true) {
+            if (!first) {
+                if (!maze.isInside(x, y)) return false;
+                if (!maze.isFree(x, y)) {
+                    // current cell is a wall; visible only if it's the target
+                    return (x == x1 && y == y1);
+                }
+            }
+            if (x == x1 && y == y1) return true;
+            int e2 = 2 * err;
+            if (e2 > -dy) { err -= dy; x += sx; }
+            if (e2 < dx) { err += dx; y += sy; }
+            first = false;
+        }
     }
 }
