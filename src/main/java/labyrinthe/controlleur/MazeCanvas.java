@@ -8,11 +8,6 @@ import labyrinthe.modele.Maze;
 import labyrinthe.modele.Player;
 import labyrinthe.modele.Position;
 
-/**
- * Dessine le labyrinthe à l'écran.
- * Deux modes: GLOBAL montre toute la carte. LOCAL montre juste autour du joueur.
- * La mémoire peut garder en sombre les cases déjà vues.
- */
 public class MazeCanvas extends Canvas {
 
     public enum ViewMode { GLOBAL, LOCAL }
@@ -26,161 +21,77 @@ public class MazeCanvas extends Canvas {
     private Image groundSprite;
     private Image backgroundTile;
 
-    // Réglages pour la vue locale
+    // Local view settings/state
     private ViewMode viewMode = ViewMode.GLOBAL;
     private VisibilityMode visibilityMode = VisibilityMode.RADIUS;
     private boolean fogOfWarEnabled = true;
-    private int visionRadius = 4;          // en cases
-    private boolean[][] seenMemory;        // [y][x]
-    private double localZoom = 1.0;        // figé
-    private int stageStep = 1;             // si >= 3, on cache le joueur en GLOBAL
+    private int visionRadius = 4; // in tiles (default; LocalMazeView overrides)
+    private boolean[][] seenMemory; // [y][x]
+    private double localZoom = 1.0; // (fixe)
+    private int stageStep = 1; // game step (stage); when >=3 hide player in GLOBAL view
 
-    /**
-     * Prépare le canvas. Si la taille change, on redessine.
-     * Taille de départ pour éviter un écran vide.
-     */
     public MazeCanvas() {
         widthProperty().addListener((obs, o, n) -> {
             if (!n.equals(o)) redraw();
         });
-        heightProperty().addListener((obs, o, n) -> {
-            if (!n.equals(o)) redraw();
-        });
+        heightProperty().addListener((obs, o, n) -> {if (!n.equals(o)) redraw();});
         setWidth(800);
         setHeight(600);
     }
 
-    /**
-     * Choisit l'image du joueur et l'image de la sortie.
-     * Redessine pour les voir tout de suite.
-     *
-     * @param player image pour le joueur, ou null pour un carré bleu
-     * @param exit image pour la sortie, ou null pour un carré rouge
-     */
     public void setSprites(Image player, Image exit) {
         this.playerSprite = player;
         this.exitSprite = exit;
         redraw();
     }
 
-    /**
-     * Choisit les textures du sol et des murs.
-     * Redessine pour mettre à jour l'affichage.
-     *
-     * @param wall image des murs, ou null pour une couleur sombre
-     * @param ground image du sol, ou null pour une couleur grise
-     */
     public void setTextures(Image wall, Image ground) {
         this.wallSprite = wall;
         this.groundSprite = ground;
         redraw();
     }
 
-    /**
-     * Met une image de fond répétée.
-     * Redessine pour l'afficher.
-     *
-     * @param tile image de fond, ou null pour un fond uni
-     */
     public void setBackgroundTile(Image tile) {
         this.backgroundTile = tile;
         redraw();
     }
 
-    /**
-     * Change le mode d'affichage.
-     * GLOBAL: toute la carte. LOCAL: autour du joueur.
-     * Redessine après.
-     *
-     * @param mode mode souhaité, ou null pour GLOBAL
-     */
     public void setViewMode(ViewMode mode) {
         this.viewMode = mode == null ? ViewMode.GLOBAL : mode;
         redraw();
     }
 
-    /**
-     * Donne le mode actuel.
-     *
-     * @return GLOBAL ou LOCAL
-     */
     public ViewMode getViewMode() { return viewMode; }
 
-    /**
-     * Change la manière de voir en LOCAL.
-     * RADIUS: carré autour du joueur. LOS: ligne de vue, les murs cachent.
-     * Redessine après.
-     *
-     * @param mode mode de visibilité, ou null pour RADIUS
-     */
     public void setVisibilityMode(VisibilityMode mode) {
         this.visibilityMode = mode == null ? VisibilityMode.RADIUS : mode;
         redraw();
     }
 
-    /**
-     * Active ou désactive la mémoire en LOCAL.
-     * Si activé, les cases déjà vues restent visibles en sombre.
-     * Redessine après.
-     *
-     * @param enabled true pour activer, false pour désactiver
-     */
     public void setFogOfWarEnabled(boolean enabled) {
         this.fogOfWarEnabled = enabled;
         redraw();
     }
 
-    /**
-     * Change la distance de vision autour du joueur en LOCAL.
-     * Redessine après.
-     *
-     * @param radius nombre de cases visibles autour, minimum 1
-     */
     public void setVisionRadius(int radius) {
         this.visionRadius = Math.max(1, radius);
         redraw();
     }
 
-    /**
-     * Ne fait rien. Le zoom local est figé pour stabilité.
-     *
-     * @param zoom valeur ignorée
-     */
+    // Zoom désactivé pour stabilité Linux
     public void setLocalZoom(double zoom) { /* no-op */ }
-
-    /**
-     * Ne fait rien. Le zoom local est figé pour stabilité.
-     *
-     * @param delta valeur ignorée
-     */
     public void adjustLocalZoom(double delta) { /* no-op */ }
 
-    /**
-     * Fixe l'étape de jeu. Si l'étape est grande (3 ou plus), on cache le joueur en GLOBAL.
-     * Redessine après.
-     *
-     * @param step étape de jeu
-     */
     public void setStageStep(int step) {
         this.stageStep = step;
         redraw();
     }
 
-    /**
-     * Réinitialise la mémoire des cases déjà vues pour ce labyrinthe.
-     *
-     * @param maze labyrinthe courant, ou null pour effacer la mémoire
-     */
     public void resetMemory(Maze maze) {
         if (maze == null) { this.seenMemory = null; return; }
         this.seenMemory = new boolean[maze.getHeight()][maze.getWidth()];
     }
 
-    /**
-     * Redessine le canvas.
-     * Si on a déjà un maze et un joueur, on dessine la vue courante.
-     * Sinon, on dessine juste le fond.
-     */
     public void redraw() {
         if (lastMaze != null && lastPlayer != null) {
             draw(lastMaze, lastPlayer);
@@ -204,14 +115,6 @@ public class MazeCanvas extends Canvas {
         }
     }
 
-    /**
-     * Dessine selon le mode choisi.
-     * GLOBAL: toute la carte et la sortie. Le joueur n'est pas dessiné.
-     * LOCAL: dessin spécial autour du joueur.
-     *
-     * @param maze labyrinthe à dessiner
-     * @param player joueur lié au labyrinthe
-     */
     public void draw(Maze maze, Player player) {
         lastMaze = maze;
         lastPlayer = player;
@@ -221,12 +124,11 @@ public class MazeCanvas extends Canvas {
             return;
         }
 
-        // Vue GLOBAL
+        // GLOBAL VIEW (full map)
         GraphicsContext g = getGraphicsContext2D();
         double w = getWidth();
         double h = getHeight();
 
-        // Fond
         if (backgroundTile != null && backgroundTile.getWidth() > 0 && backgroundTile.getHeight() > 0) {
             double tw = backgroundTile.getWidth();
             double th = backgroundTile.getHeight();
@@ -243,10 +145,9 @@ public class MazeCanvas extends Canvas {
         int cols = maze.getWidth();
         int rows = maze.getHeight();
         if (cols <= 0 || rows <= 0 || !Double.isFinite(w) || !Double.isFinite(h)) {
+            // sécurité: tailles invalides → fond seulement
             return;
         }
-
-        // Taille d'une case pour faire tenir la carte
         double denomW = Math.max(1.0, cols);
         double denomH = Math.max(1.0, rows);
         double cellCandidate = Math.min(w / denomW, h / denomH);
@@ -255,7 +156,6 @@ public class MazeCanvas extends Canvas {
         double xOffset = (w - cols * cell) / 2.0;
         double yOffset = (h - rows * cell) / 2.0;
 
-        // Murs et sol
         for (int y = 0; y < rows; y++) {
             for (int x = 0; x < cols; x++) {
                 boolean free = maze.isFree(x, y);
@@ -263,47 +163,44 @@ public class MazeCanvas extends Canvas {
                 double cy = yOffset + y * cell;
                 if (free) {
                     if (groundSprite != null) g.drawImage(groundSprite, cx, cy, cell, cell);
-                    else { g.setFill(Color.web("#2f3136")); g.fillRect(cx, cy, cell, cell); }
+                    else {
+                        g.setFill(Color.web("#2f3136"));
+                        g.fillRect(cx, cy, cell, cell);
+                    }
                 } else {
                     if (wallSprite != null) g.drawImage(wallSprite, cx, cy, cell, cell);
-                    else { g.setFill(Color.web("#1b1d20")); g.fillRect(cx, cy, cell, cell); }
+                    else {
+                        g.setFill(Color.web("#1b1d20"));
+                        g.fillRect(cx, cy, cell, cell);
+                    }
                 }
             }
         }
 
-        // Entrée en vert
         Position entry = maze.getEntry();
         g.setFill(Color.web("#3ba55d"));
         g.fillRect(xOffset + entry.getX() * cell, yOffset + entry.getY() * cell, cell, cell);
 
-        // Sortie (sprite si présent, sinon rouge)
         Position exit = maze.getExit();
-        if (exitSprite != null) {
-            g.drawImage(exitSprite, xOffset + exit.getX() * cell, yOffset + exit.getY() * cell, cell, cell);
-        } else {
+        if (exitSprite != null) g.drawImage(exitSprite, xOffset + exit.getX() * cell, yOffset + exit.getY() * cell, cell, cell);
+        else {
             g.setFill(Color.web("#ed4245"));
             g.fillRect(xOffset + exit.getX() * cell, yOffset + exit.getY() * cell, cell, cell);
         }
 
-        // Bordure
+        // Le joueur n'est pas affiché en vue globale (seulement en vue locale)
+
         g.setStroke(Color.web("#ffd400", 0.8));
         g.setLineWidth(2);
         g.strokeRect(xOffset, yOffset, cols * cell, rows * cell);
     }
 
-    /**
-     * Dessine la vue locale centrée sur le joueur.
-     * Montre ce qu'il voit maintenant. Si la mémoire est activée, les cases déjà vues restent sombres.
-     *
-     * @param maze labyrinthe à afficher
-     * @param player joueur au centre de la fenêtre locale
-     */
     private void drawLocal(Maze maze, Player player) {
         GraphicsContext g = getGraphicsContext2D();
         double w = getWidth();
         double h = getHeight();
 
-        // Fond
+        // Background
         if (backgroundTile != null && backgroundTile.getWidth() > 0 && backgroundTile.getHeight() > 0) {
             double tw = backgroundTile.getWidth();
             double th = backgroundTile.getHeight();
@@ -317,21 +214,20 @@ public class MazeCanvas extends Canvas {
             g.fillRect(0, 0, w, h);
         }
 
-        // Taille de la fenêtre locale (par exemple rayon 1 -> 3x3)
         int windowTiles = Math.max(1, visionRadius * 2 + 1);
         double perTileW = (windowTiles > 0 ? w / windowTiles : w);
         double perTileH = (windowTiles > 0 ? h / windowTiles : h);
         double baseCell = Math.floor(Math.min(perTileW, perTileH));
         if (!Double.isFinite(baseCell) || baseCell <= 0) baseCell = 24;
         double maxCell = Math.max(8, Math.min(perTileW, perTileH));
-        double cell = Math.floor(Math.max(8, Math.min(baseCell, maxCell)));
+        double cell = Math.floor(Math.max(8, Math.min(baseCell, maxCell))); // zoom fixe
         if (!Double.isFinite(cell) || cell <= 0) cell = 16;
         double totalWidth = cell * windowTiles;
         double totalHeight = cell * windowTiles;
         double xOffset = (w - totalWidth) / 2.0;
         double yOffset = (h - totalHeight) / 2.0;
 
-        // Préparer la mémoire si besoin
+        // Ensure memory allocated for this maze
         if (seenMemory == null || seenMemory.length != maze.getHeight() || seenMemory[0].length != maze.getWidth()) {
             resetMemory(maze);
         }
@@ -339,7 +235,7 @@ public class MazeCanvas extends Canvas {
         int px = player.getPosition().getX();
         int py = player.getPosition().getY();
 
-        // Calcul de ce qui est visible maintenant
+        // Compute visibility within window
         boolean[][] visibleNow = new boolean[maze.getHeight()][maze.getWidth()];
         int xStart = px - visionRadius;
         int yStart = py - visionRadius;
@@ -348,16 +244,15 @@ public class MazeCanvas extends Canvas {
                 int mx = xStart + wx;
                 int my = yStart + wy;
                 if (!maze.isInside(mx, my)) continue;
-
-                boolean vis;
+                boolean vis = false;
                 if (visibilityMode == VisibilityMode.RADIUS) {
                     int dx = Math.abs(mx - px);
                     int dy = Math.abs(my - py);
+                    // Chebyshev distance: include diagonals within the radius
                     vis = Math.max(dx, dy) <= visionRadius;
                 } else {
                     vis = hasLineOfSight(maze, px, py, mx, my);
                 }
-
                 if (vis) {
                     visibleNow[my][mx] = true;
                     if (fogOfWarEnabled) seenMemory[my][mx] = true;
@@ -365,7 +260,7 @@ public class MazeCanvas extends Canvas {
             }
         }
 
-        // Dessin des cases de la fenêtre
+        // Draw local window tiles
         for (int wy = 0; wy < windowTiles; wy++) {
             for (int wx = 0; wx < windowTiles; wx++) {
                 double cx = xOffset + wx * cell;
@@ -374,6 +269,7 @@ public class MazeCanvas extends Canvas {
                 int my = yStart + wy;
 
                 if (!maze.isInside(mx, my)) {
+                    // off-bounds = dark
                     g.setFill(Color.web("#0f1114"));
                     g.fillRect(cx, cy, cell, cell);
                     continue;
@@ -392,6 +288,7 @@ public class MazeCanvas extends Canvas {
                         else { g.setFill(Color.web("#1b1d20")); g.fillRect(cx, cy, cell, cell); }
                     }
                 } else if (wasSeen) {
+                    // dim memory tile
                     boolean free = maze.isFree(mx, my);
                     if (free) {
                         if (groundSprite != null) {
@@ -407,11 +304,12 @@ public class MazeCanvas extends Canvas {
                         } else { g.setFill(Color.web("#121419")); g.fillRect(cx, cy, cell, cell); }
                     }
                 } else {
+                    // never seen
                     g.setFill(Color.web("#0b0d10"));
                     g.fillRect(cx, cy, cell, cell);
                 }
 
-                // Marquage de la sortie si visible
+                // Exit highlight if visible
                 if (isVisible) {
                     Position exit = maze.getExit();
                     if (exit.getX() == mx && exit.getY() == my) {
@@ -425,37 +323,24 @@ public class MazeCanvas extends Canvas {
             }
         }
 
-        // Joueur au centre
+        // Player marker at center of local window
         double pcx = xOffset + visionRadius * cell;
         double pcy = yOffset + visionRadius * cell;
-        if (playerSprite != null) {
-            g.drawImage(playerSprite, pcx, pcy, cell, cell);
-        } else {
+        if (playerSprite != null) g.drawImage(playerSprite, pcx, pcy, cell, cell);
+        else {
             g.setFill(Color.web("#7289da"));
             double padding = cell * 0.15;
-            g.fillRoundRect(pcx + padding, pcy + padding,
-                    cell - 2 * padding, cell - 2 * padding, cell * 0.2, cell * 0.2);
+            g.fillRoundRect(pcx + padding, pcy + padding, cell - 2 * padding, cell - 2 * padding, cell * 0.2, cell * 0.2);
         }
 
-        // Cadre de la fenêtre locale
+        // Border of the local window
         g.setStroke(Color.web("#ffd400", 0.8));
         g.setLineWidth(2);
         g.strokeRect(xOffset, yOffset, totalWidth, totalHeight);
     }
 
-    /**
-     * Vérifie si une case est visible depuis une autre avec une ligne de vue.
-     * On trace une ligne. Si un mur bloque avant la fin, ce n'est pas visible.
-     * La case mur cible est visible seulement si c'est la case finale.
-     *
-     * @param maze labyrinthe
-     * @param x0 position x de départ
-     * @param y0 position y de départ
-     * @param x1 position x d'arrivée
-     * @param y1 position y d'arrivée
-     * @return true si la case d'arrivée est visible, false sinon
-     */
     private boolean hasLineOfSight(Maze maze, int x0, int y0, int x1, int y1) {
+        // Bresenham's line algorithm; walls block sight. The target wall is visible, but walls before will block.
         int dx = Math.abs(x1 - x0);
         int dy = Math.abs(y1 - y0);
         int sx = x0 < x1 ? 1 : -1;
@@ -469,6 +354,7 @@ public class MazeCanvas extends Canvas {
             if (!first) {
                 if (!maze.isInside(x, y)) return false;
                 if (!maze.isFree(x, y)) {
+                    // current cell is a wall; visible only if it's the target
                     return (x == x1 && y == y1);
                 }
             }

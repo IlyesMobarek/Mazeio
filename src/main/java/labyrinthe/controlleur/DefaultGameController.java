@@ -2,15 +2,19 @@ package labyrinthe.controlleur;
 
 import labyrinthe.modele.Game;
 import labyrinthe.modele.Player;
+import labyrinthe.modele.Maze;
+import labyrinthe.modele.MazeGenerator;
+import labyrinthe.modele.Save;
+import labyrinthe.modele.SaveManager;
+import labyrinthe.modele.SaveSession;
+import labyrinthe.modele.PlayConfig;
+import javafx.scene.control.Alert;
+import javafx.stage.Stage;
 
-/**
- * Contrôleur branché par les vues (GameScreen, MazeView, LocalMazeView).
- * Traduit les entrées clavier en déplacements du joueur et délègue au modèle.
- * Intérêt côté UI : on isole la logique de move et on sait direct si on doit redraw.
- */
 public class DefaultGameController implements GameController {
     private Game game;
-
+    private final java.util.List<GameObserver> observers = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private boolean estLibre = true;
 
     @Override
     public void setGame(Game game) { this.game = game; }
@@ -21,32 +25,76 @@ public class DefaultGameController implements GameController {
     @Override
     public boolean moveUp() { return move(0, -1); }
 
-
     @Override
     public boolean moveDown() { return move(0, 1); }
-
 
     @Override
     public boolean moveLeft() { return move(-1, 0); }
 
-
     @Override
     public boolean moveRight() { return move(1, 0); }
 
-    /**
-     * Implémentation générique d’un déplacement relatif, utilisée par les méthodes
-     * spécifiques appelées par la UI. Protège le cas où le jeu n’est pas encore
-     * initialisé et délègue la validation au {@code MoveValidator} porté par le {@code Maze}.
-     *
-     * @param dx delta X (-1, 0, 1)
-     * @param dy delta Y (-1, 0, 1)
-     * @return {@code true} si le déplacement a été effectué, {@code false} sinon (mur, hors-bornes, pas de partie)
-     */
     private boolean move(int dx, int dy) {
         if (game == null) return false;
         Player p = game.getPlayer();
-        return p.move(dx, dy, game.getMaze());
+        boolean moved = p.move(dx, dy, game.getMaze());
+        if (moved) {
+            notifyPlayerMoved();
+            if (p.getPosition().equals(game.getMaze().getExit())) {
+                handleGameWon();
+            }
+        }
+        return moved;
     }
+
+    @Override
+    public void addObserver(GameObserver observer) {
+        if (observer != null) observers.add(observer);
+    }
+
+    @Override
+    public void removeObserver(GameObserver observer) { observers.remove(observer); }
+
+    @Override
+    public void setModeLibre(boolean estLibre) { this.estLibre = estLibre; }
+
+    @Override
+    public void generateGame(int width, int height, int wallPercent) {
+        PlayConfig cfg = SaveSession.getConfig();
+        int w = width, h = height, pct = wallPercent;
+        if (!estLibre && cfg != null) {
+            w = cfg.width; h = cfg.height; pct = cfg.wallPercent;
+        }
+        MazeGenerator gen = new MazeGenerator();
+        Maze maze = gen.build(w, h, pct);
+        Player player = new Player("Player1", maze.getEntry());
+        this.game = new Game(player, maze);
+        if (cfg != null) game.setStep(cfg.stageStep);
+        notifyGameCreated(game);
+        game.startTimer();
+    }
+
+    @Override
+    public void shutdown() {
+        // future cleanup
+    }
+
+    private void handleGameWon() {
+        game.stopTimer();
+        notifyGameWon(game);
+        if (!estLibre) {
+            PlayConfig cfgDone = SaveSession.getConfig();
+            Save active = SaveSession.get();
+            if (cfgDone != null && active != null) {
+                active.recordCompletion(cfgDone.worldIndex, cfgDone.difficulty, game.getElapsedSeconds(), null);
+                try { new SaveManager().saveSlot(SaveSession.getSlotIndex(), active); } catch (Exception ignored) {}
+            }
+        }
+    }
+
+    private void notifyPlayerMoved() { for (GameObserver o : observers) o.onPlayerMoved(game); }
+    private void notifyGameCreated(Game g) { for (GameObserver o : observers) o.onGameCreated(g); }
+    private void notifyGameWon(Game g) { for (GameObserver o : observers) o.onGameWon(g); }
 }
 
 
