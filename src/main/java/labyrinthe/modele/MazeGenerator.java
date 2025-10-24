@@ -25,7 +25,7 @@ public class MazeGenerator implements MazeBuilder {
             exit  = new Position(width - 1, rnd.nextInt(height));
         }
 
-        // Jalon 1: base simple (tout libre) + murs aléatoires + chemin garanti
+        //base simple (tout libre) + murs aléatoires + chemin garanti
         for (int y = 0; y < height; y++) Arrays.fill(free[y], true);
         addWalls(free, width, height, wallPercent, entry, exit);
         carveGuaranteedPath(free, entry, exit);
@@ -36,8 +36,6 @@ public class MazeGenerator implements MazeBuilder {
         return new Maze(width, height, free, entry, exit);
     }
 
-
-    // (jalon 1) pas de génération « perfect maze » ni vérification BFS de connectivité
 
     private void addWalls(boolean[][] free, int width, int height, int targetWallPercent, Position entry, Position exit) {
         int total = width * height;
