@@ -19,17 +19,35 @@ import javafx.scene.input.KeyEvent;
 
 import java.net.URL;
 
+/**
+ * Petite vue qui montre seulement ce qu'il y a autour du joueur.<br>
+ * Elle dessine une fenêtre centrée sur le joueur, avec le brouillard (fog) et la vision.
+ */
 public class LocalMazeView extends BorderPane {
 
+    /** dit si on est en mode libre (paramètres manuels) */
     private final boolean estLibre;
+    /** la partie à afficher (joueur + labyrinthe) */
     private final Game game;
+    /** canvas qui dessine les cases autour du joueur */
     private final MazeCanvas canvas = new MazeCanvas();
+    /** message d'état (position, victoire, etc.) */
     private final Text statusText = new Text("Vue Locale prête.");
+    /** affichage du temps mm:ss */
     private final Label timeLabel = new Label("00:00");
 
+    /** petit timer UI qui met à jour l'horloge chaque seconde */
     private Timeline uiTimer;
+    /** si vrai, le clavier est géré ailleurs (ex: par GameScreen) */
     private boolean externalControl = false; // si vrai, clavier géré ailleurs
 
+    /**
+     * Crée la vue locale pour une partie donnée.<br>
+     * Prépare le fond, le logo, le canvas, les images, le brouillard et le clavier.
+     *
+     * @param game la partie à afficher
+     * @param estLibre {@code true} si on est en mode libre, sinon {@code false}
+     */
     public LocalMazeView(Game game, boolean estLibre) {
         this.game = game;
         this.estLibre = estLibre;
@@ -93,7 +111,7 @@ public class LocalMazeView extends BorderPane {
         canvas.setVisionRadius(1); // 1-case radius around the player (3x3 window)
         canvas.resetMemory(game.getMaze());
 
-        // Keyboard handling with reliable focus
+        // Gestion du clavier avec focus fiable
         setFocusTraversable(true);
         setOnMouseClicked(e -> requestFocus());
         sceneProperty().addListener((obs, oldS, newS) -> {
@@ -103,81 +121,20 @@ public class LocalMazeView extends BorderPane {
             }
         });
 
-        // Fullscreen when attached
-        // (stabilité Linux) pas de forçage plein écran ici, ni de relayout fréquent
-
-        // Initialize drawing and timers
+        // Dessin initial et démarrage de l'horloge UI
         canvas.draw(game.getMaze(), game.getPlayer());
         startUITimer();
         requestFocus();
     }
 
+    /**
+     * Gère les touches de cette vue locale.<br>
+     * Échap = demande retour menu, G = bascule vers vue globale, flèches = bouger.
+     *
+     * @param e événement clavier
+     */
     private void handleKey(KeyEvent e) {
         if (externalControl) return; // clavier désactivé en mode intégré
         if (e.getCode() == KeyCode.ESCAPE) { askBackToMenu(); e.consume(); return; }
         if (e.getCode() == KeyCode.G) { switchToGlobal(); e.consume(); return; }
-        // Zoom désactivé (stabilité)
-        boolean moved = false;
-        if (e.getCode() == KeyCode.UP) { moved = game.getPlayer().move(0, -1, game.getMaze()); e.consume(); }
-        if (e.getCode() == KeyCode.DOWN) { moved = game.getPlayer().move(0, 1, game.getMaze()); e.consume(); }
-        if (e.getCode() == KeyCode.LEFT) { moved = game.getPlayer().move(-1, 0, game.getMaze()); e.consume(); }
-        if (e.getCode() == KeyCode.RIGHT) { moved = game.getPlayer().move(1, 0, game.getMaze()); e.consume(); }
-        if (moved) {
-            canvas.draw(game.getMaze(), game.getPlayer());
-            statusText.setText("Position " + game.getPlayer().getPosition());
-            if (game.getPlayer().getPosition().equals(game.getMaze().getExit())) {
-                game.stopTimer();
-                statusText.setText("Sortie atteinte.");
-                Alert a = new Alert(Alert.AlertType.INFORMATION, "Sortie atteinte en " + game.getFormattedTime());
-                a.setHeaderText("Victoire");
-                a.showAndWait();
-                switchToGlobal();
-            }
-        }
-    }
-
-    public void setExternalControl(boolean enabled) { this.externalControl = enabled; }
-    public void redraw() { canvas.draw(game.getMaze(), game.getPlayer()); }
-
-    private void startUITimer() {
-        if (uiTimer != null) uiTimer.stop();
-        uiTimer = new Timeline(new KeyFrame(Duration.seconds(1), e -> timeLabel.setText(game.getFormattedTime())));
-        uiTimer.setCycleCount(Timeline.INDEFINITE);
-        uiTimer.play();
-    }
-
-    private void switchToGlobal() {
-        Stage s = (Stage) getScene().getWindow();
-        MazeView global = new MazeView(estLibre);
-        Scene sc = new Scene(global, getWidth(), getHeight());
-        s.setScene(sc);
-        s.setFullScreen(true);
-        s.setFullScreenExitHint("");
-    }
-
-    private void askBackToMenu() {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Retour au menu");
-        alert.setHeaderText("Quitter la partie");
-        alert.setContentText("Voulez-vous revenir au menu principal ?");
-        alert.getButtonTypes().setAll(ButtonType.YES, ButtonType.NO);
-        alert.showAndWait().ifPresent(bt -> {
-            if (bt == ButtonType.YES) {
-                Stage s = (Stage) getScene().getWindow();
-                Menu menu = new Menu(s);
-                Scene menuScene = new Scene(menu, getWidth(), getHeight());
-                s.setScene(menuScene);
-                s.setFullScreen(true);
-                s.setFullScreenExitHint("");
-            }
-        });
-    }
-
-    private URL must(String path) {
-        URL url = getClass().getResource(path);
-        if (url == null) throw new IllegalStateException("Ressource introuvable: " + path);
-        return url;
-    }
-}
-
-
+        // Zoom

@@ -1,103 +1,54 @@
 package labyrinthe.modele;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-
-import java.io.*;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.*;
-
 /**
- * Gère les sauvegardes sur le disque.<br>
- * Dossier: {@code ~/.maze_sae_saves}<br>
- * Chaque slot est un fichier JSON: {@code slot1.json}, {@code slot2.json}, etc.
+ * Garde en mémoire la sauvegarde et la configuration “actives” pendant que le jeu tourne.<br>
+ * C’est comme un petit casier partagé où les écrans vont lire/écrire la sauvegarde choisie,
+ * le slot utilisé, et la config de la partie (taille, difficulté, etc.).
  */
-public class SaveManager {
-    /** nombre total de mondes dans le jeu */
-    private static final int WORLD_COUNT = 3;
-    /** nombre de slots de sauvegarde */
-    private static final int SLOT_COUNT = 5;
-    /** sérialisation/désérialisation JSON */
-    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+public class SaveSession {
 
-    /** dossier où sont stockées les sauvegardes */
-    private final Path saveDir;
+    /** la sauvegarde actuellement choisie dans les menus (peut être {@code null}) */
+    private static Save activeSave;
+    /** la configuration de jeu courante (monde, difficulté, taille, etc.) (peut être {@code null}) */
+    private static PlayConfig activeConfig;
+    /** le numéro du slot actif (de {@code 1} à {@code 5}), ou {@code -1} si aucun choisi */
+    private static int activeSlotIndex = -1; // 1..5
 
     /**
-     * Initialise le gestionnaire.<br>
-     * Crée le dossier {@code ~/.maze_sae_saves} si besoin.
-     */
-    public SaveManager() {
-        String base = System.getProperty("user.home");
-        this.saveDir = Path.of(base, ".maze_sae_saves");
-        try { Files.createDirectories(saveDir); } catch (IOException ignored) {}
-    }
-
-    /**
-     * @return le nombre de mondes (ex: {@code 3})
-     */
-    public int getWorldCount() { return WORLD_COUNT; }
-
-    /**
-     * @return le nombre de slots disponibles (ex: {@code 5})
-     */
-    public int getSlotCount() { return SLOT_COUNT; }
-
-    /**
-     * Charge une sauvegarde depuis un slot.<br>
-     * Si le fichier n'existe pas ou en cas d'erreur, renvoie {@code Optional.empty()}.
+     * Définit la sauvegarde et le slot actifs.<br>
+     * Appelé après que le joueur a choisi un slot.
      *
-     * @param slot numéro du slot (ex: {@code 1})
-     * @return {@code Optional.of(save)} si trouvé, sinon {@code Optional.empty()}
+     * @param save la sauvegarde sélectionnée (peut être {@code null} pour vider)
+     * @param slotIndex numéro du slot utilisé (ex: {@code 1}), ou {@code -1} pour “aucun”
      */
-    public Optional<Save> loadSlot(int slot) {
-        try {
-            Path f = saveDir.resolve("slot" + slot + ".json");
-            if (!Files.exists(f)) return Optional.empty();
-            String json = Files.readString(f, StandardCharsets.UTF_8);
-            Save s = GSON.fromJson(json, Save.class);
-            return Optional.ofNullable(s);
-        } catch (Exception e) {
-            return Optional.empty();
-        }
-    }
+    public static void set(Save save, int slotIndex) { activeSave = save; activeSlotIndex = slotIndex; }
 
     /**
-     * Écrit une sauvegarde dans un slot.<br>
-     * Écrase le fichier s'il existe.
+     * Donne la sauvegarde active.
      *
-     * @param slot numéro du slot (ex: {@code 1})
-     * @param save la sauvegarde à écrire
-     * @throws IOException en cas d'erreur d'écriture
+     * @return la {@link Save} active, ou {@code null} si rien n’a été choisi
      */
-    public void saveSlot(int slot, Save save) throws IOException {
-        Path f = saveDir.resolve("slot" + slot + ".json");
-        String json = GSON.toJson(save);
-        Files.writeString(f, json, StandardCharsets.UTF_8);
-    }
+    public static Save get() { return activeSave; }
 
     /**
-     * Supprime le fichier d'un slot s'il existe.
+     * Donne le numéro du slot actif.
      *
-     * @param slot numéro du slot (ex: {@code 1})
-     * @throws IOException en cas d'erreur de suppression
+     * @return index du slot entre {@code 1} et {@code 5}, ou {@code -1} si aucun
      */
-    public void deleteSlot(int slot) throws IOException {
-        Path f = saveDir.resolve("slot" + slot + ".json");
-        if (Files.exists(f)) Files.delete(f);
-    }
+    public static int getSlotIndex() { return activeSlotIndex; }
 
     /**
-     * Crée une nouvelle sauvegarde prête à être stockée dans un slot.<br>
-     * Le monde {@code 1} est débloqué par défaut.
+     * Définit la configuration de jeu active (monde, difficulté, taille, pourcentage de murs, étape d’affichage).<br>
+     * Appelé quand on lance une partie depuis les écrans de sélection.
      *
-     * @param name nom affiché pour la sauvegarde (ex: {@code "Aubin"})
-     * @return une nouvelle instance de {@link Save}
+     * @param cfg la configuration à utiliser (peut être {@code null} pour vider)
      */
-    public Save createNewSave(String name) {
-        String id = UUID.randomUUID().toString();
-        return new Save(id, name, WORLD_COUNT);
-    }
+    public static void setConfig(PlayConfig cfg) { activeConfig = cfg; }
+
+    /**
+     * Donne la configuration de jeu active.
+     *
+     * @return la {@link PlayConfig} actuelle, ou {@code null} si aucune
+     */
+    public static PlayConfig getConfig() { return activeConfig; }
 }

@@ -22,23 +22,35 @@ import labyrinthe.modele.MazeGenerator;
 import labyrinthe.modele.Player;
 
 /**
- * Affiche deux vues : globale (grande) et locale (petite) côte à côte.
+ * Écran de jeu principal.<br>
+ * Affiche deux vues côte à côte : une grande vue globale et une petite vue locale.<br>
+ * La vue globale montre toute la carte. La vue locale montre autour du joueur.
  */
 public class GameScreen extends BorderPane {
+    /** vrai si on est en mode libre (paramètres saisis à la main) */
     private final boolean estLibre;
+    /** contrôleur qui fait bouger le joueur dans le jeu */
     private final GameController controller = new DefaultGameController();
+    /** vue globale (grand labyrinthe) */
     private final MazeView globalView;
+    /** vue locale (petite fenêtre autour du joueur) */
     private LocalMazeView localView;
+    /** champs de saisie pour largeur, hauteur, % murs et nom quand mode libre */
     private final TextField widthField = new TextField("15");
     private final TextField heightField = new TextField("15");
     private final TextField wallPctField = new TextField("30");
     private final TextField nameField = new TextField("Player1");
+    /** bouton pour générer un labyrinthe en mode libre */
     private final Button generateBtn = new Button("Générer");
 
+    /**
+     * Crée l'écran de jeu.<br>
+     * Construit l'UI du haut (logo + contrôles), la vue globale et branche le clavier.
+     *
+     * @param estLibre {@code true} pour le mode libre (paramètres visibles), {@code false} pour le mode progression
+     */
     public GameScreen(boolean estLibre) {
         this.estLibre = estLibre;
-
-        
 
         Image logoImg = new Image(must("/images/logo.png").toExternalForm(), 300, 120, true, true);
         ImageView logoTop = new ImageView(logoImg);
@@ -61,8 +73,8 @@ public class GameScreen extends BorderPane {
                     generateBtn
             );
             generateBtn.setOnAction(e -> generateMaze());
-        }else {
-            // In progression mode, show instructions instead of parameters; they are driven by selection
+        } else {
+            // Mode progression : on affiche juste des infos
             controls.getChildren().addAll(
                     new Label("Progression: utilisez les écrans de sélection pour choisir monde et difficulté."),
                     new Label("Appuyez sur L pour la Vue Locale, G pour la Vue Globale.")
@@ -88,7 +100,7 @@ public class GameScreen extends BorderPane {
         // Local sera instanciée après génération
         setCenter(content);
 
-        // Callback après que le centre soit en place
+        // Quand la partie est prête dans MazeView, on attache la vue locale
         globalView.setOnGameCreated(this::attachGame);
 
         // Clavier (redirigé vers le contrôleur)
@@ -101,10 +113,15 @@ public class GameScreen extends BorderPane {
         });
     }
 
-    // Doit être appelée une fois la partie prête dans MazeView
+    /**
+     * Attache une nouvelle {@link LocalMazeView} à partir du {@link Game} donné.<br>
+     * Retire l'ancienne vue locale si elle existe, puis ajoute la nouvelle à droite.
+     *
+     * @param game la partie prête (contient joueur + labyrinthe)
+     */
     public void attachGame(Game game) {
         controller.setGame(game);
-        
+
         // Supprimer l'ancienne vue locale si elle existe
         if (localView != null) {
             Node center = getCenter();
@@ -113,12 +130,12 @@ public class GameScreen extends BorderPane {
                 box.getChildren().remove(localView);
             }
         }
-        
+
         // Créer une nouvelle vue locale
         localView = new LocalMazeView(game, estLibre);
         localView.setMaxWidth(360);
         localView.setExternalControl(true);
-        
+
         // S'assurer que le conteneur est correct
         Node center = getCenter();
         if (!(center instanceof HBox)) {
@@ -129,12 +146,18 @@ public class GameScreen extends BorderPane {
             setCenter(newContent);
             center = newContent;
         }
-        
+
         // Ajouter la nouvelle vue locale
         HBox box = (HBox) center;
         box.getChildren().add(localView);
     }
 
+    /**
+     * Gère le clavier pour déplacer le joueur et pour le retour menu.<br>
+     * Échap ouvre la demande de retour menu. Flèches déplacent le joueur.
+     *
+     * @param e l'événement clavier
+     */
     private void onKey(KeyEvent e) {
         // Gérer la touche Escape pour retour au menu
         if (e.getCode() == KeyCode.ESCAPE) {
@@ -142,7 +165,7 @@ public class GameScreen extends BorderPane {
             e.consume();
             return;
         }
-        
+
         boolean moved = false;
         if (controller.getGame() != null) {
             if (e.getCode() == KeyCode.UP) { moved = controller.moveUp(); e.consume(); }
@@ -157,6 +180,10 @@ public class GameScreen extends BorderPane {
         }
     }
 
+    /**
+     * Génère un labyrinthe et lance la partie selon le mode actuel.<br>
+     * En mode libre, lit les champs; sinon, lit la config active.
+     */
     private void generateMaze() {
         // Initialisation des variables du labyrinthe
         int w = 0;       // largeur
@@ -180,9 +207,9 @@ public class GameScreen extends BorderPane {
             w = 15; h = 15; pct = 30; name = "Joueur";
         }
 
-        // Delegate actual generation to the global view which owns the canvas and timer.
+        // Déléguer la génération à la vue globale qui gère le canvas et le timer
         globalView.generateMaze(w, h, pct, name);
-        
+
         // Recréer et rattacher la vue locale après génération
         if (controller.getGame() != null) {
             // Supprimer l'ancienne vue locale si elle existe
@@ -199,7 +226,7 @@ public class GameScreen extends BorderPane {
             localView = new LocalMazeView(controller.getGame(), estLibre);
             localView.setMaxWidth(360);
             localView.setExternalControl(true);
-            
+
             Node center = getCenter();
             if (center instanceof HBox) {
                 HBox box = (HBox) center;
@@ -208,57 +235,24 @@ public class GameScreen extends BorderPane {
         }
     }
 
+    /**
+     * Lit un entier depuis un texte sinon renvoie une valeur par défaut.
+     *
+     * @param s texte saisi
+     * @param def valeur par défaut si le texte n'est pas un nombre
+     * @return l'entier parsé ou {@code def}
+     */
     private int parseOrDefault(String s, int def) {
         try { return Integer.parseInt(s.trim()); } catch (Exception e) { return def; }
     }
 
+    /**
+     * Charge une ressource de l'application.<br>
+     * Lève une erreur si elle n'existe pas.
+     *
+     * @param path chemin vers la ressource (ex: {@code "/images/logo.png"})
+     * @return l'URL de la ressource
+     * @throws IllegalStateException si la ressource est introuvable
+     */
     private URL must(String path) {
-        URL url = getClass().getResource(path);
-        if (url == null) throw new IllegalStateException("Ressource introuvable: " + path);
-        return url;
-    }
-
-    private int clamp(int v, int min, int max) {
-        return Math.max(min, Math.min(max, v));
-    }
-
-    /**
-     * Récupère les paramètres actuels du labyrinthe depuis les champs de saisie.
-     */
-    public int[] getCurrentMazeParams() {
-        if (!estLibre) return null;
-        int w = parseOrDefault(widthField.getText(), 15);
-        int h = parseOrDefault(heightField.getText(), 15);
-        int pct = clamp(parseOrDefault(wallPctField.getText(), 30), 0, 80);
-        return new int[]{w, h, pct};
-    }
-
-    public String getCurrentPlayerName() {
-        if (!estLibre) return null;
-        return nameField.getText().isBlank() ? "Player1" : nameField.getText();
-    }
-
-    /**
-     * Affiche une boîte de dialogue demandant si l'utilisateur veut retourner au menu.
-     * Si oui, retourne au menu principal.
-     */
-    private void askBackToMenu() {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Retour au menu");
-        alert.setHeaderText("Quitter la partie");
-        alert.setContentText("Voulez-vous revenir au menu principal ?");
-        alert.getButtonTypes().setAll(ButtonType.YES, ButtonType.NO);
-        alert.showAndWait().ifPresent(bt -> {
-            if (bt == ButtonType.YES) {
-                Stage s = (Stage) getScene().getWindow();
-                Menu menu = new Menu(s);
-                Scene menuScene = new Scene(menu, getScene().getWidth(), getScene().getHeight());
-                s.setScene(menuScene);
-                s.setFullScreen(true);
-                s.setFullScreenExitHint("");
-            }
-        });
-    }
-}
-
-
+        URL url = getClass().
