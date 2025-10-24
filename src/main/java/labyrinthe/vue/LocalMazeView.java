@@ -103,15 +103,7 @@ public class LocalMazeView extends BorderPane {
         });
 
         // Fullscreen when attached
-        sceneProperty().addListener((obs, oldS, newS) -> {
-            if (newS != null && newS.getWindow() instanceof Stage s) {
-                s.setFullScreen(true);
-                s.setFullScreenExitHint("");
-            }
-        });
-
-        widthProperty().addListener((o, a, b) -> requestLayout());
-        heightProperty().addListener((o, a, b) -> requestLayout());
+        // (stabilité Linux) pas de forçage plein écran ici, ni de relayout fréquent
 
         // Initialize drawing and timers
         canvas.draw(game.getMaze(), game.getPlayer());

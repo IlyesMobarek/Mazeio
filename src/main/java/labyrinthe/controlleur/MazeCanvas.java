@@ -99,11 +99,13 @@ public class MazeCanvas extends Canvas {
     }
 
     public void redraw() {
-        if (lastMaze != null && lastPlayer != null) draw(lastMaze, lastPlayer);
-        else {
+        if (lastMaze != null && lastPlayer != null) {
+            draw(lastMaze, lastPlayer);
+        } else {
             GraphicsContext g = getGraphicsContext2D();
             double w = getWidth();
             double h = getHeight();
+            if (!Double.isFinite(w) || !Double.isFinite(h) || w <= 0 || h <= 0) return;
             if (backgroundTile != null && backgroundTile.getWidth() > 0 && backgroundTile.getHeight() > 0) {
                 double tw = backgroundTile.getWidth();
                 double th = backgroundTile.getHeight();
@@ -223,8 +225,8 @@ public class MazeCanvas extends Canvas {
         double perTileH = (windowTiles > 0 ? h / windowTiles : h);
         double baseCell = Math.floor(Math.min(perTileW, perTileH));
         if (!Double.isFinite(baseCell) || baseCell <= 0) baseCell = 16;
-        double maxCell = Math.min(perTileW, perTileH);
-        double cell = Math.floor(Math.min(baseCell * localZoom, maxCell));
+        double maxCell = Math.max(8, Math.min(perTileW, perTileH));
+        double cell = Math.floor(Math.max(8, Math.min(baseCell * localZoom, maxCell)));
         if (!Double.isFinite(cell) || cell <= 0) cell = 16;
         double totalWidth = cell * windowTiles;
         double totalHeight = cell * windowTiles;
