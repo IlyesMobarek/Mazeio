@@ -49,4 +49,15 @@ public class Game {
         int seconds = elapsedSeconds % 60;
         return String.format("%02d:%02d", minutes, seconds);
     }
+
+    // Simule un timer sans JavaFX
+    public void initTimerForTest() {
+        this.elapsedSeconds = 0;
+    }
+
+    // Simule le passage du temps
+    public void simulateTimeForTest(int seconds) {
+        this.elapsedSeconds = seconds;
+    }
+
 }
