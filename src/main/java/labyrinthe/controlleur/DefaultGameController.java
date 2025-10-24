@@ -11,42 +11,25 @@ import labyrinthe.modele.Player;
 public class DefaultGameController implements GameController {
     private Game game;
 
-    /**
-     * Associe ce contrôleur à une partie afin que les appels de la vue
-     * puissent déplacer le joueur.
-     *
-     * @param game partie active
-     */
+
     @Override
     public void setGame(Game game) { this.game = game; }
 
     @Override
     public Game getGame() { return game; }
-    /**
-     * Déplacement vers le haut demandé par la vue (touche ↑).
-     * @return {@code true} si le joueur a effectivement bougé (case libre et dans la grille)
-     */
+
     @Override
     public boolean moveUp() { return move(0, -1); }
 
-    /**
-     * Déplacement vers le bas demandé par la vue (touche ↓).
-     * @return {@code true} si le joueur a effectivement bougé
-     */
+
     @Override
     public boolean moveDown() { return move(0, 1); }
 
-    /**
-     * Déplacement vers la gauche demandé par la vue (touche ←).
-     * @return {@code true} si le joueur a effectivement bougé
-     */
+
     @Override
     public boolean moveLeft() { return move(-1, 0); }
 
-    /**
-     * Déplacement vers la droite demandé par la vue (touche →).
-     * @return {@code true} si le joueur a effectivement bougé
-     */
+
     @Override
     public boolean moveRight() { return move(1, 0); }
 
