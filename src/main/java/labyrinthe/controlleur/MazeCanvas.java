@@ -77,12 +77,15 @@ public class MazeCanvas extends Canvas {
     }
 
     public void setLocalZoom(double zoom) {
+        if (!Double.isFinite(zoom)) return;
         this.localZoom = Math.max(0.5, Math.min(2.5, zoom));
         redraw();
     }
 
     public void adjustLocalZoom(double delta) {
-        setLocalZoom(localZoom + delta);
+        if (!Double.isFinite(delta)) return;
+        double next = localZoom + delta;
+        setLocalZoom(next);
     }
 
     public void setStageStep(int step) {
@@ -145,7 +148,15 @@ public class MazeCanvas extends Canvas {
 
         int cols = maze.getWidth();
         int rows = maze.getHeight();
-        double cell = Math.floor(Math.min(w / cols, h / rows));
+        if (cols <= 0 || rows <= 0 || !Double.isFinite(w) || !Double.isFinite(h)) {
+            // sécurité: tailles invalides → fond seulement
+            return;
+        }
+        double denomW = Math.max(1.0, cols);
+        double denomH = Math.max(1.0, rows);
+        double cellCandidate = Math.min(w / denomW, h / denomH);
+        if (!Double.isFinite(cellCandidate) || cellCandidate <= 0) cellCandidate = 32;
+        double cell = Math.floor(cellCandidate);
         double xOffset = (w - cols * cell) / 2.0;
         double yOffset = (h - rows * cell) / 2.0;
 
@@ -207,9 +218,14 @@ public class MazeCanvas extends Canvas {
             g.fillRect(0, 0, w, h);
         }
 
-        int windowTiles = visionRadius * 2 + 1;
-        double baseCell = Math.floor(Math.min(w / windowTiles, h / windowTiles));
-        double cell = Math.floor(Math.min(baseCell * localZoom, Math.min(w / windowTiles, h / windowTiles)));
+        int windowTiles = Math.max(1, visionRadius * 2 + 1);
+        double perTileW = (windowTiles > 0 ? w / windowTiles : w);
+        double perTileH = (windowTiles > 0 ? h / windowTiles : h);
+        double baseCell = Math.floor(Math.min(perTileW, perTileH));
+        if (!Double.isFinite(baseCell) || baseCell <= 0) baseCell = 16;
+        double maxCell = Math.min(perTileW, perTileH);
+        double cell = Math.floor(Math.min(baseCell * localZoom, maxCell));
+        if (!Double.isFinite(cell) || cell <= 0) cell = 16;
         double totalWidth = cell * windowTiles;
         double totalHeight = cell * windowTiles;
         double xOffset = (w - totalWidth) / 2.0;

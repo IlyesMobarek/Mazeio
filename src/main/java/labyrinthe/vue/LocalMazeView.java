@@ -51,7 +51,7 @@ public class LocalMazeView extends BorderPane {
         logoBar.setAlignment(Pos.TOP_CENTER);
         logoBar.setPadding(new Insets(10, 20, 0, 20));
 
-        Label hint = new Label("Raccourcis: G = Globale, +/− = Zoom, Échap = Menu");
+        Label hint = new Label("Raccourcis: G = Globale, +/- = Zoom, Échap = Menu");
         hint.setStyle("-fx-opacity: 0.85;");
 
         VBox top = new VBox(10, logoBar, hint);
