@@ -82,11 +82,20 @@ public class MazeView extends BorderPane {
         setTop(top);
 
         StackPane canvasContainer = new StackPane();
+        canvas.setManaged(false);
         canvas.getStyleClass().add("maze-canvas");
         StackPane.setAlignment(canvas, Pos.CENTER);
         canvasContainer.getChildren().add(canvas);
-        canvas.widthProperty().bind(canvasContainer.widthProperty());
-        canvas.heightProperty().bind(canvasContainer.heightProperty());
+        canvas.setWidth(canvasContainer.getWidth());
+        canvas.setHeight(canvasContainer.getHeight());
+
+        canvasContainer.widthProperty().addListener((obs, oldW, newW) -> {
+            canvas.setWidth(newW.doubleValue());
+        });
+        canvasContainer.heightProperty().addListener((obs, oldH, newH) -> {
+            canvas.setHeight(newH.doubleValue());
+        });
+
         VBox.setVgrow(canvasContainer, Priority.ALWAYS);
         BorderPane.setAlignment(canvasContainer, Pos.CENTER);
         setCenter(canvasContainer);

@@ -60,6 +60,7 @@ public class LocalMazeView extends BorderPane {
 
         StackPane canvasContainer = new StackPane();
         canvas.getStyleClass().add("maze-canvas");
+        canvas.setManaged(false);
         canvasContainer.getChildren().add(canvas);
         StackPane.setAlignment(canvas, Pos.CENTER);
         canvas.widthProperty().bind(canvasContainer.widthProperty());

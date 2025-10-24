@@ -31,8 +31,10 @@ public class MazeCanvas extends Canvas {
     private int stageStep = 1; // game step (stage); when >=3 hide player in GLOBAL view
 
     public MazeCanvas() {
-        widthProperty().addListener((obs, o, n) -> redraw());
-        heightProperty().addListener((obs, o, n) -> redraw());
+        widthProperty().addListener((obs, o, n) -> {
+            if (!n.equals(o)) redraw();
+        });
+        heightProperty().addListener((obs, o, n) -> {if (!n.equals(o)) redraw();});
         setWidth(800);
         setHeight(600);
     }
@@ -95,8 +97,8 @@ public class MazeCanvas extends Canvas {
             draw(lastMaze, lastPlayer);
         } else {
             GraphicsContext g = getGraphicsContext2D();
-            double w = getWidth();
-            double h = getHeight();
+            double w = getLayoutBounds().getWidth();
+            double h = getLayoutBounds().getHeight();
             if (!Double.isFinite(w) || !Double.isFinite(h) || w <= 0 || h <= 0) return;
             if (backgroundTile != null && backgroundTile.getWidth() > 0 && backgroundTile.getHeight() > 0) {
                 double tw = backgroundTile.getWidth();
