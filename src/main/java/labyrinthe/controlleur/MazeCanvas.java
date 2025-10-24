@@ -181,19 +181,7 @@ public class MazeCanvas extends Canvas {
             g.fillRect(xOffset + exit.getX() * cell, yOffset + exit.getY() * cell, cell, cell);
         }
 
-        Position p = player.getPosition();
-        if (stageStep < 3) {
-            if (playerSprite != null) g.drawImage(playerSprite, xOffset + p.getX() * cell, yOffset + p.getY() * cell, cell, cell);
-            else {
-                g.setFill(Color.web("#7289da"));
-                double padding = cell * 0.15;
-                g.fillRoundRect(xOffset + p.getX() * cell + padding,
-                        yOffset + p.getY() * cell + padding,
-                        cell - 2 * padding, cell - 2 * padding,
-                        cell * 0.2, cell * 0.2);
-            }
-        }
-        // Étape 3: affichage joueur seulement si vue locale (géré ailleurs)
+        // Le joueur n'est pas affiché en vue globale (seulement en vue locale)
 
         g.setStroke(Color.web("#ffd400", 0.8));
         g.setLineWidth(2);
