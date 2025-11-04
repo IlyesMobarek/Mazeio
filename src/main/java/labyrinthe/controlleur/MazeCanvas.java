@@ -20,6 +20,7 @@ public class MazeCanvas extends Canvas {
     private Image wallSprite;
     private Image groundSprite;
     private Image backgroundTile;
+    private boolean backgroundStretch = false; // if true, draw the background image once stretched to the canvas
 
     // Local view settings/state
     private ViewMode viewMode = ViewMode.GLOBAL;
@@ -53,6 +54,15 @@ public class MazeCanvas extends Canvas {
 
     public void setBackgroundTile(Image tile) {
         this.backgroundTile = tile;
+        redraw();
+    }
+
+    /**
+     * When true, the background image (if set) is drawn once stretched to the canvas size
+     * instead of being tiled. Default is false (tiling).
+     */
+    public void setBackgroundStretch(boolean stretch) {
+        this.backgroundStretch = stretch;
         redraw();
     }
 
@@ -101,11 +111,15 @@ public class MazeCanvas extends Canvas {
             double h = getLayoutBounds().getHeight();
             if (!Double.isFinite(w) || !Double.isFinite(h) || w <= 0 || h <= 0) return;
             if (backgroundTile != null && backgroundTile.getWidth() > 0 && backgroundTile.getHeight() > 0) {
-                double tw = backgroundTile.getWidth();
-                double th = backgroundTile.getHeight();
-                for (double yy = 0; yy < h; yy += th) {
-                    for (double xx = 0; xx < w; xx += tw) {
-                        g.drawImage(backgroundTile, xx, yy, tw, th);
+                if (backgroundStretch) {
+                    g.drawImage(backgroundTile, 0, 0, w, h);
+                } else {
+                    double tw = backgroundTile.getWidth();
+                    double th = backgroundTile.getHeight();
+                    for (double yy = 0; yy < h; yy += th) {
+                        for (double xx = 0; xx < w; xx += tw) {
+                            g.drawImage(backgroundTile, xx, yy, tw, th);
+                        }
                     }
                 }
             } else {
@@ -130,11 +144,15 @@ public class MazeCanvas extends Canvas {
         double h = getHeight();
 
         if (backgroundTile != null && backgroundTile.getWidth() > 0 && backgroundTile.getHeight() > 0) {
-            double tw = backgroundTile.getWidth();
-            double th = backgroundTile.getHeight();
-            for (double yy = 0; yy < h; yy += th) {
-                for (double xx = 0; xx < w; xx += tw) {
-                    g.drawImage(backgroundTile, xx, yy, tw, th);
+            if (backgroundStretch) {
+                g.drawImage(backgroundTile, 0, 0, w, h);
+            } else {
+                double tw = backgroundTile.getWidth();
+                double th = backgroundTile.getHeight();
+                for (double yy = 0; yy < h; yy += th) {
+                    for (double xx = 0; xx < w; xx += tw) {
+                        g.drawImage(backgroundTile, xx, yy, tw, th);
+                    }
                 }
             }
         } else {

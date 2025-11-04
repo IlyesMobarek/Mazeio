@@ -18,6 +18,9 @@ import labyrinthe.controlleur.GameObserver;
 import labyrinthe.controlleur.MazeCanvas;
 import labyrinthe.modele.Game;
 import javafx.scene.input.KeyEvent;
+import labyrinthe.modele.Save;
+import labyrinthe.modele.SaveSession;
+import labyrinthe.util.SceneUtils;
 
 import java.net.URL;
 
@@ -86,22 +89,26 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         Image exitSprite = new Image(must("/images/bebe.png").toExternalForm());
         Image wall = new Image(must("/images/case.png").toExternalForm());
         Image ground = new Image(must("/images/terre.png").toExternalForm());
-        Image mosa = new Image(must("/images/mosa.png").toExternalForm());
-        canvas.setSprites(playerSprite, exitSprite);
-        canvas.setTextures(wall, ground);
-        canvas.setBackgroundTile(mosa);
+    Image mosa = new Image(must("/images/mosa.png").toExternalForm());
+    canvas.setSprites(playerSprite, exitSprite);
+    canvas.setTextures(wall, ground);
+    // The parent view already paints a full-window background ImageView; avoid
+    // setting the canvas background tile as it would duplicate the mosaic.
         canvas.setViewMode(MazeCanvas.ViewMode.LOCAL);
         canvas.setFogOfWarEnabled(true);
         canvas.setVisibilityMode(MazeCanvas.VisibilityMode.RADIUS);
         canvas.setVisionRadius(1); // 1-case radius around the player (3x3 window)
         // memory is set on game creation
 
-        // Keyboard handling with reliable focus
+        // Keyboard handling with reliable focus: use a thin controller
         setFocusTraversable(true);
-        setOnMouseClicked(e -> requestFocus());
+        labyrinthe.controlleur.LocalMazeController viewController = new labyrinthe.controlleur.LocalMazeController(this, this.controller);
+        setOnMouseClicked(e -> viewController.onMouseClicked());
+        final javafx.event.EventHandler<KeyEvent> sceneKeyHandler = viewController::onKeyPressed;
         sceneProperty().addListener((obs, oldS, newS) -> {
+            if (oldS != null) oldS.removeEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
             if (newS != null) {
-                newS.addEventFilter(KeyEvent.KEY_PRESSED, this::handleKey);
+                newS.addEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
                 javafx.application.Platform.runLater(this::requestFocus);
             }
         });
@@ -110,7 +117,7 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         requestFocus();
     }
 
-    private void handleKey(KeyEvent e) {
+    public void handleKey(KeyEvent e) {
         if (externalControl) return; // clavier désactivé en mode intégré
         if (e.getCode() == KeyCode.ESCAPE) { askBackToMenu(); e.consume(); return; }
         if (e.getCode() == KeyCode.G) { switchToGlobal(); e.consume(); return; }
@@ -134,16 +141,13 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         uiTimer.play();
     }
 
-    private void switchToGlobal() {
+    public void switchToGlobal() {
         Stage s = (Stage) getScene().getWindow();
         MazeView global = new MazeView(controller, estLibre);
-        Scene sc = new Scene(global, getWidth(), getHeight());
-        s.setScene(sc);
-        s.setFullScreen(true);
-        s.setFullScreenExitHint("");
+        labyrinthe.util.SceneUtils.replaceRoot(s, global, getWidth(), getHeight());
     }
 
-    private void askBackToMenu() {
+    public void askBackToMenu() {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.setTitle("Retour au menu");
         alert.setHeaderText("Quitter la partie");
@@ -151,13 +155,10 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         alert.getButtonTypes().setAll(ButtonType.YES, ButtonType.NO);
         alert.showAndWait().ifPresent(bt -> {
             if (bt == ButtonType.YES) {
-                Stage s = (Stage) getScene().getWindow();
-                Menu menu = new Menu(s);
-                Scene menuScene = new Scene(menu, getWidth(), getHeight());
-                s.setScene(menuScene);
-                s.setFullScreen(true);
-                s.setFullScreenExitHint("");
-            }
+                    Stage s = (Stage) getScene().getWindow();
+                    Menu menu = new Menu(s, false);
+                    labyrinthe.util.SceneUtils.replaceRoot(s, menu, getWidth(), getHeight());
+                }
         });
     }
 
@@ -193,6 +194,33 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         Alert a = new Alert(Alert.AlertType.INFORMATION, "Sortie atteinte en " + (game != null ? game.getFormattedTime() : ""));
         a.setHeaderText("Victoire");
         a.showAndWait();
+
+        // If this LocalMazeView is inside a GameScreen and we're in free mode,
+        // regenerate a new maze via the controller so the GameScreen remains active.
+        if (estLibre) {
+            javafx.scene.Node parent = getParent();
+            while (parent != null && !(parent instanceof GameScreen)) parent = parent.getParent();
+            if (parent instanceof GameScreen) {
+                GameScreen gs = (GameScreen) parent;
+                int[] params = gs.getCurrentMazeParams();
+                if (params != null) controller.generateGame(params[0], params[1], params[2]);
+                return;
+            }
+        }
+
+        // Progression mode: go back to world select (the Save was already updated by the controller)
+        if (!estLibre) {
+            if (getScene() == null || getScene().getWindow() == null) return;
+            Stage s = (Stage) getScene().getWindow();
+            Save active = SaveSession.get();
+            WorldSelectView w = new WorldSelectView(active != null ? active : new Save("temp", "temp", 3));
+            SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
+            return;
+        }
+
+        // Guard against being detached from a scene (notify may fire after view removed).
+        if (getScene() == null || getScene().getWindow() == null) return;
+        // Fallback: switch to global view (shouldn't happen in progression but keep behavior for safety)
         switchToGlobal();
     }
 }

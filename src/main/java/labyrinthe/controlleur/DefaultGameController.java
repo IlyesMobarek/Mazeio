@@ -49,7 +49,11 @@ public class DefaultGameController implements GameController {
 
     @Override
     public void addObserver(GameObserver observer) {
-        if (observer != null) observers.add(observer);
+        if (observer == null) return;
+        // Prevent duplicate observers: adding the same observer multiple times
+        // (for example when views are recreated) would cause duplicate callbacks
+        // and duplicate UI effects. Ensure observer list contains unique entries.
+        if (!observers.contains(observer)) observers.add(observer);
     }
 
     @Override
@@ -81,14 +85,25 @@ public class DefaultGameController implements GameController {
 
     private void handleGameWon() {
         game.stopTimer();
-        notifyGameWon(game);
+        // First update model / save progress so that observer errors don't prevent saving
         if (!estLibre) {
             PlayConfig cfgDone = SaveSession.getConfig();
             Save active = SaveSession.get();
             if (cfgDone != null && active != null) {
                 active.recordCompletion(cfgDone.worldIndex, cfgDone.difficulty, game.getElapsedSeconds(), null);
-                try { new SaveManager().saveSlot(SaveSession.getSlotIndex(), active); } catch (Exception ignored) {}
+                try { new SaveManager().saveSlot(SaveSession.getSlotIndex(), active); } catch (Exception e) {
+                    // Log exception to aid debugging
+                    e.printStackTrace();
+                }
             }
+        }
+
+        // Notify views after model updated
+        try {
+            notifyGameWon(game);
+        } catch (Exception e) {
+            // Ensure observer exceptions don't break the controller flow
+            e.printStackTrace();
         }
     }
 

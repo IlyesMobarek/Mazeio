@@ -62,7 +62,7 @@ public class GameScreen extends BorderPane {
         controls.setVgap(8);
         controls.setAlignment(Pos.CENTER_LEFT);
         controls.getStyleClass().add("hud");
-        if(estLibre) {
+    if(estLibre) {
             widthField.setPrefColumnCount(4);
             heightField.setPrefColumnCount(4);
             wallPctField.setPrefColumnCount(3);
@@ -77,7 +77,9 @@ public class GameScreen extends BorderPane {
             paramsRow.setAlignment(Pos.CENTER_LEFT);
 
             controls.getChildren().addAll(paramsRow, generateBtn);
-            generateBtn.setOnAction(e -> generateMaze());
+            // wire a thin view controller
+            labyrinthe.controlleur.GameScreenController viewController = new labyrinthe.controlleur.GameScreenController(this, controller);
+            generateBtn.setOnAction(e -> viewController.onGenerate());
         }else {
             // In progression mode, show instructions instead of parameters; they are driven by selection
             controls.getChildren().addAll(
@@ -111,11 +113,14 @@ public class GameScreen extends BorderPane {
             @Override public void onGameCreated(labyrinthe.modele.Game game) { attachGame(game); }
         });
 
-        // Clavier (redirigé vers le contrôleur)
-        setOnKeyPressed(this::onKey);
-        sceneProperty().addListener((o, a, b) -> {
-            if (b != null) {
-                b.addEventFilter(KeyEvent.KEY_PRESSED, this::onKey);
+        // Clavier (redirigé vers un controller de la vue)
+        labyrinthe.controlleur.GameScreenController viewController = new labyrinthe.controlleur.GameScreenController(this, controller);
+        setOnKeyPressed(viewController::onKeyPressed);
+        final javafx.event.EventHandler<KeyEvent> sceneKeyHandler = viewController::onKeyPressed;
+        sceneProperty().addListener((o, oldS, newS) -> {
+            if (oldS != null) oldS.removeEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
+            if (newS != null) {
+                newS.addEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
                 javafx.application.Platform.runLater(this::requestFocus);
             }
         });
@@ -150,6 +155,8 @@ public class GameScreen extends BorderPane {
             if (center instanceof HBox) {
                 HBox box = (HBox) center;
                 box.getChildren().remove(localView);
+                // Also detach the old local view from controller observers to avoid duplicate notifications
+                controller.removeObserver(localView);
             }
         }
         
@@ -179,7 +186,7 @@ public class GameScreen extends BorderPane {
         }
     }
 
-    private void onKey(KeyEvent e) {
+    public void onKey(KeyEvent e) {
         // Gérer la touche Escape pour retour au menu
         if (e.getCode() == KeyCode.ESCAPE) {
             askBackToMenu();
@@ -201,7 +208,7 @@ public class GameScreen extends BorderPane {
         }
     }
 
-    private void generateMaze() {
+    public void generateMaze() {
         // Initialisation des variables du labyrinthe
         int w = 0;       // largeur
         int h = 0;       // hauteur
@@ -270,11 +277,8 @@ public class GameScreen extends BorderPane {
         alert.showAndWait().ifPresent(bt -> {
             if (bt == ButtonType.YES) {
                 Stage s = (Stage) getScene().getWindow();
-                Menu menu = new Menu(s);
-                Scene menuScene = new Scene(menu, getScene().getWidth(), getScene().getHeight());
-                s.setScene(menuScene);
-                s.setFullScreen(true);
-                s.setFullScreenExitHint("");
+                Menu menu = new Menu(s, false);
+                labyrinthe.util.SceneUtils.replaceRoot(s, menu, getScene().getWidth(), getScene().getHeight());
             }
         });
     }

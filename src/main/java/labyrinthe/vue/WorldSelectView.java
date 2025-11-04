@@ -3,6 +3,7 @@ package labyrinthe.vue;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import labyrinthe.util.SceneUtils;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -21,6 +22,7 @@ public class WorldSelectView extends BorderPane {
     private int selectedWorld = 1; // 1..N
     private final HBox row = new HBox(20);
     private final Label hint = new Label("←/→ pour sélectionner un monde, Entrée pour confirmer, Échap pour retour");
+    private final labyrinthe.controlleur.WorldSelectController controller;
 
     public WorldSelectView(Save save) {
         this.save = save;
@@ -54,25 +56,28 @@ public class WorldSelectView extends BorderPane {
 
         refresh();
 
+        // wire a controller to handle input
         setFocusTraversable(true);
-        setOnMouseClicked(e -> requestFocus());
-        setOnKeyPressed(this::handleKey);
-        sceneProperty().addListener((obs, o, n) -> {
-            if (n != null) {
-                n.addEventFilter(KeyEvent.KEY_PRESSED, this::handleKey);
+        this.controller = new labyrinthe.controlleur.WorldSelectController(this);
+        setOnMouseClicked(e -> this.controller.onMouseClicked());
+        setOnKeyPressed(this.controller::onKeyPressed);
+        final javafx.event.EventHandler<KeyEvent> sceneKeyHandler = this.controller::onKeyPressed;
+        sceneProperty().addListener((obs, oldS, newS) -> {
+            if (oldS != null) oldS.removeEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
+            if (newS != null) {
+                newS.addEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
                 javafx.application.Platform.runLater(this::requestFocus);
             }
         });
     }
 
-    private void handleKey(KeyEvent e) {
+    public void handleKey(KeyEvent e) {
         if (e.getCode() == KeyCode.ESCAPE) { backToSaves(); e.consume(); return; }
         if (e.getCode() == KeyCode.LEFT) { move(-1); e.consume(); return; }
         if (e.getCode() == KeyCode.RIGHT) { move(1); e.consume(); return; }
         if (e.getCode() == KeyCode.ENTER) { confirm(); e.consume(); return; }
     }
-
-    private void refresh() {
+    public void refresh() {
         row.getChildren().clear();
         int maxWorld = save.getProgress().size();
         for (int i = 1; i <= maxWorld; i++) {
@@ -103,7 +108,7 @@ public class WorldSelectView extends BorderPane {
                 title.setText(title.getText() + " 🔒");
             }
             node.getChildren().addAll(cursor, title, icon, badges);
-            node.setOnMouseClicked(ev -> { selectedWorld = idx; refresh(); });
+            node.setOnMouseClicked(ev -> { controller.onSelectWorld(idx); });
             row.getChildren().add(node);
         }
     }
@@ -114,13 +119,12 @@ public class WorldSelectView extends BorderPane {
         return l;
     }
 
-    private void move(int dir) {
+    public void move(int dir) {
         int maxWorld = save.getProgress().size();
         selectedWorld = Math.max(1, Math.min(maxWorld, selectedWorld + dir));
         refresh();
     }
-
-    private void confirm() {
+    public void confirm() {
         Save.WorldProgress wp = save.getProgress().get(selectedWorld);
         if (wp == null || !wp.unlocked) {
             // show tooltip-like dialog
@@ -131,20 +135,16 @@ public class WorldSelectView extends BorderPane {
         }
         Stage s = (Stage) getScene().getWindow();
         DifficultySelectView d = new DifficultySelectView(save, selectedWorld);
-        Scene sc = new Scene(d, getWidth(), getHeight());
-        s.setScene(sc);
-        s.setFullScreen(true);
-        s.setFullScreenExitHint("");
+        SceneUtils.replaceRoot(s, d, getWidth(), getHeight());
     }
-
-    private void backToSaves() {
+    public void backToSaves() {
         Stage s = (Stage) getScene().getWindow();
         SaveSlotView v = new SaveSlotView();
-        Scene sc = new Scene(v, getWidth(), getHeight());
-        s.setScene(sc);
-        s.setFullScreen(true);
-        s.setFullScreenExitHint("");
+        SceneUtils.replaceRoot(s, v, getWidth(), getHeight());
     }
+
+    // Called by controller
+    public void setSelectedWorld(int idx) { this.selectedWorld = idx; refresh(); }
 
     private URL must(String path) {
         URL url = getClass().getResource(path);

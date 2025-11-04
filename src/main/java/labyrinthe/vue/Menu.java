@@ -19,6 +19,14 @@ import java.net.URL;
 public class Menu extends StackPane {
 
     public Menu(Stage stage) {
+        this(stage, false);
+    }
+
+    /**
+     * @param stage owning stage
+     * @param showLoading if true, display the loading overlay animation; otherwise show menu immediately
+     */
+    public Menu(Stage stage, boolean showLoading) {
         Image bg = new Image(must("/images/fullground.png").toExternalForm(), false);
         ImageView bgView = new ImageView(bg);
         bgView.setPreserveRatio(false);
@@ -46,25 +54,11 @@ public class Menu extends StackPane {
         progressionBtn.getStyleClass().add("menu-btn");
         quitBtn.getStyleClass().add("menu-btn");
 
-        libreBtn.setOnAction(e -> {
-            GameScreen screen = new GameScreen(true);
-            Scene sc = new Scene(screen, 900, 700);
-            stage.setScene(sc);
-            stage.setTitle("Mode Libre");
-            stage.setFullScreen(true);
-            stage.setFullScreenExitHint("");
-        });
-
-        progressionBtn.setOnAction(e -> {
-            SaveSlotView saves = new SaveSlotView();
-            Scene sc = new Scene(saves, 900, 700);
-            stage.setScene(sc);
-            stage.setTitle("Progression");
-            stage.setFullScreen(true);
-            stage.setFullScreenExitHint("");
-        });
-
-        quitBtn.setOnAction(e -> stage.close());
+        // Delegate actions to MenuController so that views only dispatch events.
+        labyrinthe.controlleur.MenuController menuController = new labyrinthe.controlleur.MenuController(stage, this);
+        libreBtn.setOnAction(e -> menuController.onLibre());
+        progressionBtn.setOnAction(e -> menuController.onProgression());
+        quitBtn.setOnAction(e -> menuController.onQuit());
 
         VBox buttons = new VBox(14, title, libreBtn, progressionBtn, quitBtn);
         buttons.setAlignment(Pos.CENTER);
@@ -73,7 +67,7 @@ public class Menu extends StackPane {
         buttons.setOpacity(0);
         buttons.setTranslateY(30);
 
-        Image fullLogoImg = new Image(must("/images/fulllogo.png").toExternalForm(), 260, 260, true, true);
+    Image fullLogoImg = new Image(must("/images/fulllogo.png").toExternalForm(), 260, 260, true, true);
         ImageView splashLogo = new ImageView(fullLogoImg);
         splashLogo.setPreserveRatio(true);
 
@@ -81,17 +75,17 @@ public class Menu extends StackPane {
         bar.setPrefWidth(320);
         bar.getStyleClass().add("progress");
 
-        VBox loadingBox = new VBox(18, splashLogo, bar);
-        loadingBox.setAlignment(Pos.CENTER);
-        loadingBox.getStyleClass().add("loading");
-        StackPane overlay = new StackPane(loadingBox);
-        overlay.getStyleClass().add("overlay");
+    VBox loadingBox = new VBox(18, splashLogo, bar);
+    loadingBox.setAlignment(Pos.CENTER);
+    loadingBox.getStyleClass().add("loading");
+    StackPane overlay = new StackPane(loadingBox);
+    overlay.getStyleClass().add("overlay");
 
-        getChildren().addAll(bgView, topLogo, buttons, overlay);
+    getChildren().addAll(bgView, topLogo, buttons, overlay);
         getStylesheets().add(must("/styles/menu.css").toExternalForm());
 
-        stage.setFullScreen(true);
-        stage.setFullScreenExitHint("");
+    stage.setFullScreen(true);
+    stage.setFullScreenExitHint("");
 
         Timeline tl = new Timeline(
                 new KeyFrame(Duration.ZERO, new KeyValue(bar.progressProperty(), 0)),
@@ -123,17 +117,26 @@ public class Menu extends StackPane {
         logoPop.setToX(1.0);
         logoPop.setToY(1.0);
 
-        tl.setOnFinished(ev -> {
-            overlay.setMouseTransparent(true);
-            fadeOut.play();
-            SequentialTransition seq = new SequentialTransition(
-                    new PauseTransition(Duration.millis(120)),
-                    new ParallelTransition(btnFade, btnSlide, new ParallelTransition(logoFade, logoPop))
-            );
-            seq.play();
-        });
+        if (showLoading) {
+            tl.setOnFinished(ev -> {
+                overlay.setMouseTransparent(true);
+                fadeOut.play();
+                SequentialTransition seq = new SequentialTransition(
+                        new PauseTransition(Duration.millis(120)),
+                        new ParallelTransition(btnFade, btnSlide, new ParallelTransition(logoFade, logoPop))
+                );
+                seq.play();
+            });
 
-        tl.play();
+            tl.play();
+        } else {
+            // No loading: hide overlay and show UI immediately
+            overlay.setVisible(false);
+            overlay.setMouseTransparent(true);
+            topLogo.setOpacity(1);
+            buttons.setOpacity(1);
+            buttons.setTranslateY(0);
+        }
     }
 
     private URL must(String path) {

@@ -82,23 +82,15 @@ public class MazeView extends BorderPane implements GameObserver {
         Image mosa = new Image(must("/images/mosa.png").toExternalForm());
         canvas.setSprites(playerSprite, exitSprite);
         canvas.setTextures(wall, ground);
+    // restore mosaic background for the global MazeView only (LocalMazeView avoids this to prevent duplication)
     canvas.setBackgroundTile(mosa);
+    // draw the mosaic as a single stretched background so it fills the canvas
+    canvas.setBackgroundStretch(true);
 
-    // Note: generation button lives in the parent view (GameScreen).
-    // MazeView exposes generateMaze(...) public methods to be called externally.
 
-        setOnKeyPressed(e -> {
-            if (externalControl) return;
-            if (controller == null) return;
-            boolean moved = false;
-            if (e.getCode() == KeyCode.UP) { moved = controller.moveUp(); e.consume(); }
-            if (e.getCode() == KeyCode.DOWN) { moved = controller.moveDown(); e.consume(); }
-            if (e.getCode() == KeyCode.LEFT) { moved = controller.moveLeft(); e.consume(); }
-            if (e.getCode() == KeyCode.RIGHT) { moved = controller.moveRight(); e.consume(); }
-            if (moved) {
-                // updates via observer
-            }
-        });
+        // wire a thin controller to handle key events
+        labyrinthe.controlleur.MazeViewController mvController = new labyrinthe.controlleur.MazeViewController(this, this.controller);
+        setOnKeyPressed(mvController::onKeyPressed);
 
         // (stabilité Linux) pas de forçage plein écran ici, ni de relayout sur changement taille
 
@@ -112,6 +104,9 @@ public class MazeView extends BorderPane implements GameObserver {
 
     public void setExternalControl(boolean enabled) { this.externalControl = enabled; }
     public Game getGame() { return game; }
+
+    // Exposed for the view controller
+    public boolean isExternalControl() { return externalControl; }
 
     public void onExternalMove() {
         if (game == null) return;
@@ -168,13 +163,22 @@ public class MazeView extends BorderPane implements GameObserver {
 
     public void onGameWon(Game game) {
         this.game = game;
+        this.game = game;
+        // If this MazeView is embedded inside a GameScreen that also displays a LocalMazeView,
+        // let the local view show the victory dialog and handle navigation to avoid duplicate alerts.
+        javafx.scene.Node parent = getParent();
+        while (parent != null && !(parent instanceof GameScreen)) parent = parent.getParent();
+        boolean insideGameScreen = parent instanceof GameScreen;
+        if (insideGameScreen) {
+            // Do nothing here; LocalMazeView will handle the win UI.
+            return;
+        }
+
         Alert a = new Alert(Alert.AlertType.INFORMATION, "Sortie atteinte en " + (game != null ? game.getFormattedTime() : ""));
         a.setHeaderText("Victoire");
         a.showAndWait();
 
         if (estLibre) {
-            javafx.scene.Node parent = getParent();
-            while (parent != null && !(parent instanceof GameScreen)) parent = parent.getParent();
             if (parent instanceof GameScreen) {
                 GameScreen gs = (GameScreen) parent;
                 int[] params = gs.getCurrentMazeParams();
@@ -184,10 +188,7 @@ public class MazeView extends BorderPane implements GameObserver {
             Stage s = (Stage) getScene().getWindow();
             labyrinthe.modele.Save active = labyrinthe.modele.SaveSession.get();
             WorldSelectView w = new WorldSelectView(active != null ? active : new labyrinthe.modele.Save("temp","temp",3));
-            Scene sc = new Scene(w, getWidth(), getHeight());
-            s.setScene(sc);
-            s.setFullScreen(true);
-            s.setFullScreenExitHint("");
+            labyrinthe.util.SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
         }
     }
 }

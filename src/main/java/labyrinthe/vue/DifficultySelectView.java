@@ -3,6 +3,7 @@ package labyrinthe.vue;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import labyrinthe.util.SceneUtils;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -53,25 +54,29 @@ public class DifficultySelectView extends BorderPane {
 
         refresh();
 
+        // wire a thin controller
         setFocusTraversable(true);
-        setOnMouseClicked(e -> requestFocus());
-        setOnKeyPressed(this::handleKey);
-        sceneProperty().addListener((obs, o, n) -> {
-            if (n != null) {
-                n.addEventFilter(KeyEvent.KEY_PRESSED, this::handleKey);
+        labyrinthe.controlleur.DifficultySelectController controller = new labyrinthe.controlleur.DifficultySelectController(this);
+        setOnMouseClicked(e -> controller.onMouseClicked());
+        setOnKeyPressed(controller::onKeyPressed);
+        final javafx.event.EventHandler<KeyEvent> sceneKeyHandler = controller::onKeyPressed;
+        sceneProperty().addListener((obs, oldS, newS) -> {
+            if (oldS != null) oldS.removeEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
+            if (newS != null) {
+                newS.addEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
                 javafx.application.Platform.runLater(this::requestFocus);
             }
         });
     }
 
-    private void handleKey(KeyEvent e) {
+    public void handleKey(KeyEvent e) {
         if (e.getCode() == KeyCode.ESCAPE) { backToWorlds(); e.consume(); return; }
         if (e.getCode() == KeyCode.LEFT) { move(-1); e.consume(); return; }
         if (e.getCode() == KeyCode.RIGHT) { move(1); e.consume(); return; }
         if (e.getCode() == KeyCode.ENTER) { startGame(); e.consume(); return; }
     }
 
-    private void refresh() {
+    public void refresh() {
         row.getChildren().clear();
         String[] names = {"EASY", "MEDIUM", "HARD"};
         int[] pct = {20, 30, 50};
@@ -99,12 +104,11 @@ public class DifficultySelectView extends BorderPane {
         }
     }
 
-    private void move(int dir) {
+    public void move(int dir) {
         selected = Math.max(0, Math.min(2, selected + dir));
         refresh();
     }
-
-    private void startGame() {
+    public void startGame() {
         int[] pct = {20, 30, 50};
         String difficulty = selected == 0 ? "easy" : selected == 1 ? "medium" : "hard";
         int walls = pct[selected];
@@ -118,19 +122,12 @@ public class DifficultySelectView extends BorderPane {
         GameScreen screen = new GameScreen(false);
         // Quand la partie est prête, attacher la vue locale
         // (GameScreen écoute via callback MazeView)
-        Scene sc = new Scene(screen, getWidth(), getHeight());
-        s.setScene(sc);
-        s.setFullScreen(true);
-        s.setFullScreenExitHint("");
+        SceneUtils.replaceRoot(s, screen, getWidth(), getHeight());
     }
-
-    private void backToWorlds() {
+    public void backToWorlds() {
         Stage s = (Stage) getScene().getWindow();
         WorldSelectView w = new WorldSelectView(save);
-        Scene sc = new Scene(w, getWidth(), getHeight());
-        s.setScene(sc);
-        s.setFullScreen(true);
-        s.setFullScreenExitHint("");
+        SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
     }
 
     private URL must(String path) {
