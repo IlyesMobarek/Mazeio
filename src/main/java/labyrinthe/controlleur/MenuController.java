@@ -1,8 +1,9 @@
 package labyrinthe.controlleur;
 
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.stage.Stage;
-import labyrinthe.util.SceneUtils;
+import labyrinthe.modele.SceneUtils;
 import labyrinthe.vue.Menu;
 import labyrinthe.vue.SaveSlotView;
 import labyrinthe.vue.GameScreen;
@@ -35,6 +36,12 @@ public class MenuController {
         stage.setTitle("Progression");
         stage.setFullScreen(true);
         stage.setFullScreenExitHint("");
+    }
+
+    public void onTemp(){
+        Alert a = new Alert(Alert.AlertType.ERROR);
+        a.setContentText("Mode need to be built");
+        a.showAndWait();
     }
 
     public void onQuit() {

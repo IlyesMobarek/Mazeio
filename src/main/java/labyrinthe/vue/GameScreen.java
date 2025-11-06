@@ -62,7 +62,7 @@ public class GameScreen extends BorderPane {
         controls.setVgap(8);
         controls.setAlignment(Pos.CENTER_LEFT);
         controls.getStyleClass().add("hud");
-    if(estLibre) {
+        if(estLibre) {
             widthField.setPrefColumnCount(4);
             heightField.setPrefColumnCount(4);
             wallPctField.setPrefColumnCount(3);
@@ -148,7 +148,7 @@ public class GameScreen extends BorderPane {
     // Doit être appelée une fois la partie prête dans MazeView
     public void attachGame(Game game) {
         controller.setGame(game);
-        
+
         // Supprimer l'ancienne vue locale si elle existe
         if (localView != null) {
             Node center = getCenter();
@@ -159,12 +159,12 @@ public class GameScreen extends BorderPane {
                 controller.removeObserver(localView);
             }
         }
-        
+
         // Créer une nouvelle vue locale
         localView = new LocalMazeView(controller, estLibre);
         localView.setMaxWidth(360);
         localView.setExternalControl(true);
-        
+
         // S'assurer que le conteneur est correct
         Node center = getCenter();
         if (!(center instanceof HBox)) {
@@ -175,7 +175,7 @@ public class GameScreen extends BorderPane {
             setCenter(newContent);
             center = newContent;
         }
-        
+
         // Ajouter la nouvelle vue locale
         HBox box = (HBox) center;
         box.getChildren().add(localView);
@@ -193,7 +193,7 @@ public class GameScreen extends BorderPane {
             e.consume();
             return;
         }
-        
+
         boolean moved = false;
         if (controller.getGame() != null) {
             if (e.getCode() == KeyCode.UP) { moved = controller.moveUp(); e.consume(); }
@@ -233,7 +233,7 @@ public class GameScreen extends BorderPane {
 
         // Delegate actual generation to the controller.
         controller.generateGame(w, h, pct);
-        
+
         // La vue locale sera créée via onGameCreated -> attachGame
     }
 
@@ -278,7 +278,7 @@ public class GameScreen extends BorderPane {
             if (bt == ButtonType.YES) {
                 Stage s = (Stage) getScene().getWindow();
                 Menu menu = new Menu(s, false);
-                labyrinthe.util.SceneUtils.replaceRoot(s, menu, getScene().getWidth(), getScene().getHeight());
+                labyrinthe.modele.SceneUtils.replaceRoot(s, menu, getScene().getWidth(), getScene().getHeight());
             }
         });
     }

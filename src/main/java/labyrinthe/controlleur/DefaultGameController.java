@@ -70,7 +70,7 @@ public class DefaultGameController implements GameController {
             w = cfg.width; h = cfg.height; pct = cfg.wallPercent;
         }
         MazeGenerator gen = new MazeGenerator();
-        Maze maze = gen.build(w, h, pct);
+        Maze maze = gen.generate(w, h, pct);
         Player player = new Player("Player1", maze.getEntry());
         this.game = new Game(player, maze);
         if (cfg != null) game.setStep(cfg.stageStep);

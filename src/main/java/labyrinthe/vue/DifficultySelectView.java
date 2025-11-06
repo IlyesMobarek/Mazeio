@@ -3,7 +3,7 @@ package labyrinthe.vue;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import labyrinthe.util.SceneUtils;
+import labyrinthe.modele.SceneUtils;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;

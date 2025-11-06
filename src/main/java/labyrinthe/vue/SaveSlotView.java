@@ -3,7 +3,7 @@ package labyrinthe.vue;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
-import labyrinthe.util.SceneUtils;
+import labyrinthe.modele.SceneUtils;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -160,9 +160,9 @@ public class SaveSlotView extends BorderPane {
     }
 
     public void backToMenu() {
-    Stage s = (Stage) getScene().getWindow();
-    Menu menu = new Menu(s, false);
-    SceneUtils.replaceRoot(s, menu, getWidth(), getHeight());
+        Stage s = (Stage) getScene().getWindow();
+        Menu menu = new Menu(s, false);
+        SceneUtils.replaceRoot(s, menu, getWidth(), getHeight());
     }
 
     private URL must(String path) {

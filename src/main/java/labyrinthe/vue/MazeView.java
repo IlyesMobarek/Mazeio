@@ -24,7 +24,7 @@ import java.net.URL;
 public class MazeView extends BorderPane implements GameObserver {
     private final boolean estLibre;
     private final GameController controller;
-    
+
     private final Text statusText = new Text("Prêt.");
     private final Label timeLabel = new Label("00:00");
     private final MazeCanvas canvas = new MazeCanvas();
@@ -45,7 +45,7 @@ public class MazeView extends BorderPane implements GameObserver {
         bgView.fitHeightProperty().bind(heightProperty());
         getChildren().add(0, bgView);
 
-        
+
 
         StackPane canvasContainer = new StackPane();
         canvas.setManaged(false);
@@ -82,25 +82,22 @@ public class MazeView extends BorderPane implements GameObserver {
         Image mosa = new Image(must("/images/mosa.png").toExternalForm());
         canvas.setSprites(playerSprite, exitSprite);
         canvas.setTextures(wall, ground);
-    // restore mosaic background for the global MazeView only (LocalMazeView avoids this to prevent duplication)
-    canvas.setBackgroundTile(mosa);
-    // draw the mosaic as a single stretched background so it fills the canvas
-    canvas.setBackgroundStretch(true);
+
+        canvas.setBackgroundTile(mosa);
+
+        canvas.setBackgroundStretch(true);
 
 
-        // wire a thin controller to handle key events
+
         labyrinthe.controlleur.MazeViewController mvController = new labyrinthe.controlleur.MazeViewController(this, this.controller);
         setOnKeyPressed(mvController::onKeyPressed);
 
-        // (stabilité Linux) pas de forçage plein écran ici, ni de relayout sur changement taille
-
-        // generation is driven by GameScreen via controller
 
         javafx.application.Platform.runLater(this::requestFocus);
         if (controller != null) controller.addObserver(this);
     }
 
-    private boolean externalControl = false; // si true, les flèches sont gérées ailleurs
+    private boolean externalControl = false;
 
     public void setExternalControl(boolean enabled) { this.externalControl = enabled; }
     public Game getGame() { return game; }
@@ -118,9 +115,9 @@ public class MazeView extends BorderPane implements GameObserver {
         if (game != null) canvas.draw(game.getMaze(), game.getPlayer());
     }
 
-    // generation handled by controller
 
-    
+
+
 
     private void startUITimer() {
         if (uiTimer != null) uiTimer.stop();
@@ -188,7 +185,7 @@ public class MazeView extends BorderPane implements GameObserver {
             Stage s = (Stage) getScene().getWindow();
             labyrinthe.modele.Save active = labyrinthe.modele.SaveSession.get();
             WorldSelectView w = new WorldSelectView(active != null ? active : new labyrinthe.modele.Save("temp","temp",3));
-            labyrinthe.util.SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
+            labyrinthe.modele.SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
         }
     }
 }

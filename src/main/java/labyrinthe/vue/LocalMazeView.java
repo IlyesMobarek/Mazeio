@@ -20,7 +20,7 @@ import labyrinthe.modele.Game;
 import javafx.scene.input.KeyEvent;
 import labyrinthe.modele.Save;
 import labyrinthe.modele.SaveSession;
-import labyrinthe.util.SceneUtils;
+import labyrinthe.modele.SceneUtils;
 
 import java.net.URL;
 
@@ -89,11 +89,11 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         Image exitSprite = new Image(must("/images/bebe.png").toExternalForm());
         Image wall = new Image(must("/images/case.png").toExternalForm());
         Image ground = new Image(must("/images/terre.png").toExternalForm());
-    Image mosa = new Image(must("/images/mosa.png").toExternalForm());
-    canvas.setSprites(playerSprite, exitSprite);
-    canvas.setTextures(wall, ground);
-    // The parent view already paints a full-window background ImageView; avoid
-    // setting the canvas background tile as it would duplicate the mosaic.
+        Image mosa = new Image(must("/images/mosa.png").toExternalForm());
+        canvas.setSprites(playerSprite, exitSprite);
+        canvas.setTextures(wall, ground);
+        // The parent view already paints a full-window background ImageView; avoid
+        // setting the canvas background tile as it would duplicate the mosaic.
         canvas.setViewMode(MazeCanvas.ViewMode.LOCAL);
         canvas.setFogOfWarEnabled(true);
         canvas.setVisibilityMode(MazeCanvas.VisibilityMode.RADIUS);
@@ -144,7 +144,7 @@ public class LocalMazeView extends BorderPane implements GameObserver {
     public void switchToGlobal() {
         Stage s = (Stage) getScene().getWindow();
         MazeView global = new MazeView(controller, estLibre);
-        labyrinthe.util.SceneUtils.replaceRoot(s, global, getWidth(), getHeight());
+        SceneUtils.replaceRoot(s, global, getWidth(), getHeight());
     }
 
     public void askBackToMenu() {
@@ -155,10 +155,10 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         alert.getButtonTypes().setAll(ButtonType.YES, ButtonType.NO);
         alert.showAndWait().ifPresent(bt -> {
             if (bt == ButtonType.YES) {
-                    Stage s = (Stage) getScene().getWindow();
-                    Menu menu = new Menu(s, false);
-                    labyrinthe.util.SceneUtils.replaceRoot(s, menu, getWidth(), getHeight());
-                }
+                Stage s = (Stage) getScene().getWindow();
+                Menu menu = new Menu(s, false);
+                SceneUtils.replaceRoot(s, menu, getWidth(), getHeight());
+            }
         });
     }
 

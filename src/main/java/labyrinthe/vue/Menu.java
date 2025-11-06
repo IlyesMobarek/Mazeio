@@ -49,25 +49,28 @@ public class Menu extends StackPane {
 
         Button libreBtn = new Button("Mode Libre");
         Button progressionBtn = new Button("Mode Progressif");
+        Button customModeBtn = new Button("Mode à ajouter");
         Button quitBtn = new Button("Quitter");
         libreBtn.getStyleClass().add("menu-btn");
         progressionBtn.getStyleClass().add("menu-btn");
+        customModeBtn.getStyleClass().add("menu-btn");
         quitBtn.getStyleClass().add("menu-btn");
 
         // Delegate actions to MenuController so that views only dispatch events.
         labyrinthe.controlleur.MenuController menuController = new labyrinthe.controlleur.MenuController(stage, this);
         libreBtn.setOnAction(e -> menuController.onLibre());
         progressionBtn.setOnAction(e -> menuController.onProgression());
+        customModeBtn.setOnAction(e -> menuController.onTemp());
         quitBtn.setOnAction(e -> menuController.onQuit());
 
-        VBox buttons = new VBox(14, title, libreBtn, progressionBtn, quitBtn);
+        VBox buttons = new VBox(14, title, libreBtn, progressionBtn, customModeBtn, quitBtn);
         buttons.setAlignment(Pos.CENTER);
         buttons.setPadding(new Insets(20));
         buttons.setMaxWidth(420);
         buttons.setOpacity(0);
         buttons.setTranslateY(30);
 
-    Image fullLogoImg = new Image(must("/images/fulllogo.png").toExternalForm(), 260, 260, true, true);
+        Image fullLogoImg = new Image(must("/images/fulllogo.png").toExternalForm(), 260, 260, true, true);
         ImageView splashLogo = new ImageView(fullLogoImg);
         splashLogo.setPreserveRatio(true);
 
@@ -75,17 +78,17 @@ public class Menu extends StackPane {
         bar.setPrefWidth(320);
         bar.getStyleClass().add("progress");
 
-    VBox loadingBox = new VBox(18, splashLogo, bar);
-    loadingBox.setAlignment(Pos.CENTER);
-    loadingBox.getStyleClass().add("loading");
-    StackPane overlay = new StackPane(loadingBox);
-    overlay.getStyleClass().add("overlay");
+        VBox loadingBox = new VBox(18, splashLogo, bar);
+        loadingBox.setAlignment(Pos.CENTER);
+        loadingBox.getStyleClass().add("loading");
+        StackPane overlay = new StackPane(loadingBox);
+        overlay.getStyleClass().add("overlay");
 
-    getChildren().addAll(bgView, topLogo, buttons, overlay);
+        getChildren().addAll(bgView, topLogo, buttons, overlay);
         getStylesheets().add(must("/styles/menu.css").toExternalForm());
 
-    stage.setFullScreen(true);
-    stage.setFullScreenExitHint("");
+        stage.setFullScreen(true);
+        stage.setFullScreenExitHint("");
 
         Timeline tl = new Timeline(
                 new KeyFrame(Duration.ZERO, new KeyValue(bar.progressProperty(), 0)),
