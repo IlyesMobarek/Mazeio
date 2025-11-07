@@ -160,10 +160,17 @@ public class GameScreen extends BorderPane {
             }
         }
 
-        // Créer une nouvelle vue locale
-        localView = new LocalMazeView(controller, estLibre);
-        localView.setMaxWidth(360);
-        localView.setExternalControl(true);
+        // Créer la vue locale uniquement si autorisée par le mode/étape
+        labyrinthe.modele.PlayConfig cfg = labyrinthe.modele.SaveSession.getConfig();
+        int stageStep = (!estLibre && cfg != null) ? cfg.stageStep : 1;
+        boolean shouldShowLocal = estLibre || stageStep == 3; // Étapes 1 & 2: global seule, Étape 3: global + locale
+        if (shouldShowLocal) {
+            localView = new LocalMazeView(controller, estLibre);
+            localView.setMaxWidth(360);
+            localView.setExternalControl(true);
+        } else {
+            localView = null;
+        }
 
         // S'assurer que le conteneur est correct
         Node center = getCenter();
@@ -176,23 +183,13 @@ public class GameScreen extends BorderPane {
             center = newContent;
         }
 
-        // Ajouter la nouvelle vue locale
         HBox box = (HBox) center;
-        box.getChildren().add(localView);
+        if (localView != null) box.getChildren().add(localView);
 
-        // Initialiser immédiatement la vue locale avec la partie courante (ou sinon ça reste vide ici)
-        if (game != null) {
-            localView.onGameCreated(game);
-        }
+        // Initialiser immédiatement la vue locale avec la partie courante (si présente)
+        if (game != null && localView != null) localView.onGameCreated(game);
 
-        // Si progression et étape 3 (monde 3) → afficher la vue locale en mode principal uniquement
-        labyrinthe.modele.PlayConfig cfg = labyrinthe.modele.SaveSession.getConfig();
-        if (!estLibre && cfg != null && cfg.stageStep >= 3) {
-            box.getChildren().clear();
-            box.getChildren().add(localView);
-            HBox.setHgrow(localView, Priority.ALWAYS);
-            localView.setMaxWidth(Double.MAX_VALUE);
-        }
+        // Étape 3: garder global + locale côte à côte (pas de suppression de la globale)
     }
 
     public void onKey(KeyEvent e) {
