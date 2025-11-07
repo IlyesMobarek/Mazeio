@@ -22,7 +22,7 @@ public class MazeTest {
     @BeforeEach
     void setup() {
         generator = new MazeGenerator();
-        maze = generator.build(10, 10, 30);
+        maze = generator.generate(10, 10, 30);
     }
 
     @Test

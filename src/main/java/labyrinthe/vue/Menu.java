@@ -56,7 +56,6 @@ public class Menu extends StackPane {
         customModeBtn.getStyleClass().add("menu-btn");
         quitBtn.getStyleClass().add("menu-btn");
 
-        // Delegate actions to MenuController so that views only dispatch events.
         labyrinthe.controlleur.MenuController menuController = new labyrinthe.controlleur.MenuController(stage, this);
         libreBtn.setOnAction(e -> menuController.onLibre());
         progressionBtn.setOnAction(e -> menuController.onProgression());

@@ -23,7 +23,7 @@ public class IntegrationTest {
 
         // 2. Générer un labyrinthe selon les paramètres du profil
         MazeGenerator generator = new MazeGenerator();
-        Maze maze = generator.build(profil.getHauteur(), profil.getHauteur(), profil.getPct());
+        Maze maze = generator.generate(profil.getHauteur(), profil.getHauteur(), profil.getPct());
 
         // 3. Créer un joueur et une partie
         Player player = new Player(profil.getNom(), maze.getEntry());
@@ -100,7 +100,7 @@ public class IntegrationTest {
     @DisplayName("Génération de labyrinthes avec différentes tailles et pourcentages")
     void maze_generation_with_different_parameters(int width, int height, int wallPercent) {
         MazeGenerator generator = new MazeGenerator();
-        Maze maze = generator.build(width, height, wallPercent);
+        Maze maze = generator.generate(width, height, wallPercent);
 
         // Vérifier les dimensions
         assertEquals(width, maze.getWidth());
@@ -121,7 +121,7 @@ public class IntegrationTest {
         MazeGenerator generator = new MazeGenerator();
 
         long startTime = System.currentTimeMillis();
-        Maze maze = generator.build(100, 100, 30);
+        Maze maze = generator.generate(100, 100, 30);
         long endTime = System.currentTimeMillis();
 
         long duration = endTime - startTime;
@@ -137,15 +137,15 @@ public class IntegrationTest {
         MazeGenerator generator = new MazeGenerator();
 
         // Test avec pourcentage de murs très élevé
-        Maze maze1 = generator.build(10, 10, 90);
+        Maze maze1 = generator.generate(10, 10, 90);
         assertTrue(hasPath(maze1), "Labyrinthe avec 90% de murs doit avoir un chemin");
 
         // Test avec pourcentage de murs très faible
-        Maze maze2 = generator.build(10, 10, 5);
+        Maze maze2 = generator.generate(10, 10, 5);
         assertTrue(hasPath(maze2), "Labyrinthe avec 5% de murs doit avoir un chemin");
 
         // Test avec labyrinthe très petit
-        Maze maze3 = generator.build(3, 3, 30);
+        Maze maze3 = generator.generate(3, 3, 30);
         assertTrue(hasPath(maze3), "Petit labyrinthe doit avoir un chemin");
     }
 

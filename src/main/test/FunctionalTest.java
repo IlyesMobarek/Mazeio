@@ -16,9 +16,9 @@ public class FunctionalTest {
         MazeGenerator generator = new MazeGenerator();
         
         // Test avec différentes tailles
-        Maze smallMaze = generator.build(5, 5, 20);
-        Maze mediumMaze = generator.build(10, 10, 30);
-        Maze largeMaze = generator.build(20, 20, 40);
+        Maze smallMaze = generator.generate(5, 5, 20);
+        Maze mediumMaze = generator.generate(10, 10, 30);
+        Maze largeMaze = generator.generate(20, 20, 40);
         
         assertEquals(5, smallMaze.getWidth());
         assertEquals(5, smallMaze.getHeight());

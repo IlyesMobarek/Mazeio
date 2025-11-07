@@ -66,14 +66,27 @@ Les principaux problèmes d’affichage et de structure de code ont été corrig
   La méthode recordCompletion() met à jour automatiquement les statistiques et débloque le monde suivant, tandis que touch() actualise la date de modification.
   Les attributs numériques (tries, bestTime, bestPathLen) sont en Integer pour pouvoir gérer les valeurs non initialisées (null).
 
-* Aubin Cambier
+
   
 * Tristan Roman-Gouin
   Modification de MazeView et GameScreen permettant de lancer la vue local(étape 3)
   Fix d'un problème qui ne nous ramenais pas à la séléction des mondes à la fin d'un niveau en mode progressif
   
 * Dimitri Kaimakliotis
+  Modification et ajouts des differentes vues suivant les etapes a implementer pour le jalon 1. 
+  Modification des algorithmes de generation du labyrithme pour corresspondre aux attendus du jalon 1.
   
+* Aubin Cambier
+ ecriture complete de la javadoc autour des differentes classes écrtient au long du developpement mené pour le jalon 1.
+ 
+
+### Semaine du 3 au 7 novembre 2025
+
+* Ilyes Mobarek
+  Creation des 4 classes teste qui permette de voir si l'on suit ou pas le sujet, si la save fonctionne bien, et la ganeration du labyrinthe en generale.
+* Tristan Roman-Gouin
+  Création des nouvelles classes Controlleur pour correspondre au MVC. Placeholder d'une méthode de génération de labyrinthe plus poussé en attendant une complète.
+* 
 ## Avancement global
 
 Interface utilisateur : en cours (menu et sélection de monde fonctionnels)

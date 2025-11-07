@@ -6,7 +6,6 @@
 /home/infoetu/tristan.roman-gouin.etu/IdeaProjects/G3_SAE3.3/src/main/java/labyrinthe/vue/DifficultySelectView.java
 /home/infoetu/tristan.roman-gouin.etu/IdeaProjects/G3_SAE3.3/src/main/java/labyrinthe/App.java
 /home/infoetu/tristan.roman-gouin.etu/IdeaProjects/G3_SAE3.3/src/main/java/labyrinthe/controlleur/DifficultySelectController.java
-/home/infoetu/tristan.roman-gouin.etu/IdeaProjects/G3_SAE3.3/src/main/java/labyrinthe/controlleur/MazeBuilder.java
 /home/infoetu/tristan.roman-gouin.etu/IdeaProjects/G3_SAE3.3/src/main/java/labyrinthe/modele/SaveManager.java
 /home/infoetu/tristan.roman-gouin.etu/IdeaProjects/G3_SAE3.3/src/main/java/labyrinthe/modele/Game.java
 /home/infoetu/tristan.roman-gouin.etu/IdeaProjects/G3_SAE3.3/src/main/java/labyrinthe/vue/SaveSlotView.java
@@ -19,6 +18,7 @@
 /home/infoetu/tristan.roman-gouin.etu/IdeaProjects/G3_SAE3.3/src/main/java/labyrinthe/vue/WorldSelectController.java
 /home/infoetu/tristan.roman-gouin.etu/IdeaProjects/G3_SAE3.3/src/main/java/labyrinthe/controlleur/GameObserver.java
 /home/infoetu/tristan.roman-gouin.etu/IdeaProjects/G3_SAE3.3/src/main/java/labyrinthe/controlleur/LocalMazeController.java
+/home/infoetu/tristan.roman-gouin.etu/IdeaProjects/G3_SAE3.3/src/main/java/labyrinthe/controlleur/KeyControlleur.java
 /home/infoetu/tristan.roman-gouin.etu/IdeaProjects/G3_SAE3.3/src/main/java/labyrinthe/modele/Position.java
 /home/infoetu/tristan.roman-gouin.etu/IdeaProjects/G3_SAE3.3/src/main/java/labyrinthe/vue/WorldSelectView.java
 /home/infoetu/tristan.roman-gouin.etu/IdeaProjects/G3_SAE3.3/src/main/java/labyrinthe/vue/TestWorldSelect.java
