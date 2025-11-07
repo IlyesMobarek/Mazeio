@@ -113,7 +113,7 @@ public class DifficultySelectView extends BorderPane {
         String difficulty = selected == 0 ? "easy" : selected == 1 ? "medium" : "hard";
         int walls = pct[selected];
         int size = worldIndex == 1 ? 15 : worldIndex == 2 ? 21 : 25;
-        int stageStep = worldIndex >= 3 ? 3 : 1;
+        int stageStep = Math.max(1, Math.min(3, worldIndex));
 
         labyrinthe.modele.PlayConfig cfg = new labyrinthe.modele.PlayConfig(worldIndex, difficulty, size, size, walls, stageStep);
         labyrinthe.modele.SaveSession.setConfig(cfg);

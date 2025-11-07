@@ -184,6 +184,15 @@ public class GameScreen extends BorderPane {
         if (game != null) {
             localView.onGameCreated(game);
         }
+
+        // Si progression et étape 3 (monde 3) → afficher la vue locale en mode principal uniquement
+        labyrinthe.modele.PlayConfig cfg = labyrinthe.modele.SaveSession.getConfig();
+        if (!estLibre && cfg != null && cfg.stageStep >= 3) {
+            box.getChildren().clear();
+            box.getChildren().add(localView);
+            HBox.setHgrow(localView, Priority.ALWAYS);
+            localView.setMaxWidth(Double.MAX_VALUE);
+        }
     }
 
     public void onKey(KeyEvent e) {
