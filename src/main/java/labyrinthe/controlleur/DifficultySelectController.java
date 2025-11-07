@@ -4,7 +4,7 @@ import javafx.scene.input.KeyEvent;
 import labyrinthe.vue.DifficultySelectView;
 
 /** Thin controller for DifficultySelectView: receives UI events and forwards them to the view or model. */
-public class DifficultySelectController {
+public class DifficultySelectController implements KeyControlleur{
     private final DifficultySelectView view;
 
     public DifficultySelectController(DifficultySelectView view) {
