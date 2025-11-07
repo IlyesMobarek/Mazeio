@@ -3,7 +3,7 @@ package labyrinthe.controlleur;
 import javafx.scene.input.KeyEvent;
 import labyrinthe.vue.LocalMazeView;
 
-public class LocalMazeController {
+public class LocalMazeController implements keyControlleur{
     private final LocalMazeView view;
     private final GameController gameController;
 
