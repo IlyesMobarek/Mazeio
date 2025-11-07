@@ -160,22 +160,23 @@ public class MazeView extends BorderPane implements GameObserver {
 
     public void onGameWon(Game game) {
         this.game = game;
-        this.game = game;
-        // If this MazeView is embedded inside a GameScreen that also displays a LocalMazeView,
-        // let the local view show the victory dialog and handle navigation to avoid duplicate alerts.
-        javafx.scene.Node parent = getParent();
-        while (parent != null && !(parent instanceof GameScreen)) parent = parent.getParent();
-        boolean insideGameScreen = parent instanceof GameScreen;
-        if (insideGameScreen) {
-            // Do nothing here; LocalMazeView will handle the win UI.
-            return;
+        // If embedded in GameScreen with a LocalMazeView sibling, let local handle win UI
+        javafx.scene.Node p = getParent();
+        boolean hasLocalSibling = false;
+        if (p instanceof HBox) {
+            for (javafx.scene.Node n : ((HBox) p).getChildren()) {
+                if (n instanceof LocalMazeView) { hasLocalSibling = true; break; }
+            }
         }
+        if (hasLocalSibling) return;
 
         Alert a = new Alert(Alert.AlertType.INFORMATION, "Sortie atteinte en " + (game != null ? game.getFormattedTime() : ""));
         a.setHeaderText("Victoire");
         a.showAndWait();
 
         if (estLibre) {
+            javafx.scene.Node parent = getParent();
+            while (parent != null && !(parent instanceof GameScreen)) parent = parent.getParent();
             if (parent instanceof GameScreen) {
                 GameScreen gs = (GameScreen) parent;
                 int[] params = gs.getCurrentMazeParams();
