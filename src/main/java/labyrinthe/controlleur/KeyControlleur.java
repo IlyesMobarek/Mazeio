@@ -1,7 +1,8 @@
 package labyrinthe.controlleur;
 
-import java.awt.event.KeyEvent;
+import javafx.scene.input.KeyEvent;
 
 public interface KeyControlleur {
-    public void onKeyPressed(KeyEvent e);
+
+    void onKeyPressed(KeyEvent e);
 }

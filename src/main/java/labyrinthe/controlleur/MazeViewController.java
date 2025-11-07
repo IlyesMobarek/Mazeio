@@ -3,7 +3,7 @@ package labyrinthe.controlleur;
 import javafx.scene.input.KeyEvent;
 import labyrinthe.vue.MazeView;
 
-public class MazeViewController {
+public class MazeViewController implements KeyControlleur{
     private final MazeView view;
     private final GameController gameController;
 
@@ -12,6 +12,7 @@ public class MazeViewController {
         this.gameController = gameController;
     }
 
+    @Override
     public void onKeyPressed(KeyEvent e) {
         if (view.isExternalControl()) return;
         boolean moved = false;
@@ -26,4 +27,5 @@ public class MazeViewController {
             // Let observers update the views
         }
     }
+
 }

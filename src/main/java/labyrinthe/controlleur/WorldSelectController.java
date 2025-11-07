@@ -4,7 +4,7 @@ import javafx.scene.input.KeyEvent;
 import labyrinthe.vue.WorldSelectView;
 
 /** Thin controller for WorldSelectView. */
-public class WorldSelectController {
+public class WorldSelectController implements KeyControlleur{
     private final WorldSelectView view;
 
     public WorldSelectController(WorldSelectView view) {

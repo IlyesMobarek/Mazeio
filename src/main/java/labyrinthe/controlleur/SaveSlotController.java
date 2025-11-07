@@ -8,7 +8,7 @@ import labyrinthe.vue.SaveSlotView;
  * handling. This keeps the event wiring in the controller while the view
  * retains the rendering/layout code.
  */
-public class SaveSlotController {
+public class SaveSlotController implements KeyControlleur{
 
     private final SaveSlotView view;
 
@@ -21,6 +21,7 @@ public class SaveSlotController {
         view.requestFocus();
     }
 
+    @Override
     public void onKeyPressed(KeyEvent e) {
         view.handleKey(e);
     }

@@ -3,7 +3,7 @@ package labyrinthe.controlleur;
 import javafx.scene.input.KeyEvent;
 import labyrinthe.vue.LocalMazeView;
 
-public class LocalMazeController implements keyControlleur{
+public class LocalMazeController implements KeyControlleur{
     private final LocalMazeView view;
     private final GameController gameController;
 
@@ -14,6 +14,7 @@ public class LocalMazeController implements keyControlleur{
 
     public void onMouseClicked() { view.requestFocus(); }
 
+    @Override
     public void onKeyPressed(KeyEvent e) { view.handleKey(e); }
 
     public void onSwitchToGlobal() { view.switchToGlobal(); }
