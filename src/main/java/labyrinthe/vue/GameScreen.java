@@ -32,6 +32,8 @@ public class GameScreen extends BorderPane {
     private final TextField widthField = new TextField("15");
     private final TextField heightField = new TextField("15");
     private final TextField wallPctField = new TextField("30");
+    private final TextField minDistField = new TextField("10");
+    private final ComboBox<String> typeBox = new ComboBox<>();
     private final TextField nameField = new TextField("Player1");
     private final Button generateBtn = new Button("Générer");
 
@@ -63,15 +65,20 @@ public class GameScreen extends BorderPane {
         controls.setAlignment(Pos.CENTER_LEFT);
         controls.getStyleClass().add("hud");
         if(estLibre) {
+            typeBox.getItems().addAll("Aléatoire", "Parfait");
+            typeBox.getSelectionModel().select(0);
             widthField.setPrefColumnCount(4);
             heightField.setPrefColumnCount(4);
             wallPctField.setPrefColumnCount(3);
+            minDistField.setPrefColumnCount(3);
             nameField.setPrefColumnCount(8);
 
             HBox paramsRow = new HBox(10,
+                    createParamSlot("Type", typeBox),
                     createParamSlot("Largeur", widthField),
                     createParamSlot("Hauteur", heightField),
                     createParamSlot("% murs", wallPctField),
+                    createParamSlot("Distance", minDistField),
                     createParamSlot("Nom", nameField)
             );
             paramsRow.setAlignment(Pos.CENTER_LEFT);
@@ -80,6 +87,14 @@ public class GameScreen extends BorderPane {
             // wire a thin view controller
             labyrinthe.controlleur.GameScreenController viewController = new labyrinthe.controlleur.GameScreenController(this, controller);
             generateBtn.setOnAction(e -> viewController.onGenerate());
+            // enable/disable fields based on type
+            typeBox.getSelectionModel().selectedIndexProperty().addListener((obs, o, n) -> {
+                boolean isPerfect = n != null && n.intValue() == 1;
+                wallPctField.setDisable(isPerfect);
+                minDistField.setDisable(!isPerfect);
+            });
+            wallPctField.setDisable(false);
+            minDistField.setDisable(true);
         }else {
             // In progression mode, show instructions instead of parameters; they are driven by selection
             controls.getChildren().addAll(
@@ -133,7 +148,7 @@ public class GameScreen extends BorderPane {
         }
     }
 
-    private VBox createParamSlot(String labelText, TextField field) {
+    private VBox createParamSlot(String labelText, javafx.scene.Node field) {
         Label l = new Label(labelText);
         l.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
         VBox box = new VBox(6, l, field);
@@ -160,11 +175,11 @@ public class GameScreen extends BorderPane {
             }
         }
 
-        // Créer la vue locale uniquement si autorisée par le mode/étape
+        // Créer une nouvelle vue locale selon l'étape
         labyrinthe.modele.PlayConfig cfg = labyrinthe.modele.SaveSession.getConfig();
-        int stageStep = (!estLibre && cfg != null) ? cfg.stageStep : 1;
-        boolean shouldShowLocal = estLibre || stageStep == 3; // Étapes 1 & 2: global seule, Étape 3: global + locale
-        if (shouldShowLocal) {
+        int stage = (cfg != null ? cfg.stageStep : (estLibre ? 3 : 1));
+        boolean enableLocal = estLibre || stage == 3 || stage == 6;
+        if (enableLocal) {
             localView = new LocalMazeView(controller, estLibre);
             localView.setMaxWidth(360);
             localView.setExternalControl(true);
@@ -183,13 +198,14 @@ public class GameScreen extends BorderPane {
             center = newContent;
         }
 
+        // Ajouter la nouvelle vue locale
         HBox box = (HBox) center;
         if (localView != null) box.getChildren().add(localView);
 
-        // Initialiser immédiatement la vue locale avec la partie courante (si présente)
-        if (game != null && localView != null) localView.onGameCreated(game);
-
-        // Étape 3: garder global + locale côte à côte (pas de suppression de la globale)
+        // Initialiser immédiatement la vue locale avec la partie courante (ou sinon ça reste vide ici)
+        if (game != null && localView != null) {
+            localView.onGameCreated(game);
+        }
     }
 
     public void onKey(KeyEvent e) {
@@ -219,15 +235,31 @@ public class GameScreen extends BorderPane {
         int w = 0;       // largeur
         int h = 0;       // hauteur
         int pct = 0;     // pourcentage de murs
-        String name = ""; // nom du joueur
+        String name = ""; // nom du joueur (non utilisé à la génération)
 
         // Si le mode libre est activé, on récupère les valeurs depuis les champs de saisie
         labyrinthe.modele.PlayConfig cfg = labyrinthe.modele.SaveSession.getConfig();
         if (estLibre) {
             w = parseOrDefault(widthField.getText(), 15);
             h = parseOrDefault(heightField.getText(), 15);
-            pct = clamp(parseOrDefault(wallPctField.getText(), 30), 0, 80);
-            // pas de pseudo transmis à la génération
+            // Type de labyrinthe en mode libre
+            int typeIdx = typeBox.getSelectionModel().getSelectedIndex();
+            boolean isPerfect = (typeIdx == 1);
+            if (isPerfect) {
+                int minDist = clamp(parseOrDefault(minDistField.getText(), 10), 1, w * h);
+                // Enregistrer une config temporaire pour indiquer le type PERFECT et la distance
+                labyrinthe.modele.PlayConfig freeCfg = new labyrinthe.modele.PlayConfig(
+                        0, "free", w, h,
+                        labyrinthe.modele.PlayConfig.MazeType.PERFECT, null, minDist,
+                        3, null
+                );
+                labyrinthe.modele.SaveSession.setConfig(freeCfg);
+                pct = 0; // ignoré en PERFECT
+            } else {
+                pct = clamp(parseOrDefault(wallPctField.getText(), 30), 0, 80);
+                labyrinthe.modele.PlayConfig freeCfg = new labyrinthe.modele.PlayConfig(0, "free", w, h, pct, 3);
+                labyrinthe.modele.SaveSession.setConfig(freeCfg);
+            }
         } else if (cfg != null) {
             w = cfg.width;
             h = cfg.height;
@@ -275,30 +307,12 @@ public class GameScreen extends BorderPane {
      * Si oui, retourne au menu principal.
      */
     private void askBackToMenu() {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Retour au menu");
-        alert.setHeaderText("Quitter la partie");
-        alert.setContentText("Voulez-vous revenir au menu principal ?");
-        alert.getButtonTypes().setAll(ButtonType.YES, ButtonType.NO);
-        alert.showAndWait().ifPresent(bt -> {
-            if (bt == ButtonType.YES) {
-                Stage s = (Stage) getScene().getWindow();
-                Menu menu = new Menu(s, false);
-                labyrinthe.modele.SceneUtils.replaceRoot(s, menu, getScene().getWidth(), getScene().getHeight());
-            }
-        });
-    }
-
-    /**
-     * Démarre le mode "père cherche enfant" : génère une partie si besoin puis demande au contrôleur d'initialiser le mode.
-     */
-    public void startFatherMode() {
-        if (!(controller instanceof DefaultGameController)) return;
-        // If there's no game yet, generate one with current params
-        if (controller.getGame() == null) {
-            generateMaze();
-        }
-        ((DefaultGameController) controller).initModeChercheEnfant();
+        Stage s = (Stage) getScene().getWindow();
+        PopupOverlay.showConfirm(s, "Retour au menu", "Voulez-vous revenir au menu principal ?", () -> {
+            Menu menu = new Menu(s, false);
+            labyrinthe.modele.SceneUtils.replaceRoot(s, menu, getScene().getWidth(), getScene().getHeight());
+        }, () -> {});
     }
 }
+
 

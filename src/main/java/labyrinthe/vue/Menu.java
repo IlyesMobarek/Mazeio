@@ -50,22 +50,20 @@ public class Menu extends StackPane {
         Button libreBtn = new Button("Mode Libre");
         Button progressionBtn = new Button("Mode Progressif");
         Button customModeBtn = new Button("Mode à ajouter");
-        Button peremod = new Button("mode incarné le pere");
         Button quitBtn = new Button("Quitter");
-        peremod.getStyleClass().add("menu-btn");
         libreBtn.getStyleClass().add("menu-btn");
         progressionBtn.getStyleClass().add("menu-btn");
         customModeBtn.getStyleClass().add("menu-btn");
         quitBtn.getStyleClass().add("menu-btn");
 
+        // Delegate actions to MenuController so that views only dispatch events.
         labyrinthe.controlleur.MenuController menuController = new labyrinthe.controlleur.MenuController(stage, this);
         libreBtn.setOnAction(e -> menuController.onLibre());
         progressionBtn.setOnAction(e -> menuController.onProgression());
         customModeBtn.setOnAction(e -> menuController.onTemp());
-        peremod.setOnAction(e -> menuController.onPere());
         quitBtn.setOnAction(e -> menuController.onQuit());
 
-        VBox buttons = new VBox(14, title, libreBtn, progressionBtn, customModeBtn, peremod, quitBtn);
+        VBox buttons = new VBox(14, title, libreBtn, progressionBtn, customModeBtn, quitBtn);
         buttons.setAlignment(Pos.CENTER);
         buttons.setPadding(new Insets(20));
         buttons.setMaxWidth(420);

@@ -26,6 +26,11 @@ public class WorldSelectView extends BorderPane {
 
     public WorldSelectView(Save save) {
         this.save = save;
+        // s'assurer que la sauvegarde a 6 mondes apres le jalon 2
+        try {
+            labyrinthe.modele.SaveManager sm = new labyrinthe.modele.SaveManager();
+            save.ensureWorldCount(sm.getWorldCount());
+        } catch (Exception ignored) {}
         setPadding(new Insets(10));
 
         Image bg = new Image(must("/images/fullground.png").toExternalForm(), false);
@@ -127,10 +132,8 @@ public class WorldSelectView extends BorderPane {
     public void confirm() {
         Save.WorldProgress wp = save.getProgress().get(selectedWorld);
         if (wp == null || !wp.unlocked) {
-            // show tooltip-like dialog
-            Alert a = new Alert(Alert.AlertType.INFORMATION, "Terminez un niveau du monde précédent pour débloquer.");
-            a.setHeaderText("Monde verrouillé");
-            a.showAndWait();
+            Stage s = (Stage) getScene().getWindow();
+            PopupOverlay.showInfo(s, "Monde verrouillé", "Terminez un niveau du monde précédent pour débloquer.", () -> {});
             return;
         }
         Stage s = (Stage) getScene().getWindow();

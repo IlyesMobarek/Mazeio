@@ -10,7 +10,7 @@ import java.nio.file.Path;
 import java.util.*;
 
 public class SaveManager {
-    private static final int WORLD_COUNT = 3;
+    private static final int WORLD_COUNT = 6;
     private static final int SLOT_COUNT = 5;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 

@@ -118,24 +118,23 @@ public class SaveSlotView extends BorderPane {
     public void deleteSelected() {
         Optional<Save> s = saveManager.loadSlot(selectedIndex + 1);
         if (s.isEmpty()) return;
-        Alert a = new Alert(Alert.AlertType.CONFIRMATION, "Supprimer la sauvegarde?", ButtonType.YES, ButtonType.NO);
-        a.setHeaderText("Supprimer");
-        a.showAndWait().ifPresent(bt -> {
-            if (bt == ButtonType.YES) {
-                try { saveManager.deleteSlot(selectedIndex + 1); } catch (Exception ignored) {}
-                refreshSlots();
-            }
-        });
+        Stage stage = (Stage) getScene().getWindow();
+        PopupOverlay.showConfirm(stage, "Supprimer", "Supprimer la sauvegarde ?", () -> {
+            try { saveManager.deleteSlot(selectedIndex + 1); } catch (Exception ignored) {}
+            refreshSlots();
+        }, () -> {});
     }
 
     public void activateSelected() {
         Optional<Save> s = saveManager.loadSlot(selectedIndex + 1);
         if (s.isEmpty()) {
-            String name = promptName();
-            if (name == null || name.isBlank()) return;
-            Save created = saveManager.createNewSave(name.trim());
-            try { saveManager.saveSlot(selectedIndex + 1, created); } catch (Exception ignored) {}
-            goWorldSelect(created);
+            Stage stage = (Stage) getScene().getWindow();
+            PopupOverlay.showPrompt(stage, "Nom de sauvegarde", "Entrez un nom", "", name -> {
+                if (name == null || name.isBlank()) return;
+                Save created = saveManager.createNewSave(name.trim());
+                try { saveManager.saveSlot(selectedIndex + 1, created); } catch (Exception ignored) {}
+                goWorldSelect(created);
+            }, () -> {});
         } else {
             goWorldSelect(s.get());
         }
@@ -148,16 +147,7 @@ public class SaveSlotView extends BorderPane {
         SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
     }
 
-    public String promptName() {
-        Dialog<String> d = new Dialog<>();
-        d.setTitle("Nom de sauvegarde");
-        d.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
-        TextField tf = new TextField();
-        tf.setPromptText("Nom");
-        d.getDialogPane().setContent(new VBox(10, new Label("Entrez un nom"), tf));
-        d.setResultConverter(bt -> bt == ButtonType.OK ? tf.getText() : null);
-        return d.showAndWait().orElse(null);
-    }
+    public String promptName() { return null; }
 
     public void backToMenu() {
         Stage s = (Stage) getScene().getWindow();

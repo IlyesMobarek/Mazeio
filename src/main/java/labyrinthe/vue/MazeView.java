@@ -145,6 +145,26 @@ public class MazeView extends BorderPane implements GameObserver {
         if (game == null) return;
         canvas.resetMemory(game.getMaze());
         canvas.setStageStep(game.getStep());
+        // Stage adaptations
+        labyrinthe.modele.PlayConfig cfg = labyrinthe.modele.SaveSession.getConfig();
+        if (cfg != null) {
+            if (cfg.stageStep == 5) {
+                canvas.setViewMode(MazeCanvas.ViewMode.LOCAL);
+                int vr = cfg.visionRadius != null ? cfg.visionRadius : 3;
+                canvas.setVisionRadius(vr);
+                canvas.setFogOfWarEnabled(true);
+            } else {
+                canvas.setViewMode(MazeCanvas.ViewMode.GLOBAL);
+            }
+            if (cfg.stageStep == 6) {
+                canvas.setGlobalMapMode(true);
+                int vr = cfg.visionRadius != null ? cfg.visionRadius : 2;
+                labyrinthe.modele.Position p = game.getPlayer().getPosition();
+                canvas.markVisibleRadius(game.getMaze(), p.getX(), p.getY(), vr);
+            } else {
+                canvas.setGlobalMapMode(false);
+            }
+        }
         canvas.draw(game.getMaze(), game.getPlayer());
         statusText.setText("Labyrinthe " + game.getMaze().getWidth() + "x" + game.getMaze().getHeight());
         startUITimer();
@@ -154,39 +174,44 @@ public class MazeView extends BorderPane implements GameObserver {
     public void onPlayerMoved(Game game) {
         if (game == null) return;
         this.game = game;
+        labyrinthe.modele.PlayConfig cfg = labyrinthe.modele.SaveSession.getConfig();
+        if (cfg != null && cfg.stageStep == 6) {
+            labyrinthe.modele.Position p = game.getPlayer().getPosition();
+            int vr = cfg.visionRadius != null ? cfg.visionRadius : 2;
+            canvas.markVisibleRadius(game.getMaze(), p.getX(), p.getY(), vr);
+        }
         canvas.draw(game.getMaze(), game.getPlayer());
         statusText.setText("Position " + game.getPlayer().getPosition());
     }
 
     public void onGameWon(Game game) {
         this.game = game;
-        // If embedded in GameScreen with a LocalMazeView sibling, let local handle win UI
-        javafx.scene.Node p = getParent();
+        // Si un LocalMazeView est présent à côté (étape 3/6), laisser la vue locale gérer l'UI de victoire
+        javafx.scene.Node container = getParent();
         boolean hasLocalSibling = false;
-        if (p instanceof HBox) {
-            for (javafx.scene.Node n : ((HBox) p).getChildren()) {
+        if (container instanceof HBox) {
+            for (javafx.scene.Node n : ((HBox) container).getChildren()) {
                 if (n instanceof LocalMazeView) { hasLocalSibling = true; break; }
             }
         }
         if (hasLocalSibling) return;
 
-        Alert a = new Alert(Alert.AlertType.INFORMATION, "Sortie atteinte en " + (game != null ? game.getFormattedTime() : ""));
-        a.setHeaderText("Victoire");
-        a.showAndWait();
-
-        if (estLibre) {
-            javafx.scene.Node parent = getParent();
-            while (parent != null && !(parent instanceof GameScreen)) parent = parent.getParent();
-            if (parent instanceof GameScreen) {
-                GameScreen gs = (GameScreen) parent;
-                int[] params = gs.getCurrentMazeParams();
-                if (params != null) controller.generateGame(params[0], params[1], params[2]);
+        Stage s = (Stage) getScene().getWindow();
+        String msg = "Sortie atteinte en " + (game != null ? game.getFormattedTime() : "");
+        PopupOverlay.showInfo(s, "Victoire", msg, () -> {
+            if (estLibre) {
+                javafx.scene.Node parent = getParent();
+                while (parent != null && !(parent instanceof GameScreen)) parent = parent.getParent();
+                if (parent instanceof GameScreen) {
+                    GameScreen gs = (GameScreen) parent;
+                    int[] params = gs.getCurrentMazeParams();
+                    if (params != null) controller.generateGame(params[0], params[1], params[2]);
+                }
+            } else {
+                labyrinthe.modele.Save active = labyrinthe.modele.SaveSession.get();
+                WorldSelectView w = new WorldSelectView(active != null ? active : new labyrinthe.modele.Save("temp","temp",3));
+                labyrinthe.modele.SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
             }
-        } else {
-            Stage s = (Stage) getScene().getWindow();
-            labyrinthe.modele.Save active = labyrinthe.modele.SaveSession.get();
-            WorldSelectView w = new WorldSelectView(active != null ? active : new labyrinthe.modele.Save("temp","temp",3));
-            labyrinthe.modele.SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
-        }
+        });
     }
 }

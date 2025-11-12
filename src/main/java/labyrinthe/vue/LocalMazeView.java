@@ -148,18 +148,11 @@ public class LocalMazeView extends BorderPane implements GameObserver {
     }
 
     public void askBackToMenu() {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Retour au menu");
-        alert.setHeaderText("Quitter la partie");
-        alert.setContentText("Voulez-vous revenir au menu principal ?");
-        alert.getButtonTypes().setAll(ButtonType.YES, ButtonType.NO);
-        alert.showAndWait().ifPresent(bt -> {
-            if (bt == ButtonType.YES) {
-                Stage s = (Stage) getScene().getWindow();
-                Menu menu = new Menu(s, false);
-                SceneUtils.replaceRoot(s, menu, getWidth(), getHeight());
-            }
-        });
+        Stage s = (Stage) getScene().getWindow();
+        PopupOverlay.showConfirm(s, "Retour au menu", "Voulez-vous revenir au menu principal ?", () -> {
+            Menu menu = new Menu(s, false);
+            SceneUtils.replaceRoot(s, menu, getWidth(), getHeight());
+        }, () -> {});
     }
 
     private URL must(String path) {
@@ -174,6 +167,10 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         if (game == null) return;
         canvas.resetMemory(game.getMaze());
         canvas.setStageStep(game.getStep());
+        labyrinthe.modele.PlayConfig cfg = labyrinthe.modele.SaveSession.getConfig();
+        if (cfg != null && cfg.visionRadius != null) {
+            canvas.setVisionRadius(Math.max(1, cfg.visionRadius));
+        }
         canvas.draw(game.getMaze(), game.getPlayer());
         startUITimer();
     }
@@ -191,37 +188,34 @@ public class LocalMazeView extends BorderPane implements GameObserver {
     public void onGameWon(Game game) {
         this.game = game;
         statusText.setText("Sortie atteinte.");
-        Alert a = new Alert(Alert.AlertType.INFORMATION, "Sortie atteinte en " + (game != null ? game.getFormattedTime() : ""));
-        a.setHeaderText("Victoire");
-        a.showAndWait();
+        if (getScene() == null || getScene().getWindow() == null) return;
+        Stage s = (Stage) getScene().getWindow();
+        String msg = "Sortie atteinte en " + (game != null ? game.getFormattedTime() : "");
+        PopupOverlay.showInfo(s, "Victoire", msg, () -> {
+            // If this LocalMazeView is inside a GameScreen and we're in free mode,
+            // regenerate a new maze via the controller so the GameScreen remains active.
+            if (estLibre) {
+                javafx.scene.Node parent = getParent();
+                while (parent != null && !(parent instanceof GameScreen)) parent = parent.getParent();
+                if (parent instanceof GameScreen) {
+                    GameScreen gs = (GameScreen) parent;
+                    int[] params = gs.getCurrentMazeParams();
+                    if (params != null) controller.generateGame(params[0], params[1], params[2]);
+                    return;
+                }
+            }
 
-        // If this LocalMazeView is inside a GameScreen and we're in free mode,
-        // regenerate a new maze via the controller so the GameScreen remains active.
-        if (estLibre) {
-            javafx.scene.Node parent = getParent();
-            while (parent != null && !(parent instanceof GameScreen)) parent = parent.getParent();
-            if (parent instanceof GameScreen) {
-                GameScreen gs = (GameScreen) parent;
-                int[] params = gs.getCurrentMazeParams();
-                if (params != null) controller.generateGame(params[0], params[1], params[2]);
+            // Progression mode: go back to world select (the Save was already updated by the controller)
+            if (!estLibre) {
+                Save active = SaveSession.get();
+                WorldSelectView w = new WorldSelectView(active != null ? active : new Save("temp", "temp", 3));
+                SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
                 return;
             }
-        }
 
-        // Progression mode: go back to world select (the Save was already updated by the controller)
-        if (!estLibre) {
-            if (getScene() == null || getScene().getWindow() == null) return;
-            Stage s = (Stage) getScene().getWindow();
-            Save active = SaveSession.get();
-            WorldSelectView w = new WorldSelectView(active != null ? active : new Save("temp", "temp", 3));
-            SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
-            return;
-        }
-
-        // Guard against being detached from a scene (notify may fire after view removed).
-        if (getScene() == null || getScene().getWindow() == null) return;
-        // Fallback: switch to global view (shouldn't happen in progression but keep behavior for safety)
-        switchToGlobal();
+            // Fallback: switch to global view
+            switchToGlobal();
+        });
     }
 }
 

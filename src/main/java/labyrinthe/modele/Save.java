@@ -80,6 +80,22 @@ public class Save {
         meta.lastDifficulty = difficulty;
         touch();
     }
+
+    /**
+     * Ensure the save has progress entries for worlds up to worldCount.
+     * Newly added worlds are locked by default (only world 1 unlocked if missing).
+     */
+    public void ensureWorldCount(int worldCount) {
+        if (worldCount <= 0) return;
+        for (int i = 1; i <= worldCount; i++) {
+            if (!progress.containsKey(i)) {
+                WorldProgress wp = new WorldProgress();
+                wp.unlocked = (i == 1);
+                progress.put(i, wp);
+            }
+        }
+        touch();
+    }
 }
 
 

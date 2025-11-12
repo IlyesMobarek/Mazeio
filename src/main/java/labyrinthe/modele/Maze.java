@@ -6,7 +6,6 @@ public class Maze implements MoveValidator {
     private final boolean[][] free; // free[y][x] == true -> case franchissable
     private final Position entry;
     private final Position exit;
-    private Position enfantPosition;
 
     public Maze(int width, int height, boolean[][] free, Position entry, Position exit) {
         this.width = width;
@@ -35,7 +34,4 @@ public class Maze implements MoveValidator {
     public void setFree(int x, int y, boolean value) {
         if (isInside(x, y)) free[y][x] = value;
     }
-    // Position de l'enfant (peut être null si non placée)
-    public Position getEnfantPosition() { return enfantPosition; }
-    public void setEnfantPosition(Position enfantPosition) { this.enfantPosition = enfantPosition; }
 }

@@ -30,6 +30,7 @@ public class MazeCanvas extends Canvas {
     private boolean[][] seenMemory; // [y][x]
     private double localZoom = 1.0; // (fixe)
     private int stageStep = 1; // game step (stage); when >=3 hide player in GLOBAL view
+    private boolean globalMapMode = false; // stage 6: global acts as progressive map
 
     public MazeCanvas() {
         widthProperty().addListener((obs, o, n) -> {
@@ -96,10 +97,36 @@ public class MazeCanvas extends Canvas {
         this.stageStep = step;
         redraw();
     }
+    public void setGlobalMapMode(boolean enabled) {
+        this.globalMapMode = enabled;
+        redraw();
+    }
 
     public void resetMemory(Maze maze) {
         if (maze == null) { this.seenMemory = null; return; }
         this.seenMemory = new boolean[maze.getHeight()][maze.getWidth()];
+    }
+
+    // Mark visibility (radius) around a position; used for stage 6 global-map progressive reveal
+    public void markVisibleRadius(Maze maze, int px, int py, int radius) {
+        if (maze == null) return;
+        if (seenMemory == null || seenMemory.length != maze.getHeight() || seenMemory[0].length != maze.getWidth()) {
+            resetMemory(maze);
+        }
+        int r = Math.max(0, radius);
+        int xStart = px - r;
+        int yStart = py - r;
+        int window = r * 2 + 1;
+        for (int wy = 0; wy < window; wy++) {
+            for (int wx = 0; wx < window; wx++) {
+                int mx = xStart + wx;
+                int my = yStart + wy;
+                if (mx >= 0 && mx < maze.getWidth() && my >= 0 && my < maze.getHeight()) {
+                    seenMemory[my][mx] = true;
+                }
+            }
+        }
+        redraw();
     }
 
     public void redraw() {
@@ -176,40 +203,59 @@ public class MazeCanvas extends Canvas {
 
         for (int y = 0; y < rows; y++) {
             for (int x = 0; x < cols; x++) {
-                boolean free = maze.isFree(x, y);
                 double cx = xOffset + x * cell;
                 double cy = yOffset + y * cell;
-                if (free) {
-                    if (groundSprite != null) g.drawImage(groundSprite, cx, cy, cell, cell);
-                    else {
-                        g.setFill(Color.web("#2f3136"));
+                if (globalMapMode) {
+                    boolean seen = seenMemory != null && y >= 0 && y < seenMemory.length && x >= 0 && x < seenMemory[0].length && seenMemory[y][x];
+                    if (!seen) {
+                        g.setFill(Color.web("#0b0d10"));
                         g.fillRect(cx, cy, cell, cell);
+                        continue;
+                    }
+                    // Cellule explorée: utiliser les mêmes assets que les autres vues
+                    if (maze.isFree(x, y)) {
+                        if (groundSprite != null) g.drawImage(groundSprite, cx, cy, cell, cell);
+                        else { g.setFill(Color.web("#2f3136")); g.fillRect(cx, cy, cell, cell); }
+                    } else {
+                        if (wallSprite != null) g.drawImage(wallSprite, cx, cy, cell, cell);
+                        else { g.setFill(Color.web("#1b1d20")); g.fillRect(cx, cy, cell, cell); }
                     }
                 } else {
-                    if (wallSprite != null) g.drawImage(wallSprite, cx, cy, cell, cell);
-                    else {
-                        g.setFill(Color.web("#1b1d20"));
-                        g.fillRect(cx, cy, cell, cell);
+                    boolean free = maze.isFree(x, y);
+                    if (free) {
+                        if (groundSprite != null) g.drawImage(groundSprite, cx, cy, cell, cell);
+                        else {
+                            g.setFill(Color.web("#2f3136"));
+                            g.fillRect(cx, cy, cell, cell);
+                        }
+                    } else {
+                        if (wallSprite != null) g.drawImage(wallSprite, cx, cy, cell, cell);
+                        else {
+                            g.setFill(Color.web("#1b1d20"));
+                            g.fillRect(cx, cy, cell, cell);
+                        }
                     }
                 }
             }
         }
 
         Position entry = maze.getEntry();
-        g.setFill(Color.web("#3ba55d"));
-        g.fillRect(xOffset + entry.getX() * cell, yOffset + entry.getY() * cell, cell, cell);
-
-        Position target = (maze.getEnfantPosition() != null)
-                ? maze.getEnfantPosition()
-                : maze.getExit();
-        if (exitSprite != null) g.drawImage(exitSprite, xOffset + target.getX() * cell, yOffset + target.getY() * cell, cell, cell);
-        else {
-            g.setFill(Color.web("#ed4245"));
-            g.fillRect(xOffset + target.getX() * cell, yOffset + target.getY() * cell, cell, cell);
+        if (!globalMapMode) {
+            g.setFill(Color.web("#3ba55d"));
+            g.fillRect(xOffset + entry.getX() * cell, yOffset + entry.getY() * cell, cell, cell);
         }
 
-        // Affichage du joueur en vue globale pour les étapes < 3; caché à l'étape 3
-        if (stageStep < 3 && player != null) {
+        Position exit = maze.getExit();
+        if (!globalMapMode) {
+            if (exitSprite != null) g.drawImage(exitSprite, xOffset + exit.getX() * cell, yOffset + exit.getY() * cell, cell, cell);
+            else {
+                g.setFill(Color.web("#ed4245"));
+                g.fillRect(xOffset + exit.getX() * cell, yOffset + exit.getY() * cell, cell, cell);
+            }
+        }
+
+        // Player in global view: visible for stages 1,2,4,5; hidden in 3; visible in map mode (6)
+        if ((stageStep != 3 || globalMapMode) && player != null) {
             int px = player.getPosition().getX();
             int py = player.getPosition().getY();
             double pcx = xOffset + px * cell;
@@ -344,10 +390,8 @@ public class MazeCanvas extends Canvas {
 
                 // Exit highlight if visible
                 if (isVisible) {
-                    Position target = (maze.getEnfantPosition() != null)
-                            ? maze.getEnfantPosition()
-                            : maze.getExit();
-                    if (target.getX() == mx && target.getY() == my) {
+                    Position exit = maze.getExit();
+                    if (exit.getX() == mx && exit.getY() == my) {
                         if (exitSprite != null) g.drawImage(exitSprite, cx, cy, cell, cell);
                         else { g.setFill(Color.web("#ed4245")); g.fillRect(cx, cy, cell, cell); }
                         g.setStroke(Color.web("#ff6161", 0.85));

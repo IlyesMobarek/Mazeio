@@ -37,20 +37,7 @@ public class MenuController {
         stage.setFullScreen(true);
         stage.setFullScreenExitHint("");
     }
-    public void onPere(){
-        GameScreen screen = new GameScreen(true);
-        SceneUtils.replaceRoot(stage, screen, 900, 700);
-        stage.setTitle("Mode Père");
-        stage.setFullScreen(true);
-        stage.setFullScreenExitHint("");
-        // Démarrer le mode père une fois l'écran affiché
-        // Si on est déjà sur le JavaFX Application Thread, appeler immédiatement
-        if (javafx.application.Platform.isFxApplicationThread()) {
-            screen.startFatherMode();
-        } else {
-            javafx.application.Platform.runLater(screen::startFatherMode);
-        }
-    }
+
     public void onTemp(){
         Alert a = new Alert(Alert.AlertType.ERROR);
         a.setContentText("Mode need to be built");
