@@ -1,15 +1,10 @@
 package labyrinthe.controlleur;
 
-import labyrinthe.modele.Game;
-import labyrinthe.modele.Player;
-import labyrinthe.modele.Maze;
-import labyrinthe.modele.MazeGenerator;
-import labyrinthe.modele.Save;
-import labyrinthe.modele.SaveManager;
-import labyrinthe.modele.SaveSession;
-import labyrinthe.modele.PlayConfig;
+import labyrinthe.modele.*;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
+
+import java.util.Random;
 
 public class DefaultGameController implements GameController {
     private Game game;
@@ -40,8 +35,16 @@ public class DefaultGameController implements GameController {
         boolean moved = p.move(dx, dy, game.getMaze());
         if (moved) {
             notifyPlayerMoved();
-            if (p.getPosition().equals(game.getMaze().getExit())) {
-                handleGameWon();
+            // Si mode 'père cherche enfant', considérer la position de l'enfant comme condition de victoire
+            if (game != null && game.isModeChercheEnfant()) {
+                Position enfant = game.getMaze().getEnfantPosition();
+                if (enfant != null && p.getPosition().equals(enfant)) {
+                    handleGameWon();
+                }
+            } else {
+                if (p.getPosition().equals(game.getMaze().getExit())) {
+                    handleGameWon();
+                }
             }
         }
         return moved;
@@ -83,6 +86,33 @@ public class DefaultGameController implements GameController {
         // future cleanup
     }
 
+    public void initModeChercheEnfant() {
+        if (game == null) return;
+        Maze maze = game.getMaze();
+        Player player = game.getPlayer();
+        // Placer l'enfant sur la sortie du labyrinthe
+        Position pos = maze.getExit();
+        maze.setEnfantPosition(pos);
+        // Notifier pour que les vues affichent immédiatement le bébé
+        notifyPlayerMoved();
+        // Activer le mode
+        game.setModeChercheEnfant(true);
+        // Si le joueur est déjà sur la case (ex : joueur spawn sur la sortie), déclencher la victoire immédiatement
+        if (player.getPosition() != null && player.getPosition().equals(pos)) {
+            handleGameWon();
+            return;
+        }
+        // Démarre le timer de déplacement automatique de l'enfant
+        game.startEnfantTimer(() -> {
+            notifyPlayerMoved();
+            // Vérifie la victoire après le déplacement de l'enfant
+            if (game.getMaze().getEnfantPosition() != null &&
+                player.getPosition().equals(game.getMaze().getEnfantPosition())) {
+                handleGameWon();
+            }
+        });
+    }
+
     private void handleGameWon() {
         game.stopTimer();
         // First update model / save progress so that observer errors don't prevent saving
@@ -102,7 +132,6 @@ public class DefaultGameController implements GameController {
         try {
             notifyGameWon(game);
         } catch (Exception e) {
-            // Ensure observer exceptions don't break the controller flow
             e.printStackTrace();
         }
     }
@@ -111,5 +140,3 @@ public class DefaultGameController implements GameController {
     private void notifyGameCreated(Game g) { for (GameObserver o : observers) o.onGameCreated(g); }
     private void notifyGameWon(Game g) { for (GameObserver o : observers) o.onGameWon(g); }
 }
-
-

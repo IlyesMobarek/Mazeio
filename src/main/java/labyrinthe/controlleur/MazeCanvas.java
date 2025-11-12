@@ -199,11 +199,13 @@ public class MazeCanvas extends Canvas {
         g.setFill(Color.web("#3ba55d"));
         g.fillRect(xOffset + entry.getX() * cell, yOffset + entry.getY() * cell, cell, cell);
 
-        Position exit = maze.getExit();
-        if (exitSprite != null) g.drawImage(exitSprite, xOffset + exit.getX() * cell, yOffset + exit.getY() * cell, cell, cell);
+        Position target = (maze.getEnfantPosition() != null)
+                ? maze.getEnfantPosition()
+                : maze.getExit();
+        if (exitSprite != null) g.drawImage(exitSprite, xOffset + target.getX() * cell, yOffset + target.getY() * cell, cell, cell);
         else {
             g.setFill(Color.web("#ed4245"));
-            g.fillRect(xOffset + exit.getX() * cell, yOffset + exit.getY() * cell, cell, cell);
+            g.fillRect(xOffset + target.getX() * cell, yOffset + target.getY() * cell, cell, cell);
         }
 
         // Affichage du joueur en vue globale pour les étapes < 3; caché à l'étape 3
@@ -342,8 +344,10 @@ public class MazeCanvas extends Canvas {
 
                 // Exit highlight if visible
                 if (isVisible) {
-                    Position exit = maze.getExit();
-                    if (exit.getX() == mx && exit.getY() == my) {
+                    Position target = (maze.getEnfantPosition() != null)
+                            ? maze.getEnfantPosition()
+                            : maze.getExit();
+                    if (target.getX() == mx && target.getY() == my) {
                         if (exitSprite != null) g.drawImage(exitSprite, cx, cy, cell, cell);
                         else { g.setFill(Color.web("#ed4245")); g.fillRect(cx, cy, cell, cell); }
                         g.setStroke(Color.web("#ff6161", 0.85));

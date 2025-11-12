@@ -288,6 +288,17 @@ public class GameScreen extends BorderPane {
             }
         });
     }
-}
 
+    /**
+     * Démarre le mode "père cherche enfant" : génère une partie si besoin puis demande au contrôleur d'initialiser le mode.
+     */
+    public void startFatherMode() {
+        if (!(controller instanceof DefaultGameController)) return;
+        // If there's no game yet, generate one with current params
+        if (controller.getGame() == null) {
+            generateMaze();
+        }
+        ((DefaultGameController) controller).initModeChercheEnfant();
+    }
+}
 
