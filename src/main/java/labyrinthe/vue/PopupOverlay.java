@@ -33,6 +33,7 @@ public final class PopupOverlay {
         actions.setAlignment(Pos.CENTER_RIGHT);
         Button ok = new Button("OK");
         styleButton(ok);
+        ok.setDefaultButton(true);
         ok.setOnAction(e -> {
             restore(stage, wrapper);
             if (onClose != null) onClose.run();
@@ -43,6 +44,7 @@ public final class PopupOverlay {
         overlay.getChildren().add(card);
         wrapper.getChildren().add(overlay);
         apply(stage, wrapper);
+        ok.requestFocus();
     }
 
     public static void showConfirm(Stage stage, String title, String message, Runnable onYes, Runnable onNo) {
@@ -54,6 +56,7 @@ public final class PopupOverlay {
         Button yes = new Button("Oui");
         Button no = new Button("Non");
         styleButton(yes);
+        yes.setDefaultButton(true);
         styleButton(no);
         yes.setOnAction(e -> {
             restore(stage, wrapper);
@@ -86,6 +89,7 @@ public final class PopupOverlay {
         Button ok = new Button("Valider");
         styleButton(cancel);
         styleButton(ok);
+        ok.setDefaultButton(true);
         cancel.setOnAction(e -> {
             restore(stage, wrapper);
             if (onCancel != null) onCancel.run();

@@ -10,3 +10,9 @@ target/
 
 # Fichiers système macOS (au cas où)
 .DS_Store
+
+# Maven (fichiers compilés)
+*.log
+
+# IntelliJ (fichiers de config de ton IDE)
+*.iml
