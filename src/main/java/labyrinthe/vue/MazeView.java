@@ -80,6 +80,12 @@ public class MazeView extends BorderPane implements GameObserver {
         Image wall = new Image(must("/images/case.png").toExternalForm());
         Image ground = new Image(must("/images/terre.png").toExternalForm());
         Image mosa = new Image(must("/images/mosa.png").toExternalForm());
+        try {
+            Image cloud = new Image(must("/images/nuage.png").toExternalForm());
+            canvas.setCloudSprite(cloud);
+        } catch (Exception e) {
+            System.out.println("Image nuage.png manquante !");
+        }
         canvas.setSprites(playerSprite, exitSprite);
         canvas.setTextures(wall, ground);
 

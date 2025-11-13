@@ -20,6 +20,7 @@ public class MazeCanvas extends Canvas {
     private Image wallSprite;
     private Image groundSprite;
     private Image backgroundTile;
+    private Image cloudSprite;
     private boolean backgroundStretch = false; // if true, draw the background image once stretched to the canvas
 
     // Local view settings/state
@@ -39,6 +40,10 @@ public class MazeCanvas extends Canvas {
         heightProperty().addListener((obs, o, n) -> {if (!n.equals(o)) redraw();});
         setWidth(800);
         setHeight(600);
+    }
+    public void setCloudSprite(Image cloud) {
+        this.cloudSprite = cloud;
+        redraw();
     }
 
     public void setSprites(Image player, Image exit) {
@@ -208,8 +213,12 @@ public class MazeCanvas extends Canvas {
                 if (globalMapMode) {
                     boolean seen = seenMemory != null && y >= 0 && y < seenMemory.length && x >= 0 && x < seenMemory[0].length && seenMemory[y][x];
                     if (!seen) {
-                        g.setFill(Color.web("#0b0d10"));
-                        g.fillRect(cx, cy, cell, cell);
+                        if (cloudSprite != null) {
+                            g.drawImage(cloudSprite, cx, cy, cell, cell);
+                        } else {
+                            g.setFill(Color.web("#0b0d10")); // Noir par défaut si pas d'image
+                            g.fillRect(cx, cy, cell, cell);
+                        }
                         continue;
                     }
                     // Cellule explorée: utiliser les mêmes assets que les autres vues
@@ -383,9 +392,14 @@ public class MazeCanvas extends Canvas {
                         } else { g.setFill(Color.web("#121419")); g.fillRect(cx, cy, cell, cell); }
                     }
                 } else {
-                    // never seen
-                    g.setFill(Color.web("#0b0d10"));
-                    g.fillRect(cx, cy, cell, cell);
+                    // never seen (zone non explorée)
+                    // --- MODIFICATION ICI ---
+                    if (cloudSprite != null) {
+                        g.drawImage(cloudSprite, cx, cy, cell, cell);
+                    } else {
+                        g.setFill(Color.web("#0b0d10"));
+                        g.fillRect(cx, cy, cell, cell);
+                    }
                 }
 
                 // Exit highlight if visible
