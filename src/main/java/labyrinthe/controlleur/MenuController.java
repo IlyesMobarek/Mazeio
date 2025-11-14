@@ -3,6 +3,7 @@ package labyrinthe.controlleur;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 import labyrinthe.modele.SceneUtils;
+import labyrinthe.vue.LocalMazeParentView;
 import labyrinthe.vue.Menu;
 import labyrinthe.vue.SaveSlotView;
 import labyrinthe.vue.GameScreen;
@@ -37,11 +38,23 @@ public class MenuController {
         stage.setFullScreenExitHint("");
     }
 
-    public void onFather(){
-        Alert a = new Alert(Alert.AlertType.ERROR);
-        a.setContentText("Mode need to be built");
-        a.showAndWait();
+    public void onFather() {
+        // Contrôleur du jeu
+        DefaultGameController controller = new DefaultGameController();
+
+        // Vue parent locale
+        LocalMazeParentView view = new LocalMazeParentView(controller);
+
+        // Changer la scène
+        SceneUtils.replaceRoot(stage, view, 900, 700);
+        stage.setTitle("Mode Parent");
+        stage.setFullScreen(true);
+        stage.setFullScreenExitHint("");
+
+        // Générer
+        controller.generateParentGame(15, 15, 30);
     }
+
 
     public void onQuit() {
         stage.close();

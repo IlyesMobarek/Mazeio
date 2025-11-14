@@ -21,4 +21,9 @@ public class MazeFather extends Maze implements MoveValidator {
     public void setEnfantPosition(Position pos) {
         this.enfantPosition = pos;
     }
+    @Override
+    public Position getExit() {
+        // Pour l’affichage, la "sortie" EST l’enfant
+        return (enfantPosition != null ? enfantPosition : super.getExit());
+    }
 }

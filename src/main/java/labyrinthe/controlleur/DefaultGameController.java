@@ -8,17 +8,17 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 public class DefaultGameController implements GameController {
 
-    private Game game; // <<<<<<==== IMPORTANT : interface et NON StandardGame
+    private Game game;
     private final List<GameObserver> observers = new CopyOnWriteArrayList<>();
     private boolean estLibre = true;
 
     @Override
-    public void setGame(Game game) {   // <<<<<< accept interface Game
+    public void setGame(Game game) {
         this.game = game;
     }
 
     @Override
-    public Game getGame() {            // <<<<<< return Game interface
+    public Game getGame() {
         return game;
     }
 
@@ -103,7 +103,6 @@ public class DefaultGameController implements GameController {
 
         Player player = new Player("Player1", maze.getEntry());
 
-        // 🔥 Créer un StandardGame PAR DÉFAUT
         Game newGame = new StandardGame(player, maze);
 
         this.game = newGame;
@@ -113,6 +112,38 @@ public class DefaultGameController implements GameController {
         notifyGameCreated(game);
         game.startTimer();
     }
+    public void generateParentGame(int width, int height, int wallPercent) {
+
+        PlayConfig cfg = new PlayConfig(
+                0,
+                "parent",
+                width,
+                height,
+                wallPercent,
+                3 // arbitraire ici
+        );
+
+        MazeGeneratorStrategy strategy = MazeGeneratorFactory.forConfig(cfg);
+        Maze baseMaze = strategy.generate(cfg);
+
+        // Labyrinthe spécial parent (MazeFather)
+        MazeFather maze = new MazeFather(baseMaze);
+
+        // Joueur parent au point d’entrée
+        Player parent = new Player("Parent", maze.getEntry());
+
+        // ⚠️ IMPORTANT : ordre des paramètres conforme au constructeur
+        GameParent parentGame = new GameParent(maze, parent);
+
+        // L’enfant commence à la sortie
+        parentGame.setEnfantPosition(maze.getExit());
+
+        this.game = parentGame;
+
+        notifyGameCreated(game);
+        game.startTimer();
+    }
+
 
     @Override
     public void shutdown() {

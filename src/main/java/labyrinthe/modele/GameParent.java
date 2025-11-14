@@ -48,7 +48,5 @@ public class GameParent extends GameBase {
     }
 
     public void moveEnfant() {
-        // ton algorithme actuel, inchangé
-        // (distance, tri, mouvement)
     }
 }

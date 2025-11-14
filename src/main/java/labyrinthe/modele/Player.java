@@ -24,9 +24,6 @@ public class Player {
         Position n = position.translate(dx, dy);
         if (validator.canMove(position, n)) {
             position = n;
-            if(gameFather != null && gameFather.isModeParent()) {
-                gameFather.moveEnfant();
-            }
             return true;
         }
         return false;

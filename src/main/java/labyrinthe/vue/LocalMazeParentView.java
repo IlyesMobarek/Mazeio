@@ -130,11 +130,9 @@ public class LocalMazeParentView extends BorderPane implements GameObserver {
         }
     }
 
-    @Override
     public void onGameWon(Object gameObj) {
         if (gameObj instanceof GameParent gp) {
             this.game = gp;
-
             Stage s = (Stage) getScene().getWindow();
             PopupOverlay.showInfo(s, "Victoire", "Le parent a retrouvé l'enfant !", () -> {
                 Menu menu = new Menu(s, false);
