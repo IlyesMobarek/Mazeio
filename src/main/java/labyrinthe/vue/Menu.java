@@ -3,8 +3,6 @@ package labyrinthe.vue;
 import javafx.animation.*;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.image.Image;
@@ -49,21 +47,21 @@ public class Menu extends StackPane {
 
         Button libreBtn = new Button("Mode Libre");
         Button progressionBtn = new Button("Mode Progressif");
-        Button customModeBtn = new Button("Mode à ajouter");
+        Button customModeBtnFather = new Button("Mode Pere");
         Button quitBtn = new Button("Quitter");
         libreBtn.getStyleClass().add("menu-btn");
         progressionBtn.getStyleClass().add("menu-btn");
-        customModeBtn.getStyleClass().add("menu-btn");
+        customModeBtnFather.getStyleClass().add("menu-btn");
         quitBtn.getStyleClass().add("menu-btn");
 
         // Delegate actions to MenuController so that views only dispatch events.
         labyrinthe.controlleur.MenuController menuController = new labyrinthe.controlleur.MenuController(stage, this);
         libreBtn.setOnAction(e -> menuController.onLibre());
         progressionBtn.setOnAction(e -> menuController.onProgression());
-        customModeBtn.setOnAction(e -> menuController.onTemp());
+        customModeBtnFather.setOnAction(e -> menuController.onFather());
         quitBtn.setOnAction(e -> menuController.onQuit());
 
-        VBox buttons = new VBox(14, title, libreBtn, progressionBtn, customModeBtn, quitBtn);
+        VBox buttons = new VBox(14, title, libreBtn, progressionBtn, customModeBtnFather, quitBtn);
         buttons.setAlignment(Pos.CENTER);
         buttons.setPadding(new Insets(20));
         buttons.setMaxWidth(420);

@@ -1,6 +1,5 @@
 package labyrinthe.controlleur;
 
-import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 import labyrinthe.modele.SceneUtils;
@@ -38,7 +37,7 @@ public class MenuController {
         stage.setFullScreenExitHint("");
     }
 
-    public void onTemp(){
+    public void onFather(){
         Alert a = new Alert(Alert.AlertType.ERROR);
         a.setContentText("Mode need to be built");
         a.showAndWait();

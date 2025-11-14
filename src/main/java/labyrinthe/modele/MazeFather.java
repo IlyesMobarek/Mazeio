@@ -1,4 +1,24 @@
 package labyrinthe.modele;
 
-public class MazeFather {
+public class MazeFather extends Maze implements MoveValidator {
+
+    private Position enfantPosition;
+
+    public MazeFather(Maze base) {
+        super(
+                base.getWidth(),
+                base.getHeight(),
+                base.getFreeGrid(),  // réutilise la même grille
+                base.getEntry(),
+                base.getExit()
+        );
+    }
+
+    public Position getEnfantPosition() {
+        return enfantPosition;
+    }
+
+    public void setEnfantPosition(Position pos) {
+        this.enfantPosition = pos;
+    }
 }

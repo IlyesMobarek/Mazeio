@@ -30,6 +30,9 @@ public class Maze implements MoveValidator {
         if (!isInside(x, y)) return false;
         return free[y][x];
     }
+    public boolean[][] getFreeGrid() {
+        return free;
+    }
 
     public void setFree(int x, int y, boolean value) {
         if (isInside(x, y)) free[y][x] = value;

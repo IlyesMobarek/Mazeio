@@ -4,29 +4,38 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.util.Duration;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Mode de jeu où :
  * - le joueur se déplace manuellement,
  * - l'enfant se déplace automatiquement dans le labyrinthe.
  */
-public class GameFather implements Game {
+public class GameParent implements Game {
 
     private final MazeFather maze;
     private final Player player;
     private Position enfantPosition;
     private boolean modeChercheEnfant = false;
     private Timeline enfantTimer;
-
+    private boolean isMotherMode = false;
     /**
      * Constructeur du mode père/enfant.
      *
      * @param maze   le labyrinthe du jeu
      * @param player le joueur contrôlé
      */
-    public GameFather(MazeFather maze, Player player) {
+    public GameParent(MazeFather maze, Player player) {
         this.maze = maze;
         this.player = player;
         this.player.setGameFather(this);
+    }
+
+    public GameParent(Player player, MazeFather maze, boolean isMotherMode) {
+        this.player = player;
+        this.maze = maze;
+        this.isMotherMode = isMotherMode;
     }
 
     /**
@@ -69,30 +78,70 @@ public class GameFather implements Game {
      * Déplace l'enfant aléatoirement dans le labyrinthe.
      */
     public void moveEnfant() {
-        if (!modeChercheEnfant || maze == null) return;
+        if (!modeChercheEnfant || maze == null || enfantPosition == null) return;
 
-        int[][] directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        java.util.Random rand = new java.util.Random();
+        Position pPos = player.getPosition();
+        int ex = enfantPosition.getX();
+        int ey = enfantPosition.getY();
 
-        for (int i = 0; i < directions.length; i++) {
-            int[] dir = directions[rand.nextInt(directions.length)];
-            Position newPos = new Position(
-                    enfantPosition.getX() + dir[0],
-                    enfantPosition.getY() + dir[1]
-            );
+        // Directions possibles
+        int[][] dirs = {
+                {1, 0},   // droite
+                {-1, 0},  // gauche
+                {0, 1},   // bas
+                {0, -1}   // haut
+        };
 
-            if (maze.isFree(newPos)) {
-                enfantPosition = newPos;
-                maze.setEnfantPosition(enfantPosition);
+        // Calcule la distance pour chaque direction
+        List<int[]> options = ArrayList<>();
+
+        for (int[] d : dirs) {
+            int nx = ex + d[0];
+            int ny = ey + d[1];
+            int dist = Math.abs(pPos.getX() - nx) + Math.abs(pPos.getY() - ny);
+            options.add(new int[]{d[0], d[1], dist});
+        }
+
+        // Tri selon mother/père
+        if (isMotherMode) {
+            options.sort(java.util.Comparator.comparingInt(o -> o[2])); // rapprochement
+        } else {
+            options.sort((a, b) -> Integer.compare(b[2], a[2])); // éloignement
+        }
+
+        // On essaye dans l’ordre trié
+        for (int[] opt : options) {
+            int beforeX = enfantPosition.getX();
+            int beforeY = enfantPosition.getY();
+
+            tryMoveEnfant(opt[0], opt[1]);
+
+            // Si déplacement réussi → break
+            if (enfantPosition.getX() != beforeX || enfantPosition.getY() != beforeY) {
                 break;
             }
         }
 
-        if (player.getPosition().equals(enfantPosition)) {
+        // Collision ?
+        if (enfantPosition.equals(pPos)) {
             stopEnfantTimer();
             onGameWon();
         }
     }
+
+
+    private void tryMoveEnfant(int mx, int my) {
+        Position newPos = new Position(
+                enfantPosition.getX() + mx,
+                enfantPosition.getY() + my
+        );
+
+        if (maze.isFree(newPos)) {
+            enfantPosition = newPos;
+            maze.setEnfantPosition(enfantPosition);
+        }
+    }
+
 
     /**
      * Appelé lorsque le joueur atteint l'enfant.
@@ -107,6 +156,14 @@ public class GameFather implements Game {
 
     public Position getEnfantPosition() {
         return enfantPosition;
+    }
+
+    public boolean isMotherMode() {
+        return isMotherMode;
+    }
+
+    public void setMotherMode(boolean motherMode) {
+        isMotherMode = motherMode;
     }
 
     public void setEnfantPosition(Position pos) {
