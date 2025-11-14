@@ -86,11 +86,17 @@ Les principaux problèmes d’affichage et de structure de code ont été corrig
   Implémentation d'une suite de tests complète (4 classes) pour valider la conformité aux spécifications fonctionnelles, assurer l'intégrité du système de sauvegarde et vérifier la cohérence des algorithmes de génération de labyrinthe.* Tristan Roman-Gouin
   Création des nouvelles classes Controlleur pour correspondre au MVC. Placeholder d'une méthode de génération de labyrinthe plus poussé en attendant une complète.
 
+* Tristan Roman-Gouin
+  Création des classe Controlleur pour que l'on ait le moins d'intéraction possible dans les vues
+
 ### Semaine du 10 au 14 novembre 2025 (Semaine actuelle)
 * Ilyes Mobarek
 Nettoyage du dépôt (suppression des binaires) et correction du .gitignore pour résoudre les conflits.
 UX : Support de la touche "Entrée" sur les popups et ajout d'une confirmation de sortie.
 Graphisme : Implémentation visuelle du Brouillard (sprites de nuages) et correction de la superposition des murs.
+
+* Tristan Roman-Gouin
+  Suppression de textes inutiles en jeu et commencement d'un mode endless
 ## Avancement global
 
 Interface utilisateur : en cours (menu et sélection de monde fonctionnels)
