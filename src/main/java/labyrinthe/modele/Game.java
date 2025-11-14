@@ -4,7 +4,7 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.util.Duration;
 
-public class Game {
+public class Game implements Games {
     private final Player player;
     private final Maze maze;
     private int step = 1;
