@@ -30,8 +30,6 @@ public class LocalMazeView extends BorderPane implements GameObserver {
     private final GameController controller;
     private Game game;
     private final MazeCanvas canvas = new MazeCanvas();
-    private final Text statusText = new Text("Vue Locale prête.");
-    private final Label timeLabel = new Label("00:00");
 
     private Timeline uiTimer;
     private boolean externalControl = false; // si vrai, clavier géré ailleurs
@@ -57,10 +55,8 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         logoBar.setAlignment(Pos.TOP_CENTER);
         logoBar.setPadding(new Insets(10, 20, 0, 20));
 
-        Label hint = new Label("Raccourcis: G = Globale, +/- = Zoom, Échap = Menu");
-        hint.setStyle("-fx-opacity: 0.85;");
 
-        VBox top = new VBox(10, logoBar, hint);
+        VBox top = new VBox(10, logoBar);
         top.setPadding(new Insets(10, 10, 0, 10));
         setTop(top);
 
@@ -79,7 +75,7 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         HBox bottom = new HBox(20);
         bottom.setAlignment(Pos.CENTER_LEFT);
         bottom.getStyleClass().add("footer");
-        bottom.getChildren().addAll(new Label("Temps:"), timeLabel, statusText);
+        bottom.getChildren().addAll(new Label("Temps:"));
         setBottom(bottom);
 
         getStylesheets().add(must("/styles/game.css").toExternalForm());
@@ -140,12 +136,7 @@ public class LocalMazeView extends BorderPane implements GameObserver {
     public void setExternalControl(boolean enabled) { this.externalControl = enabled; }
     public void redraw() { if (game != null) canvas.draw(game.getMaze(), game.getPlayer()); }
 
-    private void startUITimer() {
-        if (uiTimer != null) uiTimer.stop();
-        uiTimer = new Timeline(new KeyFrame(Duration.seconds(1), e -> timeLabel.setText(game.getFormattedTime())));
-        uiTimer.setCycleCount(Timeline.INDEFINITE);
-        uiTimer.play();
-    }
+
 
     public void switchToGlobal() {
         Stage s = (Stage) getScene().getWindow();
@@ -178,7 +169,6 @@ public class LocalMazeView extends BorderPane implements GameObserver {
             canvas.setVisionRadius(Math.max(1, cfg.visionRadius));
         }
         canvas.draw(game.getMaze(), game.getPlayer());
-        startUITimer();
     }
 
     @Override
@@ -186,14 +176,13 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         this.game = game;
         if (game != null) {
             canvas.draw(game.getMaze(), game.getPlayer());
-            statusText.setText("Position " + game.getPlayer().getPosition());
         }
     }
 
     @Override
     public void onGameWon(Game game) {
         this.game = game;
-        statusText.setText("Sortie atteinte.");
+
         if (getScene() == null || getScene().getWindow() == null) return;
         Stage s = (Stage) getScene().getWindow();
         String msg = "Sortie atteinte en " + (game != null ? game.getFormattedTime() : "");

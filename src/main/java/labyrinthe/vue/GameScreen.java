@@ -59,12 +59,14 @@ public class GameScreen extends BorderPane {
         logoBar.setAlignment(Pos.TOP_CENTER);
         logoBar.setPadding(new Insets(20, 20, 0, 20));
 
-        FlowPane controls = new FlowPane();
-        controls.setHgap(10);
-        controls.setVgap(8);
-        controls.setAlignment(Pos.CENTER_LEFT);
-        controls.getStyleClass().add("hud");
+
+        VBox top;
         if(estLibre) {
+            FlowPane controls = new FlowPane();
+            controls.setHgap(10);
+            controls.setVgap(8);
+            controls.setAlignment(Pos.CENTER_LEFT);
+            controls.getStyleClass().add("hud");
             typeBox.getItems().addAll("Aléatoire", "Parfait");
             typeBox.getSelectionModel().select(0);
             widthField.setPrefColumnCount(4);
@@ -95,15 +97,13 @@ public class GameScreen extends BorderPane {
             });
             wallPctField.setDisable(false);
             minDistField.setDisable(true);
+            top = new VBox(10, logoBar, controls);
         }else {
-            // In progression mode, show instructions instead of parameters; they are driven by selection
-            controls.getChildren().addAll(
-                    new Label("Progression: utilisez les écrans de sélection pour choisir monde et difficulté."),
-                    new Label("Appuyez sur L pour la Vue Locale, G pour la Vue Globale.")
-            );
+            top = new VBox(10, logoBar);
+
         }
 
-        VBox top = new VBox(10, logoBar, controls);
+
         top.setPadding(new Insets(10, 10, 0, 10));
         setTop(top);
 
