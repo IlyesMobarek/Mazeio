@@ -5,6 +5,7 @@ import java.net.URL;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -15,7 +16,12 @@ import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import labyrinthe.controlleur.DefaultGameController;
 import labyrinthe.controlleur.GameController;
-import labyrinthe.modele.StandardGame;
+import labyrinthe.controlleur.GameObserver;
+import labyrinthe.controlleur.GameScreenController;
+import labyrinthe.modele.Game;
+import labyrinthe.modele.Maze;
+import labyrinthe.modele.MazeGenerator;
+import labyrinthe.modele.Player;
 
 /**
  * Affiche deux vues : globale (grande) et locale (petite) côte à côte.
@@ -55,14 +61,12 @@ public class GameScreen extends BorderPane {
         logoBar.setAlignment(Pos.TOP_CENTER);
         logoBar.setPadding(new Insets(20, 20, 0, 20));
 
-
-        VBox top;
+        FlowPane controls = new FlowPane();
+        controls.setHgap(10);
+        controls.setVgap(8);
+        controls.setAlignment(Pos.CENTER_LEFT);
+        controls.getStyleClass().add("hud");
         if(estLibre) {
-            FlowPane controls = new FlowPane();
-            controls.setHgap(10);
-            controls.setVgap(8);
-            controls.setAlignment(Pos.CENTER_LEFT);
-            controls.getStyleClass().add("hud");
             typeBox.getItems().addAll("Aléatoire", "Parfait");
             typeBox.getSelectionModel().select(0);
             widthField.setPrefColumnCount(4);
@@ -93,13 +97,15 @@ public class GameScreen extends BorderPane {
             });
             wallPctField.setDisable(false);
             minDistField.setDisable(true);
-            top = new VBox(10, logoBar, controls);
         }else {
-            top = new VBox(10, logoBar);
-
+            // In progression mode, show instructions instead of parameters; they are driven by selection
+            controls.getChildren().addAll(
+                    new Label("Progression: utilisez les écrans de sélection pour choisir monde et difficulté."),
+                    new Label("Appuyez sur L pour la Vue Locale, G pour la Vue Globale.")
+            );
         }
 
-
+        VBox top = new VBox(10, logoBar, controls);
         top.setPadding(new Insets(10, 10, 0, 10));
         setTop(top);
 
@@ -120,12 +126,16 @@ public class GameScreen extends BorderPane {
         setCenter(content);
 
         // Observer: attach local view when a game is created
-        controller.addObserver(new labyrinthe.controlleur.GameObserver() {
-            @Override public void onGameCreated(StandardGame game) { attachGame(game); }
+        controller.addObserver(new GameObserver() {
+            @Override
+            public void onGameCreated(Object game) {
+                if (game instanceof Game g)
+                    attachGame(g);
+            }
         });
 
         // Clavier (redirigé vers un controller de la vue)
-        labyrinthe.controlleur.GameScreenController viewController = new labyrinthe.controlleur.GameScreenController(this, controller);
+        GameScreenController viewController = new GameScreenController(this, controller);
         setOnKeyPressed(viewController::onKeyPressed);
         final javafx.event.EventHandler<KeyEvent> sceneKeyHandler = viewController::onKeyPressed;
         sceneProperty().addListener((o, oldS, newS) -> {
@@ -157,7 +167,7 @@ public class GameScreen extends BorderPane {
     }
 
     // Doit être appelée une fois la partie prête dans MazeView
-    public void attachGame(StandardGame game) {
+    public void attachGame(Game game) {
         controller.setGame(game);
 
         // Supprimer l'ancienne vue locale si elle existe
@@ -295,6 +305,17 @@ public class GameScreen extends BorderPane {
         int pct = clamp(parseOrDefault(wallPctField.getText(), 30), 0, 80);
         return new int[]{w, h, pct};
     }
+    /*public void startFatherMode() {
+        if (!(controller instanceof DefaultGameController)) return;
+
+        if (controller.getGame() == null) {
+            generateMaze();
+        } else {
+            controller.getGame().stopEnfantTimer();
+        }
+
+        globalView.getCanvas().setFatherMode(true);
+    }*/
 
     public String getCurrentPlayerName() { return null; }
 

@@ -14,6 +14,9 @@ import javafx.util.Duration;
 import labyrinthe.controlleur.GameController;
 import labyrinthe.controlleur.GameObserver;
 import labyrinthe.controlleur.MazeCanvas;
+import labyrinthe.modele.PlayConfig;
+import labyrinthe.modele.Position;
+import labyrinthe.modele.SaveSession;
 import labyrinthe.modele.StandardGame;
 
 import java.net.URL;
@@ -143,52 +146,62 @@ public class MazeView extends BorderPane implements GameObserver {
         return url;
     }
     // Observer callbacks
-    public void onGameCreated(StandardGame game) {
+    @Override
+    public void onGameCreated(Object obj) {
+        if (!(obj instanceof StandardGame game)) return;
         this.game = game;
         if (game == null) return;
+
         canvas.resetMemory(game.getMaze());
         canvas.setStageStep(game.getStep());
-        // Stage adaptations
-        labyrinthe.modele.PlayConfig cfg = labyrinthe.modele.SaveSession.getConfig();
+
+        PlayConfig cfg = SaveSession.getConfig();
         if (cfg != null) {
             if (cfg.stageStep == 5) {
                 canvas.setViewMode(MazeCanvas.ViewMode.LOCAL);
-                int vr = cfg.visionRadius != null ? cfg.visionRadius : 3;
+                int vr = (cfg.visionRadius != null ? cfg.visionRadius : 3);
                 canvas.setVisionRadius(vr);
                 canvas.setFogOfWarEnabled(true);
             } else {
                 canvas.setViewMode(MazeCanvas.ViewMode.GLOBAL);
             }
+
             if (cfg.stageStep == 6) {
                 canvas.setGlobalMapMode(true);
-                int vr = cfg.visionRadius != null ? cfg.visionRadius : 2;
-                labyrinthe.modele.Position p = game.getPlayer().getPosition();
+                Position p = game.getPlayer().getPosition();
+                int vr = (cfg.visionRadius != null ? cfg.visionRadius : 2);
                 canvas.markVisibleRadius(game.getMaze(), p.getX(), p.getY(), vr);
             } else {
                 canvas.setGlobalMapMode(false);
             }
         }
+
         canvas.draw(game.getMaze(), game.getPlayer());
         statusText.setText("Labyrinthe " + game.getMaze().getWidth() + "x" + game.getMaze().getHeight());
         startUITimer();
         requestFocus();
     }
-
-    public void onPlayerMoved(StandardGame game) {
-        if (game == null) return;
+    @Override
+    public void onPlayerMoved(Object obj) {
+        if (!(obj instanceof StandardGame game)) return;
         this.game = game;
-        labyrinthe.modele.PlayConfig cfg = labyrinthe.modele.SaveSession.getConfig();
+        if (game == null) return;
+
+        PlayConfig cfg = SaveSession.getConfig();
         if (cfg != null && cfg.stageStep == 6) {
-            labyrinthe.modele.Position p = game.getPlayer().getPosition();
-            int vr = cfg.visionRadius != null ? cfg.visionRadius : 2;
+            Position p = game.getPlayer().getPosition();
+            int vr = (cfg.visionRadius != null ? cfg.visionRadius : 2);
             canvas.markVisibleRadius(game.getMaze(), p.getX(), p.getY(), vr);
         }
+
         canvas.draw(game.getMaze(), game.getPlayer());
         statusText.setText("Position " + game.getPlayer().getPosition());
     }
-
-    public void onGameWon(StandardGame game) {
+    @Override
+    public void onGameWon(Object obj) {
+        if (!(obj instanceof StandardGame game)) return;
         this.game = game;
+
         // Si un LocalMazeView est présent à côté (étape 3/6), laisser la vue locale gérer l'UI de victoire
         javafx.scene.Node container = getParent();
         boolean hasLocalSibling = false;

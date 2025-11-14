@@ -22,9 +22,9 @@ public class Player {
 
     public boolean move(int dx, int dy, MoveValidator validator) {
         Position n = position.translate(dx, dy);
-        if (validator.canMove(position,n )) {
+        if (validator.canMove(position, n)) {
             position = n;
-            if(gameFather != null && gameFather.isModeChercheEnfant()) {
+            if(gameFather != null && gameFather.isModeParent()) {
                 gameFather.moveEnfant();
             }
             return true;

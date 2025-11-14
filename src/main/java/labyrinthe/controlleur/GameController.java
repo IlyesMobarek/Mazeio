@@ -1,10 +1,11 @@
 package labyrinthe.controlleur;
 
+import labyrinthe.modele.Game;
 import labyrinthe.modele.StandardGame;
 
 public interface GameController {
-    void setGame(StandardGame game);
-    StandardGame getGame();
+    void setGame(Game game);
+    Game getGame();
 
     boolean moveUp();
     boolean moveDown();

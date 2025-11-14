@@ -12,11 +12,8 @@ import javafx.stage.Stage;
 import labyrinthe.controlleur.GameController;
 import labyrinthe.controlleur.GameObserver;
 import labyrinthe.controlleur.MazeCanvas;
-import labyrinthe.modele.StandardGame;
+import labyrinthe.modele.*;
 import javafx.scene.input.KeyEvent;
-import labyrinthe.modele.Save;
-import labyrinthe.modele.SaveSession;
-import labyrinthe.modele.SceneUtils;
 
 import java.net.URL;
 
@@ -155,33 +152,34 @@ public class LocalMazeView extends BorderPane implements GameObserver {
     }
     // ——— GameObserver ———
     @Override
-    public void onGameCreated(StandardGame game) {
-        this.game = game;
+    public void onGameCreated(Object game) {
+        if(!(game instanceof StandardGame)) return;
+        this.game = (StandardGame) game;
         if (game == null) return;
-        canvas.resetMemory(game.getMaze());
-        canvas.setStageStep(game.getStep());
+        canvas.resetMemory(this.game.getMaze());
+        canvas.setStageStep(this.game.getStep());
         labyrinthe.modele.PlayConfig cfg = labyrinthe.modele.SaveSession.getConfig();
         if (cfg != null && cfg.visionRadius != null) {
             canvas.setVisionRadius(Math.max(1, cfg.visionRadius));
         }
-        canvas.draw(game.getMaze(), game.getPlayer());
+        canvas.draw(this.game.getMaze(), this.game.getPlayer());
+    }
+    @Override
+    public void onPlayerMoved(Object gameObj) {
+        if (!(gameObj instanceof StandardGame g)) return;
+        this.game = g;
+        canvas.draw(g.getMaze(), g.getPlayer());
     }
 
-    @Override
-    public void onPlayerMoved(StandardGame game) {
-        this.game = game;
-        if (game != null) {
-            canvas.draw(game.getMaze(), game.getPlayer());
-        }
-    }
 
     @Override
-    public void onGameWon(StandardGame game) {
-        this.game = game;
+    public void onGameWon(Object game) {
+        if(!(game instanceof StandardGame) || game==null) return;
+        this.game = (StandardGame) game;
 
         if (getScene() == null || getScene().getWindow() == null) return;
         Stage s = (Stage) getScene().getWindow();
-        String msg = "Sortie atteinte en " + (game != null ? game.getFormattedTime() : "");
+        String msg = "Sortie atteinte en " + (this.game != null ? this.game.getFormattedTime() : "");
         PopupOverlay.showInfo(s, "Victoire", msg, () -> {
             // If this LocalMazeView is inside a GameScreen and we're in free mode,
             // regenerate a new maze via the controller so the GameScreen remains active.

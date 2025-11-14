@@ -1,7 +1,6 @@
 package labyrinthe.modele;
 
 public interface Game {
-    public interface IGame {
 
         Player getPlayer();
         Maze getMaze();
@@ -15,8 +14,9 @@ public interface Game {
         void stopTimer();
 
         boolean isFinished();
-
+        public boolean isModeStandard();
+        public boolean isModeParent();
+        public boolean isMotherMode();
         String getFormattedTime();
-    }
 
 }
