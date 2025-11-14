@@ -1,6 +1,6 @@
 package labyrinthe.controlleur;
 
-import labyrinthe.modele.Game;
+import labyrinthe.modele.StandardGame;
 import labyrinthe.modele.Player;
 import labyrinthe.modele.Maze;
 import labyrinthe.modele.Save;
@@ -9,19 +9,17 @@ import labyrinthe.modele.SaveSession;
 import labyrinthe.modele.PlayConfig;
 import labyrinthe.modele.MazeGeneratorFactory;
 import labyrinthe.modele.MazeGeneratorStrategy;
-import javafx.scene.control.Alert;
-import javafx.stage.Stage;
 
 public class DefaultGameController implements GameController {
-    private Game game;
+    private StandardGame game;
     private final java.util.List<GameObserver> observers = new java.util.concurrent.CopyOnWriteArrayList<>();
     private boolean estLibre = true;
 
     @Override
-    public void setGame(Game game) { this.game = game; }
+    public void setGame(StandardGame game) { this.game = game; }
 
     @Override
-    public Game getGame() { return game; }
+    public StandardGame getGame() { return game; }
 
     @Override
     public boolean moveUp() { return move(0, -1); }
@@ -76,7 +74,7 @@ public class DefaultGameController implements GameController {
         MazeGeneratorStrategy strategy = MazeGeneratorFactory.forConfig(effective);
         Maze maze = strategy.generate(effective);
         Player player = new Player("Player1", maze.getEntry());
-        this.game = new Game(player, maze);
+        this.game = new StandardGame(player, maze);
         if (cfg != null) game.setStep(cfg.stageStep);
         notifyGameCreated(game);
         game.startTimer();
@@ -112,8 +110,8 @@ public class DefaultGameController implements GameController {
     }
 
     private void notifyPlayerMoved() { for (GameObserver o : observers) o.onPlayerMoved(game); }
-    private void notifyGameCreated(Game g) { for (GameObserver o : observers) o.onGameCreated(g); }
-    private void notifyGameWon(Game g) { for (GameObserver o : observers) o.onGameWon(g); }
+    private void notifyGameCreated(StandardGame g) { for (GameObserver o : observers) o.onGameCreated(g); }
+    private void notifyGameWon(StandardGame g) { for (GameObserver o : observers) o.onGameWon(g); }
 }
 
 

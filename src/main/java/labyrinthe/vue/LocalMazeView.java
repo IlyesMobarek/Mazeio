@@ -1,22 +1,18 @@
 package labyrinthe.vue;
 
-import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.*;
-import javafx.scene.text.Text;
 import javafx.stage.Stage;
-import javafx.util.Duration;
 import labyrinthe.controlleur.GameController;
 import labyrinthe.controlleur.GameObserver;
 import labyrinthe.controlleur.MazeCanvas;
-import labyrinthe.modele.Game;
+import labyrinthe.modele.StandardGame;
 import javafx.scene.input.KeyEvent;
 import labyrinthe.modele.Save;
 import labyrinthe.modele.SaveSession;
@@ -28,7 +24,7 @@ public class LocalMazeView extends BorderPane implements GameObserver {
 
     private final boolean estLibre;
     private final GameController controller;
-    private Game game;
+    private StandardGame game;
     private final MazeCanvas canvas = new MazeCanvas();
 
     private Timeline uiTimer;
@@ -159,7 +155,7 @@ public class LocalMazeView extends BorderPane implements GameObserver {
     }
     // ——— GameObserver ———
     @Override
-    public void onGameCreated(Game game) {
+    public void onGameCreated(StandardGame game) {
         this.game = game;
         if (game == null) return;
         canvas.resetMemory(game.getMaze());
@@ -172,7 +168,7 @@ public class LocalMazeView extends BorderPane implements GameObserver {
     }
 
     @Override
-    public void onPlayerMoved(Game game) {
+    public void onPlayerMoved(StandardGame game) {
         this.game = game;
         if (game != null) {
             canvas.draw(game.getMaze(), game.getPlayer());
@@ -180,7 +176,7 @@ public class LocalMazeView extends BorderPane implements GameObserver {
     }
 
     @Override
-    public void onGameWon(Game game) {
+    public void onGameWon(StandardGame game) {
         this.game = game;
 
         if (getScene() == null || getScene().getWindow() == null) return;

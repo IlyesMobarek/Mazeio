@@ -5,7 +5,6 @@ import java.net.URL;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -16,10 +15,7 @@ import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import labyrinthe.controlleur.DefaultGameController;
 import labyrinthe.controlleur.GameController;
-import labyrinthe.modele.Game;
-import labyrinthe.modele.Maze;
-import labyrinthe.modele.MazeGenerator;
-import labyrinthe.modele.Player;
+import labyrinthe.modele.StandardGame;
 
 /**
  * Affiche deux vues : globale (grande) et locale (petite) côte à côte.
@@ -125,7 +121,7 @@ public class GameScreen extends BorderPane {
 
         // Observer: attach local view when a game is created
         controller.addObserver(new labyrinthe.controlleur.GameObserver() {
-            @Override public void onGameCreated(labyrinthe.modele.Game game) { attachGame(game); }
+            @Override public void onGameCreated(StandardGame game) { attachGame(game); }
         });
 
         // Clavier (redirigé vers un controller de la vue)
@@ -161,7 +157,7 @@ public class GameScreen extends BorderPane {
     }
 
     // Doit être appelée une fois la partie prête dans MazeView
-    public void attachGame(Game game) {
+    public void attachGame(StandardGame game) {
         controller.setGame(game);
 
         // Supprimer l'ancienne vue locale si elle existe
