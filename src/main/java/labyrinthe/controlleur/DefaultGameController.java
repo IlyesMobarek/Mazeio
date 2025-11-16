@@ -39,27 +39,29 @@ public class DefaultGameController implements GameController {
 
         boolean moved = p.move(dx, dy, maze);
 
+        // Récupérer GameParent si présent
+        GameParent gp = (game instanceof GameParent) ? (GameParent) game : null;
+        boolean hasReachedChild = gp != null && p.getPosition().equals(gp.getEnfantPosition());
+
+        // MODE PARENT : déplacer l'enfant uniquement si le parent ne l'a pas rejoint
+        if (game.isModeParent() && gp != null && !hasReachedChild) {
+            gp.moveEnfant();
+        }
+
+        // Toujours notifier les vues (pour mise à jour de l'enfant / tentative de déplacement)
+        notifyPlayerMoved();
+
+        // Vérifications de victoire
         if (moved) {
-            // MODE PARENT : déplacement de l’enfant ici, UNE SEULE FOIS
-            if (game.isModeParent() && game instanceof GameParent gp) {
-                gp.moveEnfant();
-            }
-
-            // notifier les vues
-            notifyPlayerMoved();
-
             // Victoire mode standard
-            if (game.isModeStandard()
-                    && p.getPosition().equals(maze.getExit())) {
+            if (game.isModeStandard() && p.getPosition().equals(maze.getExit())) {
                 handleGameWon();
             }
+        }
 
-            // Victoire mode parent : le joueur atteint l’enfant
-            if (game.isModeParent()
-                    && game instanceof GameParent gp2
-                    && p.getPosition().equals(gp2.getEnfantPosition())) {
-                handleGameWon();
-            }
+        // Victoire mode parent : le joueur atteint l'enfant
+        if (hasReachedChild || (game.isModeParent() && gp != null && p.getPosition().equals(gp.getEnfantPosition()))) {
+            handleGameWon();
         }
 
         return moved;
@@ -132,11 +134,8 @@ public class DefaultGameController implements GameController {
         // Joueur parent au point d’entrée
         Player parent = new Player("Parent", maze.getEntry());
 
-        // ⚠️ IMPORTANT : ordre des paramètres conforme au constructeur
         GameParent parentGame = new GameParent(maze, parent);
 
-        // L’enfant commence à la sortie
-        parentGame.setEnfantPosition(maze.getExit());
 
         this.game = parentGame;
 

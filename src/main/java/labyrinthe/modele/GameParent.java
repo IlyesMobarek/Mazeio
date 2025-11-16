@@ -6,17 +6,20 @@ public class GameParent extends GameBase {
     private Position enfantPosition;
     private boolean isMotherMode = false;
 
-    public GameParent(MazeFather maze, Player player) {
-        super(player, maze);
-        this.mazeFather = maze;
-        player.setGameFather(this);
-    }
-
-    public GameParent(Player player, MazeFather maze, boolean motherMode) {
+    // Constructeur principal
+    public GameParent(MazeFather maze, Player player, boolean motherMode) {
         super(player, maze);
         this.mazeFather = maze;
         this.isMotherMode = motherMode;
+
+        // position de départ de l'enfant : la sortie du labyrinthe
+        setEnfantPosition(maze.getExit());
+
         player.setGameFather(this);
+    }
+    //supercharge qui ne gere pas le mode mere
+    public GameParent(MazeFather maze, Player player) {
+        this(maze, player, false);
     }
 
     @Override
@@ -44,9 +47,23 @@ public class GameParent extends GameBase {
 
     public void setEnfantPosition(Position pos) {
         this.enfantPosition = pos;
-        mazeFather.setEnfantPosition(pos);
+        if (getMaze() instanceof MazeFather mf) {
+            mf.setEnfantPosition(pos);
+        }
     }
 
     public void moveEnfant() {
+        if (enfantPosition == null) return;
+        if (!(getMaze() instanceof MazeFather maze)) return;
+
+        int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+        java.util.Collections.shuffle(java.util.Arrays.asList(dirs));
+        for (int[] d : dirs) {
+            Position next = enfantPosition.translate(d[0], d[1]);
+            if (maze.canMove(enfantPosition, next)) {
+                setEnfantPosition(next);
+                break;
+            }
+        }
     }
 }

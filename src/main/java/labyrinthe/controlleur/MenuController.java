@@ -3,10 +3,7 @@ package labyrinthe.controlleur;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 import labyrinthe.modele.SceneUtils;
-import labyrinthe.vue.LocalMazeParentView;
-import labyrinthe.vue.Menu;
-import labyrinthe.vue.SaveSlotView;
-import labyrinthe.vue.GameScreen;
+import labyrinthe.vue.*;
 
 /**
  * Controller for the main menu. All user actions from the Menu view should call
@@ -39,20 +36,11 @@ public class MenuController {
     }
 
     public void onFather() {
-        // Contrôleur du jeu
-        DefaultGameController controller = new DefaultGameController();
-
-        // Vue parent locale
-        LocalMazeParentView view = new LocalMazeParentView(controller);
-
-        // Changer la scène
-        SceneUtils.replaceRoot(stage, view, 900, 700);
+        ParentGameScreen screen = new ParentGameScreen();
+        SceneUtils.replaceRoot(stage, screen, 900, 700);
         stage.setTitle("Mode Parent");
         stage.setFullScreen(true);
         stage.setFullScreenExitHint("");
-
-        // Générer
-        controller.generateParentGame(15, 15, 30);
     }
 
 

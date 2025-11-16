@@ -79,24 +79,30 @@ public class LocalMazeParentView extends BorderPane implements GameObserver {
         canvas.setTextures(wall, ground);
         canvas.setViewMode(MazeCanvas.ViewMode.LOCAL);
 
-        // --- Keyboard ---
+        // --- Clavier via LocalMazeParentViewController ---
         setFocusTraversable(true);
-        setOnKeyPressed(this::handleKey);
+
+        labyrinthe.controlleur.LocalMazeParentViewController viewController =
+                new labyrinthe.controlleur.LocalMazeParentViewController(this, controller);
+
+        setOnMouseClicked(e -> viewController.onMouseClicked());
+
+        final javafx.event.EventHandler<javafx.scene.input.KeyEvent> sceneKeyHandler =
+                viewController::onKeyPressed;
+
+        sceneProperty().addListener((obs, oldS, newS) -> {
+            if (oldS != null) {
+                oldS.removeEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, sceneKeyHandler);
+            }
+            if (newS != null) {
+                newS.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, sceneKeyHandler);
+                javafx.application.Platform.runLater(this::requestFocus);
+            }
+        });
 
         controller.addObserver(this);
         requestFocus();
-    }
 
-    private void handleKey(KeyEvent e) {
-        if (e.getCode() == KeyCode.ESCAPE) {
-            askBackToMenu();
-            e.consume();
-            return;
-        }
-        if (e.getCode() == KeyCode.UP) controller.moveUp();
-        if (e.getCode() == KeyCode.DOWN) controller.moveDown();
-        if (e.getCode() == KeyCode.LEFT) controller.moveLeft();
-        if (e.getCode() == KeyCode.RIGHT) controller.moveRight();
     }
 
     public void askBackToMenu() {

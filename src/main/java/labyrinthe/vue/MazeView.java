@@ -14,10 +14,7 @@ import javafx.util.Duration;
 import labyrinthe.controlleur.GameController;
 import labyrinthe.controlleur.GameObserver;
 import labyrinthe.controlleur.MazeCanvas;
-import labyrinthe.modele.PlayConfig;
-import labyrinthe.modele.Position;
-import labyrinthe.modele.SaveSession;
-import labyrinthe.modele.StandardGame;
+import labyrinthe.modele.*;
 
 import java.net.URL;
 
@@ -29,8 +26,8 @@ public class MazeView extends BorderPane implements GameObserver {
     private final Label timeLabel = new Label("00:00");
     private final MazeCanvas canvas = new MazeCanvas();
     // Contrôles de bascule retirés : affichage simultané dans GameScreen
-    private StandardGame game;
     private Timeline uiTimer;
+    private Game game;
 
     public MazeView(GameController controller, boolean estLibre) {
         this.estLibre = estLibre;
@@ -106,7 +103,7 @@ public class MazeView extends BorderPane implements GameObserver {
     private boolean externalControl = false;
 
     public void setExternalControl(boolean enabled) { this.externalControl = enabled; }
-    public StandardGame getGame() { return game; }
+    public Game getGame() { return game; }
 
     // Exposed for the view controller
     public boolean isExternalControl() { return externalControl; }
@@ -148,8 +145,8 @@ public class MazeView extends BorderPane implements GameObserver {
     // Observer callbacks
     @Override
     public void onGameCreated(Object obj) {
-        if (!(obj instanceof StandardGame game)) return;
-        this.game = game;
+        if (!(obj instanceof Game g)) return;
+        this.game = g;
         if (game == null) return;
 
         canvas.resetMemory(game.getMaze());
@@ -183,8 +180,8 @@ public class MazeView extends BorderPane implements GameObserver {
     }
     @Override
     public void onPlayerMoved(Object obj) {
-        if (!(obj instanceof StandardGame game)) return;
-        this.game = game;
+        if (!(obj instanceof Game g)) return;
+        this.game = g;
         if (game == null) return;
 
         PlayConfig cfg = SaveSession.getConfig();
@@ -199,8 +196,8 @@ public class MazeView extends BorderPane implements GameObserver {
     }
     @Override
     public void onGameWon(Object obj) {
-        if (!(obj instanceof StandardGame game)) return;
-        this.game = game;
+        if (!(obj instanceof Game g)) return;
+        this.game = g;
 
         // Si un LocalMazeView est présent à côté (étape 3/6), laisser la vue locale gérer l'UI de victoire
         javafx.scene.Node container = getParent();
