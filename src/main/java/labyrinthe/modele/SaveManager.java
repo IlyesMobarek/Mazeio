@@ -10,20 +10,26 @@ import java.nio.file.Path;
 import java.util.*;
 
 public class SaveManager {
-    private static final int WORLD_COUNT = 6;
-    private static final int SLOT_COUNT = 5;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private final Path saveDir;
+    private final int worldCount;
+    private final int slotCount;
 
     public SaveManager() {
+        this(".maze_sae_saves", 6, 5);
+    }
+
+    public SaveManager(String directoryName, int worldCount, int slotCount) {
         String base = System.getProperty("user.home");
-        this.saveDir = Path.of(base, ".maze_sae_saves");
+        this.saveDir = Path.of(base, directoryName);
+        this.worldCount = worldCount;
+        this.slotCount = slotCount;
         try { Files.createDirectories(saveDir); } catch (IOException ignored) {}
     }
 
-    public int getWorldCount() { return WORLD_COUNT; }
-    public int getSlotCount() { return SLOT_COUNT; }
+    public int getWorldCount() { return worldCount; }
+    public int getSlotCount() { return slotCount; }
 
     public Optional<Save> loadSlot(int slot) {
         try {
@@ -50,8 +56,7 @@ public class SaveManager {
 
     public Save createNewSave(String name) {
         String id = UUID.randomUUID().toString();
-        return new Save(id, name, WORLD_COUNT);
+        return new Save(id, name, worldCount);
     }
 }
-
 

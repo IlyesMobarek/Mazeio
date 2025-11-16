@@ -115,29 +115,28 @@ public class DefaultGameController implements GameController {
         game.startTimer();
     }
     public void generateParentGame(int width, int height, int wallPercent) {
-
         PlayConfig cfg = new PlayConfig(
                 0,
                 "parent",
                 width,
                 height,
                 wallPercent,
-                3 // arbitraire ici
+                3
         );
+        generateParentGame(cfg);
+    }
+    public void generateParentGame(PlayConfig cfg) {
+        PlayConfig effective = cfg != null ? cfg : new PlayConfig(0, "parent", 15, 15, 30, 3);
 
-        MazeGeneratorStrategy strategy = MazeGeneratorFactory.forConfig(cfg);
-        Maze baseMaze = strategy.generate(cfg);
+        MazeGeneratorStrategy strategy = MazeGeneratorFactory.forConfig(effective);
+        Maze baseMaze = strategy.generate(effective);
 
-        // Labyrinthe spécial parent (MazeFather)
         MazeFather maze = new MazeFather(baseMaze);
-
-        // Joueur parent au point d’entrée
         Player parent = new Player("Parent", maze.getEntry());
-
         GameParent parentGame = new GameParent(maze, parent);
 
-
         this.game = parentGame;
+        game.setStep(effective.stageStep);
 
         notifyGameCreated(game);
         game.startTimer();
@@ -164,7 +163,9 @@ public class DefaultGameController implements GameController {
                         null
                 );
                 try {
-                    new SaveManager().saveSlot(
+                    SaveManager manager = SaveSession.getManager();
+                    if (manager == null) manager = new SaveManager();
+                    manager.saveSlot(
                             SaveSession.getSlotIndex(),
                             active
                     );

@@ -6,7 +6,8 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import labyrinthe.controlleur.DefaultGameController;
-import labyrinthe.modele.SceneUtils;
+import labyrinthe.modele.PlayConfig;
+import labyrinthe.modele.SaveSession;
 
 import java.net.URL;
 
@@ -17,7 +18,12 @@ public class ParentGameScreen extends BorderPane {
     private final LocalMazeParentView localView;
 
     public ParentGameScreen() {
+        this(null);
+    }
+
+    public ParentGameScreen(PlayConfig forcedConfig) {
         this.controller = new DefaultGameController();
+        this.controller.setModeLibre(false);
 
         setPadding(new Insets(10));
 
@@ -47,7 +53,12 @@ public class ParentGameScreen extends BorderPane {
         setCenter(content);
 
         // Générer la partie en mode parent
-        controller.generateParentGame(15, 15, 30);
+        PlayConfig cfg = forcedConfig != null ? forcedConfig : SaveSession.getConfig();
+        if (cfg != null) {
+            controller.generateParentGame(cfg);
+        } else {
+            controller.generateParentGame(15, 15, 30);
+        }
     }
 
     private URL must(String path) {

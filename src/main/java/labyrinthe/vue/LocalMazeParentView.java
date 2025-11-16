@@ -13,6 +13,8 @@ import labyrinthe.controlleur.GameController;
 import labyrinthe.controlleur.GameObserver;
 import labyrinthe.controlleur.MazeCanvas;
 import labyrinthe.modele.GameParent;
+import labyrinthe.modele.GameProgressMode;
+import labyrinthe.modele.SaveSession;
 import labyrinthe.modele.SceneUtils;
 
 import java.net.URL;
@@ -119,7 +121,7 @@ public class LocalMazeParentView extends BorderPane implements GameObserver {
         return url;
     }
 
-    // ==================== GameObserver ====================
+
     @Override
     public void onGameCreated(Object gameObj) {
         if (gameObj instanceof GameParent gp) {
@@ -141,8 +143,17 @@ public class LocalMazeParentView extends BorderPane implements GameObserver {
             this.game = gp;
             Stage s = (Stage) getScene().getWindow();
             PopupOverlay.showInfo(s, "Victoire", "Le parent a retrouvé l'enfant !", () -> {
-                Menu menu = new Menu(s, false);
-                SceneUtils.replaceRoot(s, menu, getWidth(), getHeight());
+                if (SaveSession.get() != null && SaveSession.getProgressMode() == GameProgressMode.PARENT) {
+                    WorldSelectView w = new WorldSelectView(
+                            SaveSession.get(),
+                            GameProgressMode.PARENT,
+                            SaveSession.getManager()
+                    );
+                    SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
+                } else {
+                    Menu menu = new Menu(s, false);
+                    SceneUtils.replaceRoot(s, menu, getWidth(), getHeight());
+                }
             });
         }
     }

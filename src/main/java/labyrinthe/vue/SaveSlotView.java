@@ -13,6 +13,7 @@ import javafx.scene.layout.*;
 import javafx.scene.text.Text;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import labyrinthe.modele.GameProgressMode;
 import labyrinthe.modele.Save;
 import labyrinthe.modele.SaveManager;
 
@@ -21,12 +22,21 @@ import java.util.Optional;
 
 public class SaveSlotView extends BorderPane {
 
-    private final SaveManager saveManager = new SaveManager();
+    private final SaveManager saveManager;
+    private final GameProgressMode mode;
     private int selectedIndex = 0; // 0..4
     private final VBox slotsBox = new VBox(20);
-    private final Label hint = new Label("↑/↓ sélectionner  •  Entrée confirmer  •  Suppr effacer");
+    private final Label hint;
 
     public SaveSlotView() {
+        this(GameProgressMode.PROGRESSION);
+    }
+
+    public SaveSlotView(GameProgressMode mode) {
+        this.mode = mode == null ? GameProgressMode.PROGRESSION : mode;
+        String folder = (this.mode == GameProgressMode.PARENT) ? ".maze_sae_parent_saves" : ".maze_sae_saves";
+        this.saveManager = new SaveManager(folder, 6, 5);
+        this.hint = new Label("↑/↓ sélectionner  •  Entrée confirmer  •  Suppr effacer");
         setPadding(new Insets(10));
 
         Image bg = new Image(must("/images/fullground.png").toExternalForm(), false);
@@ -142,8 +152,8 @@ public class SaveSlotView extends BorderPane {
 
     public void goWorldSelect(Save save) {
         Stage s = (Stage) getScene().getWindow();
-        labyrinthe.modele.SaveSession.set(save, selectedIndex + 1);
-        WorldSelectView w = new WorldSelectView(save);
+        labyrinthe.modele.SaveSession.set(save, selectedIndex + 1, saveManager, mode);
+        WorldSelectView w = new WorldSelectView(save, mode, saveManager);
         SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
     }
 
@@ -161,5 +171,4 @@ public class SaveSlotView extends BorderPane {
         return url;
     }
 }
-
 

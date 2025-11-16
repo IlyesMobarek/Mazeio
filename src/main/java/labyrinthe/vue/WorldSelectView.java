@@ -3,6 +3,7 @@ package labyrinthe.vue;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import labyrinthe.modele.GameProgressMode;
 import labyrinthe.modele.SceneUtils;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -13,23 +14,31 @@ import javafx.scene.layout.*;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import labyrinthe.modele.Save;
+import labyrinthe.modele.SaveManager;
 
 import java.net.URL;
 
 public class WorldSelectView extends BorderPane {
 
     private final Save save;
+    private final GameProgressMode mode;
+    private final SaveManager saveManager;
     private int selectedWorld = 1; // 1..N
     private final HBox row = new HBox(20);
     private final Label hint = new Label("←/→ pour sélectionner un monde, Entrée pour confirmer, Échap pour retour");
     private final labyrinthe.controlleur.WorldSelectController controller;
 
     public WorldSelectView(Save save) {
+        this(save, GameProgressMode.PROGRESSION, new labyrinthe.modele.SaveManager());
+    }
+
+    public WorldSelectView(Save save, GameProgressMode mode, SaveManager manager) {
         this.save = save;
+        this.mode = mode == null ? GameProgressMode.PROGRESSION : mode;
+        this.saveManager = manager == null ? new labyrinthe.modele.SaveManager() : manager;
         // s'assurer que la sauvegarde a 6 mondes apres le jalon 2
         try {
-            labyrinthe.modele.SaveManager sm = new labyrinthe.modele.SaveManager();
-            save.ensureWorldCount(sm.getWorldCount());
+            save.ensureWorldCount(this.saveManager.getWorldCount());
         } catch (Exception ignored) {}
         setPadding(new Insets(10));
 
@@ -137,12 +146,12 @@ public class WorldSelectView extends BorderPane {
             return;
         }
         Stage s = (Stage) getScene().getWindow();
-        DifficultySelectView d = new DifficultySelectView(save, selectedWorld);
+        DifficultySelectView d = new DifficultySelectView(save, selectedWorld, mode, saveManager);
         SceneUtils.replaceRoot(s, d, getWidth(), getHeight());
     }
     public void backToSaves() {
         Stage s = (Stage) getScene().getWindow();
-        SaveSlotView v = new SaveSlotView();
+        SaveSlotView v = new SaveSlotView(mode);
         SceneUtils.replaceRoot(s, v, getWidth(), getHeight());
     }
 
@@ -155,5 +164,4 @@ public class WorldSelectView extends BorderPane {
         return url;
     }
 }
-
 

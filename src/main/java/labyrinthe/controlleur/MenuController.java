@@ -2,6 +2,7 @@ package labyrinthe.controlleur;
 
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
+import labyrinthe.modele.GameProgressMode;
 import labyrinthe.modele.SceneUtils;
 import labyrinthe.vue.*;
 
@@ -36,8 +37,8 @@ public class MenuController {
     }
 
     public void onFather() {
-        ParentGameScreen screen = new ParentGameScreen();
-        SceneUtils.replaceRoot(stage, screen, 900, 700);
+        SaveSlotView saves = new SaveSlotView(GameProgressMode.PARENT);
+        SceneUtils.replaceRoot(stage, saves, 900, 700);
         stage.setTitle("Mode Parent");
         stage.setFullScreen(true);
         stage.setFullScreenExitHint("");

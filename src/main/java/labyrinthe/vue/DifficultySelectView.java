@@ -3,6 +3,7 @@ package labyrinthe.vue;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
+import labyrinthe.modele.GameProgressMode;
 import labyrinthe.modele.SceneUtils;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -12,20 +13,29 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import labyrinthe.modele.Save;
+import labyrinthe.modele.SaveManager;
 
 import java.net.URL;
 
 public class DifficultySelectView extends BorderPane {
 
     private final Save save;
+    private final GameProgressMode mode;
+    private final SaveManager saveManager;
     private final int worldIndex;
     private int selected = 0; // 0 E, 1 M, 2 H
     private final HBox row = new HBox(30);
     private final Label hint = new Label("←/→ pour sélectionner, Entrée pour lancer, Échap pour retour");
 
     public DifficultySelectView(Save save, int worldIndex) {
+        this(save, worldIndex, GameProgressMode.PROGRESSION, new labyrinthe.modele.SaveManager());
+    }
+
+    public DifficultySelectView(Save save, int worldIndex, GameProgressMode mode, SaveManager manager) {
         this.save = save;
         this.worldIndex = worldIndex;
+        this.mode = mode == null ? GameProgressMode.PROGRESSION : mode;
+        this.saveManager = manager == null ? new labyrinthe.modele.SaveManager() : manager;
         setPadding(new Insets(10));
 
         Image bg = new Image(must("/images/fullground.png").toExternalForm(), false);
@@ -155,12 +165,17 @@ public class DifficultySelectView extends BorderPane {
         labyrinthe.modele.SaveSession.setConfig(cfg);
 
         Stage s = (Stage) getScene().getWindow();
-        GameScreen screen = new GameScreen(false);
-        SceneUtils.replaceRoot(s, screen, getWidth(), getHeight());
+        if (mode == GameProgressMode.PARENT) {
+            ParentGameScreen screen = new ParentGameScreen();
+            SceneUtils.replaceRoot(s, screen, getWidth(), getHeight());
+        } else {
+            GameScreen screen = new GameScreen(false);
+            SceneUtils.replaceRoot(s, screen, getWidth(), getHeight());
+        }
     }
     public void backToWorlds() {
         Stage s = (Stage) getScene().getWindow();
-        WorldSelectView w = new WorldSelectView(save);
+        WorldSelectView w = new WorldSelectView(save, mode, saveManager);
         SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
     }
 
@@ -170,5 +185,4 @@ public class DifficultySelectView extends BorderPane {
         return url;
     }
 }
-
 
