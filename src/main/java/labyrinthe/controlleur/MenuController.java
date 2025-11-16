@@ -1,12 +1,12 @@
 package labyrinthe.controlleur;
 
-import javafx.scene.Scene;
-import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 import labyrinthe.modele.SceneUtils;
+import labyrinthe.vue.LocalMazeParentView;
 import labyrinthe.vue.Menu;
 import labyrinthe.vue.SaveSlotView;
 import labyrinthe.vue.GameScreen;
+import labyrinthe.vue.EndlessSelectView;
 
 /**
  * Controller for the main menu. All user actions from the Menu view should call
@@ -38,11 +38,14 @@ public class MenuController {
         stage.setFullScreenExitHint("");
     }
 
-    public void onTemp(){
-        Alert a = new Alert(Alert.AlertType.ERROR);
-        a.setContentText("Mode need to be built");
-        a.showAndWait();
+    public void onEndless() {
+        EndlessSelectView endless = new EndlessSelectView();
+        SceneUtils.replaceRoot(stage, endless, 900, 700);
+        stage.setTitle("Mode Endless");
+        stage.setFullScreen(true);
+        stage.setFullScreenExitHint("");
     }
+
 
     public void onQuit() {
         stage.close();

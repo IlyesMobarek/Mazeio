@@ -60,6 +60,7 @@ public class Menu extends StackPane {
         labyrinthe.controlleur.MenuController menuController = new labyrinthe.controlleur.MenuController(stage, this);
         libreBtn.setOnAction(e -> menuController.onLibre());
         progressionBtn.setOnAction(e -> menuController.onProgression());
+        endlessBtn.setOnAction(e -> menuController.onEndless());
         customModeBtn.setOnAction(e -> menuController.onTemp());
         quitBtn.setOnAction(e -> menuController.onQuit());
 
