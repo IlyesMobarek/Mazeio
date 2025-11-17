@@ -95,7 +95,7 @@ Les principaux problèmes d’affichage et de structure de code ont été corrig
   - Côté vues : création de `LocalMazeParentView` (UI dédiée avec caméra locale + focus + HUD) et `LocalMazeParentViewController` (raccourcis clavier, retour menu, synchronisation des mouvements).
   - Côté écran principal : adaptation de `GameScreen`, de `MazeCanvas` et des contrôleurs existants pour intégrer cette nouvelle vue, partager le même `GameController` et propager les événements via `GameObserver` (mise à jour simultanée des vues globale et parent).
 
-### Semaine du 10 au 14 novembre 2025 (Semaine actuelle)
+### Semaine du 10 au 14 novembre 2025
 * Ilyes Mobarek
 Nettoyage du dépôt (suppression des binaires) et correction du .gitignore pour résoudre les conflits.
 UX : Support de la touche "Entrée" sur les popups et ajout d'une confirmation de sortie.
@@ -110,7 +110,7 @@ Graphisme : Implémentation visuelle du Brouillard (sprites de nuages) et correc
   - `DefaultGameController` ne dépend plus de singletons (`SaveSession`). J’ai introduit deux nouveaux objets qu’on peut lui injecter : un `MazeBuilder` (responsable de créer les labyrinthes à partir d’une `PlayConfig`) et un `GameSessionContext` (expose la sauvegarde courante, la config et le gestionnaire de slots). Par défaut, on instancie `DefaultMazeBuilder` et `StaticGameSessionContext`, ce qui conserve l’ancien comportement mais permet aussi de brancher d’autres implémentations pour les tests.
   - `DefaultGameController` propose maintenant trois constructeurs (par défaut, avec builder, et avec builder + contexte) et tous les chemins de génération (`generateGame`, `generateParentGame`) utilisent le builder pour produire le labyrinthe. Le `stageStep` vient systématiquement de la `PlayConfig`, ce qui évite les divergences entre les modes.
   - Lorsqu’une partie est gagnée, on ne va plus chercher la sauvegarde via des méthodes statiques : on passe par le `GameSessionContext` pour connaître le slot actif, récupérer le `SaveManager` et enregistrer le temps d’une manière uniforme. Ça règle les cas où le mode parent n’écrivait pas correctement les progrès.
-  - Afin d’aider l’équipe (et mes futurs moi) à comprendre les responsabilités, j’ai documenté toutes les interfaces/contrôleurs principaux : `GameController`, `GameObserver`, `KeyControlleur`, `GameScreenController`, `DifficultySelectController`, `LocalMazeController`, `LocalMazeParentViewController`, `MazeViewController`, `WorldSelectController`, `SaveSlotController`, `MenuController`, ainsi que `MazeCanvas`. Chaque classe indique clairement son rôle (pont UI ↔ modèle, rendu, etc.) et les méthodes publiques sont décrites en français simple.
+  - Afin d’aider l’équipe à comprendre les responsabilités, j’ai documenté toutes les interfaces/contrôleurs principaux : `GameController`, `GameObserver`, `KeyControlleur`, `GameScreenController`, `DifficultySelectController`, `LocalMazeController`, `LocalMazeParentViewController`, `MazeViewController`, `WorldSelectController`, `SaveSlotController`, `MenuController`, ainsi que `MazeCanvas`. Chaque classe indique clairement son rôle (pont UI ↔ modèle, rendu, etc.) et les méthodes publiques sont décrites en français simple.
 ## Avancement global
 
 Interface utilisateur : en cours (menu et sélection de monde fonctionnels)
