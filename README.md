@@ -91,6 +91,7 @@ Le déverrouillage des mondes s’effectue en réussissant un défi au moins dan
 ## Notes techniques (Jalon 2)
 
 - Pattern Observateur: les vues (`MazeView`, `LocalMazeView`) s’abonnent au contrôleur (`DefaultGameController`) via `GameObserver` et réagissent aux événements `onGameCreated`, `onPlayerMoved`, `onGameWon`.
+- Injection contrôleur: `DefaultGameController` accepte désormais un `MazeBuilder` (fabrication du labyrinthe) et un `GameSessionContext` (config + sauvegarde active). Par défaut, `DefaultMazeBuilder` et `StaticGameSessionContext` branchent respectivement le générateur existant et `SaveSession`, mais on peut les remplacer pour tester ou ajouter d’autres stratégies.
 - Rendu:
   - Vue globale: murs/sols/entrée/sortie; joueur visible en étapes 1,2,4,5; caché en 3; visible en 6 (mode carte).
   - Vue locale: fenêtre centrée sur le joueur avec brouillard (mémoire) et rayon de vision configurable.
@@ -98,6 +99,7 @@ Le déverrouillage des mondes s’effectue en réussissant un défi au moins dan
 - Génération:
   - Aléatoire: `% murs` respecté et connectivité préservée (entrée/sortie toujours accessibles).
   - Parfait: génération “perfect-like” avec contrainte de distance minimale entrée → sortie.
+  - Parent: `DefaultGameController.generateParentGame` s’appuie sur le même `MazeBuilder` pour produire un labyrinthe “MazeFather”, puis enregistre automatiquement les temps si un `Save` actif est présent dans le `GameSessionContext`.
 
 ## Utilisation – Mode Libre
 
