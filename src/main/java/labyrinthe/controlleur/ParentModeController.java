@@ -9,6 +9,10 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.Pane;
 
+/**
+ * Ancien contrôleur expérimental pour un mode parent basé sur FXML.
+ * Conservé comme référence ; le gameplay parent réel est désormais géré par {@link DefaultGameController}.
+ */
 public class ParentModeController {
 /*
     @FXML

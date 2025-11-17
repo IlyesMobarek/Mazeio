@@ -3,17 +3,25 @@ package labyrinthe.controlleur;
 import javafx.scene.input.KeyEvent;
 import labyrinthe.vue.LocalMazeParentView;
 
+/**
+ * Gestionnaire clavier dédié à {@link LocalMazeParentView}.
+ * Il maintient le focus et relaie les déplacements vers le {@link GameController}.
+ */
 public class LocalMazeParentViewController implements KeyControlleur {
 
     private final LocalMazeParentView view;
     private final GameController gameController;
 
+    /**
+     * @param view vue locale du mode parent
+     * @param controller contrôleur possédant la partie en cours
+     */
     public LocalMazeParentViewController(LocalMazeParentView view, GameController controller) {
         this.view = view;
         this.gameController = controller;
     }
 
-    // Quand l’utilisateur clique sur la vue, on reprend le focus clavier
+    /** Reprend le focus clavier dès que l'utilisateur clique dans la vue. */
     public void onMouseClicked() {
         view.requestFocus();
     }

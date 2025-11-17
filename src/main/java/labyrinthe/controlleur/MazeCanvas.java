@@ -8,6 +8,10 @@ import labyrinthe.modele.Maze;
 import labyrinthe.modele.Player;
 import labyrinthe.modele.Position;
 
+/**
+ * {@link Canvas} spécialisé dans le rendu des labyrinthes.
+ * Gère les modes global/local, le brouillard de guerre et les sprites, ce qui permet de le réutiliser partout.
+ */
 public class MazeCanvas extends Canvas {
 
     public enum ViewMode { GLOBAL, LOCAL }
@@ -33,6 +37,7 @@ public class MazeCanvas extends Canvas {
     private int stageStep = 1; // game step (stage); when >=3 hide player in GLOBAL view
     private boolean globalMapMode = false; // stage 6: global acts as progressive map
 
+    /** Initialise le canvas avec des écouteurs de redimensionnement déclenchant un redraw. */
     public MazeCanvas() {
         widthProperty().addListener((obs, o, n) -> {
             if (!n.equals(o)) redraw();
@@ -41,23 +46,27 @@ public class MazeCanvas extends Canvas {
         setWidth(800);
         setHeight(600);
     }
+    /** Définit un sprite facultatif pour les nuages masquant les zones inexploitées. */
     public void setCloudSprite(Image cloud) {
         this.cloudSprite = cloud;
         redraw();
     }
 
+    /** Configure les sprites du joueur et de la sortie. */
     public void setSprites(Image player, Image exit) {
         this.playerSprite = player;
         this.exitSprite = exit;
         redraw();
     }
 
+    /** Fournit les textures pour les murs et le sol. */
     public void setTextures(Image wall, Image ground) {
         this.wallSprite = wall;
         this.groundSprite = ground;
         redraw();
     }
 
+    /** Définit l'image de fond (carrelée ou étirée suivant {@link #setBackgroundStretch(boolean)}). */
     public void setBackgroundTile(Image tile) {
         this.backgroundTile = tile;
         redraw();
@@ -72,24 +81,29 @@ public class MazeCanvas extends Canvas {
         redraw();
     }
 
+    /** Change le mode de rendu (vue globale ou locale). */
     public void setViewMode(ViewMode mode) {
         this.viewMode = mode == null ? ViewMode.GLOBAL : mode;
         redraw();
     }
 
+    /** @return mode de vue actuel */
     public ViewMode getViewMode() { return viewMode; }
 
+    /** Choisit le mode de visibilité employé en vue locale. */
     public void setVisibilityMode(VisibilityMode mode) {
         this.visibilityMode = mode == null ? VisibilityMode.RADIUS : mode;
         redraw();
     }
 
+    /** Active ou désactive le brouillard de guerre. */
     public void setFogOfWarEnabled(boolean enabled) {
         this.fogOfWarEnabled = enabled;
         redraw();
     }
 
-    public void setVisionRadius(int radius) {
+    /** Fixe le rayon de vision (en cases) pour les calculs de visibilité. */
+   public void setVisionRadius(int radius) {
         this.visionRadius = Math.max(1, radius);
         redraw();
     }
@@ -98,21 +112,25 @@ public class MazeCanvas extends Canvas {
     public void setLocalZoom(double zoom) { /* no-op */ }
     public void adjustLocalZoom(double delta) { /* no-op */ }
 
+    /** Informe le canvas de l'étape de progression pour ajuster l'affichage. */
     public void setStageStep(int step) {
         this.stageStep = step;
         redraw();
     }
+    /** Active le mode carte globale progressive (étape 6). */
     public void setGlobalMapMode(boolean enabled) {
         this.globalMapMode = enabled;
         redraw();
     }
 
+    /** Réinitialise la mémoire du brouillard lors d'un nouveau labyrinthe. */
     public void resetMemory(Maze maze) {
         if (maze == null) { this.seenMemory = null; return; }
         this.seenMemory = new boolean[maze.getHeight()][maze.getWidth()];
     }
 
     // Mark visibility (radius) around a position; used for stage 6 global-map progressive reveal
+    /** Marque un rayon comme révélé autour d'une case donnée. */
     public void markVisibleRadius(Maze maze, int px, int py, int radius) {
         if (maze == null) return;
         if (seenMemory == null || seenMemory.length != maze.getHeight() || seenMemory[0].length != maze.getWidth()) {
@@ -134,6 +152,7 @@ public class MazeCanvas extends Canvas {
         redraw();
     }
 
+    /** Redessine le canvas avec le dernier état connu ou simplement le fond par défaut. */
     public void redraw() {
         if (lastMaze != null && lastPlayer != null) {
             draw(lastMaze, lastPlayer);
@@ -161,6 +180,7 @@ public class MazeCanvas extends Canvas {
         }
     }
 
+    /** Rend le snapshot fourni (maze + player) selon la configuration actuelle. */
     public void draw(Maze maze, Player player) {
         lastMaze = maze;
         lastPlayer = player;

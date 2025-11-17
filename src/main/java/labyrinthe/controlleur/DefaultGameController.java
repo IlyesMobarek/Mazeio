@@ -1,4 +1,3 @@
-
 package labyrinthe.controlleur;
 
 import labyrinthe.modele.*;
@@ -6,28 +5,62 @@ import labyrinthe.modele.*;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+/**
+ * Implémentation par défaut partagée par les modes libre, progression et parent.
+ * Elle détient le {@link Game} actif, applique les commandes de déplacement et notifie les observateurs.
+ */
 public class DefaultGameController implements GameController {
 
     private Game game;
     private final List<GameObserver> observers = new CopyOnWriteArrayList<>();
     private boolean estLibre = true;
+    private final MazeBuilder mazeBuilder;
+    private final GameSessionContext sessionContext;
+    /**
+     * Crée un contrôleur utilisant les implémentations par défaut.
+     */
+    public DefaultGameController() {
+        this(new DefaultMazeBuilder(), new StaticGameSessionContext());
+    }
 
+    /**
+     * @param builder stratégie de construction des labyrinthes
+     */
+    public DefaultGameController(MazeBuilder builder) {
+        this(builder, new StaticGameSessionContext());
+    }
+
+    /**
+     * @param builder stratégie de construction des labyrinthes
+     * @param context contexte de session (sauvegardes/config)
+     */
+    public DefaultGameController(MazeBuilder builder, GameSessionContext context) {
+        this.mazeBuilder = builder == null ? new DefaultMazeBuilder() : builder;
+        this.sessionContext = context == null ? new StaticGameSessionContext() : context;
+    }
+
+    /** {@inheritDoc} */
     @Override
     public void setGame(Game game) {
         this.game = game;
     }
 
+    /** {@inheritDoc} */
     @Override
     public Game getGame() {
         return game;
     }
 
+    /** {@inheritDoc} */
     @Override
     public boolean moveUp()  { return move(0, -1); }
+    /** {@inheritDoc} */
     @Override
     public boolean moveDown(){ return move(0,  1); }
+    /** {@inheritDoc} */
     @Override
     public boolean moveLeft(){ return move(-1, 0); }
+    /** {@inheritDoc} */
     @Override
     public boolean moveRight(){return move(1,  0); }
 
@@ -68,26 +101,38 @@ public class DefaultGameController implements GameController {
     }
 
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void addObserver(GameObserver observer) {
         if (observer != null && !observers.contains(observer))
             observers.add(observer);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void removeObserver(GameObserver observer) {
         observers.remove(observer);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void setModeLibre(boolean estLibre) {
         this.estLibre = estLibre;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void generateGame(int width, int height, int wallPercent) {
 
-        PlayConfig cfg = SaveSession.getConfig();
+        PlayConfig cfg = sessionContext.getConfig();
         int w = width, h = height, pct = wallPercent;
 
         if (!estLibre && cfg != null) {
@@ -100,8 +145,7 @@ public class DefaultGameController implements GameController {
                 ? cfg
                 : new PlayConfig(0, "free", w, h, pct, 3));
 
-        MazeGeneratorStrategy strategy = MazeGeneratorFactory.forConfig(effective);
-        Maze maze = strategy.generate(effective);
+        Maze maze = mazeBuilder.build(effective);
 
         Player player = new Player("Player1", maze.getEntry());
 
@@ -109,11 +153,12 @@ public class DefaultGameController implements GameController {
 
         this.game = newGame;
 
-        if (cfg != null) game.setStep(cfg.stageStep);
+        game.setStep(effective.stageStep);
 
         notifyGameCreated(game);
         game.startTimer();
     }
+    /** Surcharge pratique générant une partie parent à partir de paramètres simples. */
     public void generateParentGame(int width, int height, int wallPercent) {
         PlayConfig cfg = new PlayConfig(
                 0,
@@ -125,11 +170,11 @@ public class DefaultGameController implements GameController {
         );
         generateParentGame(cfg);
     }
+    /** Génère une partie parent à partir d'une {@link PlayConfig} préparée. */
     public void generateParentGame(PlayConfig cfg) {
         PlayConfig effective = cfg != null ? cfg : new PlayConfig(0, "parent", 15, 15, 30, 3);
 
-        MazeGeneratorStrategy strategy = MazeGeneratorFactory.forConfig(effective);
-        Maze baseMaze = strategy.generate(effective);
+        Maze baseMaze = mazeBuilder.build(effective);
 
         MazeFather maze = new MazeFather(baseMaze);
         Player parent = new Player("Parent", maze.getEntry());
@@ -143,6 +188,7 @@ public class DefaultGameController implements GameController {
     }
 
 
+    /** {@inheritDoc} */
     @Override
     public void shutdown() {
     }
@@ -152,8 +198,8 @@ public class DefaultGameController implements GameController {
         game.stopTimer();
 
         if (!estLibre) {
-            PlayConfig cfgDone = SaveSession.getConfig();
-            Save active = SaveSession.get();
+            PlayConfig cfgDone = sessionContext.getConfig();
+            Save active = sessionContext.getActiveSave();
 
             if (cfgDone != null && active != null) {
                 active.recordCompletion(
@@ -163,10 +209,9 @@ public class DefaultGameController implements GameController {
                         null
                 );
                 try {
-                    SaveManager manager = SaveSession.getManager();
-                    if (manager == null) manager = new SaveManager();
+                    SaveManager manager = sessionContext.getSaveManager();
                     manager.saveSlot(
-                            SaveSession.getSlotIndex(),
+                            sessionContext.getSlotIndex(),
                             active
                     );
                 } catch (Exception e) {

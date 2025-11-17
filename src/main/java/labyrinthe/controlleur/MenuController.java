@@ -7,19 +7,23 @@ import labyrinthe.modele.SceneUtils;
 import labyrinthe.vue.*;
 
 /**
- * Controller for the main menu. All user actions from the Menu view should call
- * methods of this controller.
+ * Contrôleur du menu principal. Toutes les actions issues de la vue Menu passent par lui.
  */
 public class MenuController {
 
     private final Stage stage;
     private final Menu view;
 
+    /**
+     * @param stage scène principale hébergeant le menu
+     * @param view vue Menu déclenchant les événements
+     */
     public MenuController(Stage stage, Menu view) {
         this.stage = stage;
         this.view = view;
     }
 
+    /** Lance le mode libre avec le formulaire de génération. */
     public void onLibre() {
         GameScreen screen = new GameScreen(true);
         SceneUtils.replaceRoot(stage, screen, 900, 700);
@@ -28,6 +32,7 @@ public class MenuController {
         stage.setFullScreenExitHint("");
     }
 
+    /** Ouvre l'écran des sauvegardes de progression. */
     public void onProgression() {
         SaveSlotView saves = new SaveSlotView();
         SceneUtils.replaceRoot(stage, saves, 900, 700);
@@ -36,6 +41,7 @@ public class MenuController {
         stage.setFullScreenExitHint("");
     }
 
+    /** Ouvre l'écran des sauvegardes du mode parent (stockage séparé). */
     public void onFather() {
         SaveSlotView saves = new SaveSlotView(GameProgressMode.PARENT);
         SceneUtils.replaceRoot(stage, saves, 900, 700);
@@ -45,6 +51,7 @@ public class MenuController {
     }
 
 
+    /** Ferme l'application. */
     public void onQuit() {
         stage.close();
     }
