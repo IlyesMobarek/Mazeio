@@ -70,8 +70,9 @@ Le code est organisé en suivant une architecture proche du modèle MVC :
   - `Game` (timer/état), `PlayConfig` (type, tailles, distance, vision, étape), `Save`, `SaveManager`, `SaveSession`
 - `labyrinthe.controlleur` (contrôleur)
   - `GameController`, `DefaultGameController` (mouvements, génération selon `PlayConfig`, notifications)
+  - `MazeBuilder` + `DefaultMazeBuilder` (stratégies de construction), `GameSessionContext` + `StaticGameSessionContext` (accès aux sauvegardes/configs)
   - `GameObserver` (pattern observateur), `MazeCanvas` (rendu global/local, vision, carte progressive)
-  - Contrôleurs de vue fins: `GameScreenController`, `MazeViewController`, `LocalMazeController` (gestion clavier/souris côté vue)
+  - Contrôleurs de vue fins : `GameScreenController`, `MazeViewController`, `LocalMazeController`, `LocalMazeParentViewController`, `WorldSelectController`, `SaveSlotController`, `DifficultySelectController`, etc. (gestion clavier/souris côté vue)
 - `labyrinthe.vue` (vues)
   - `Menu`, `SaveSlotView`, `WorldSelectView`, `DifficultySelectView`
   - `GameScreen` (compose vue globale + locale), `MazeView` (globale), `LocalMazeView` (locale)
