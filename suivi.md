@@ -23,7 +23,9 @@ Date de mise à jour : 23 octobre 2025
   Mise en place du README et du .gitignore.
 
 * Aubin Cambier
-  Début de l’implémentation du système de génération automatique du labyrinthe.
+  Mise en place du système de génération automatique :
+  - Création de la classe `MazeGenerator` avec un algorithme capable de remplir la grille en respectant les tailles demandées et en garantissant une entrée/sortie accessibles.
+  - Extension de `Maze` pour stocker les données nécessaires au générateur (matrice de cellules, entrée/sortie, utilitaires de lecture).
 
 * Tristan Roman-Gouin
   Création des premières méthodes de test et des dossiers de validation.
@@ -44,8 +46,9 @@ Résultat : base fonctionnelle du projet avec une génération simple de labyrin
   Résolution de problèmes liés au .idea/ et amélioration du .gitignore.
 
 * Aubin Cambier
-  Conception et correction des classes principales : MazeBuilder, MoveValidator et MazeView.
-  Ajout du mode progression et correction d’erreurs dans pom.xml.
+  Ajout du **mode progression** (sélection des mondes/difficultés, chargement des CSV) avec les premières ressources `monde/*.csv`, et modification de `Menu`/`MazeView` pour relier l’UI à ce nouveau mode.
+  Création des interfaces `MoveValidator` et `MazeBuilder` pour mieux séparer la génération/validation des déplacements du reste du modèle, puis mise à jour des classes (`Maze`, `Player`, `MazeGenerator`, `MazeView`, `MazeTest`) pour utiliser ces abstractions.
+  Corrections Maven : nettoyage de `pom.xml` et de la configuration IntelliJ pour stabiliser le build multi-profils (commit “mode progression fait” + fix “correction erreur mauvais pom.xml”).
 
 * Tristan Roman-Gouin
   Ajout du mode libre et correction de bugs liés à la génération.
@@ -77,7 +80,11 @@ Les principaux problèmes d’affichage et de structure de code ont été corrig
   Modification des algorithmes de generation du labyrithme pour corresspondre aux attendus du jalon 1.
   
 * Aubin Cambier
- ecriture complete de la javadoc autour des differentes classes écrtient au long du developpement mené pour le jalon 1.
+  Écriture complète de la Javadoc autour des différentes classes développées pour le jalon 1 :
+  - **Couche modèle** : documentation détaillée de `Maze`, `MazeGenerator`, `MoveValidator`, `PlayConfig`, `Player`, `Position`, `Profil`, `Save`, `SaveManager` et `SaveSession` afin d’expliquer clairement les responsabilités de chaque classe (génération, validation des déplacements, progression, persistance).
+  - **Couche vue** : ajout de commentaires pédagogiques sur `GameScreen`, `MazeView`, `LocalMazeView`, `Menu`, `SaveSlotView`, `WorldSelectView` et `DifficultySelectView` pour consolider l’architecture MVC et faciliter l’onboarding.
+  - **Outillage** : création des premières versions de `LocalMazeView` et `SaveSession` pour supporter la vue locale et la gestion de sauvegarde ; chaque classe a été entièrement décrite pour qu’on puisse l’étendre sereinement aux jalons suivants.
+  - **Contrôleurs** : ajout et enrichissement des Javadocs de `DefaultGameController`, `GameController`, `MazeBuilder` et `MazeCanvas` pour formaliser le rôle de chaque composant côté contrôleur, plus insertion de la vue locale (commit “ajout LocalMazeView”) branchée au contrôleur via les observateurs.
  
 
 ### Semaine du 3 au 7 novembre 2025
