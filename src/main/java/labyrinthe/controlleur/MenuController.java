@@ -2,7 +2,6 @@ package labyrinthe.controlleur;
 
 import javafx.stage.Stage;
 import labyrinthe.modele.SceneUtils;
-import labyrinthe.vue.LocalMazeParentView;
 import labyrinthe.vue.Menu;
 import labyrinthe.vue.SaveSlotView;
 import labyrinthe.vue.GameScreen;
