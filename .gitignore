@@ -16,3 +16,5 @@ target/
 
 # IntelliJ (fichiers de config de ton IDE)
 *.iml
+
+.DS_Store
