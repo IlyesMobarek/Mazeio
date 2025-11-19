@@ -15,6 +15,10 @@ import labyrinthe.controlleur.MazeCanvas;
 import labyrinthe.modele.*;
 import javafx.scene.input.KeyEvent;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.util.Duration;
+
 import java.net.URL;
 
 public class LocalMazeView extends BorderPane implements GameObserver {
@@ -24,7 +28,9 @@ public class LocalMazeView extends BorderPane implements GameObserver {
     private StandardGame game;
     private final MazeCanvas canvas = new MazeCanvas();
 
+    private final Label timeLabel = new Label("00:00");
     private Timeline uiTimer;
+
     private boolean externalControl = false; // si vrai, clavier géré ailleurs
 
     public LocalMazeView(GameController controller, boolean estLibre) {
@@ -68,7 +74,7 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         HBox bottom = new HBox(20);
         bottom.setAlignment(Pos.CENTER_LEFT);
         bottom.getStyleClass().add("footer");
-        bottom.getChildren().addAll(new Label("Temps:"));
+        bottom.getChildren().addAll(new Label("Temps:"), timeLabel);
         setBottom(bottom);
 
         getStylesheets().add(must("/styles/game.css").toExternalForm());
@@ -110,6 +116,17 @@ public class LocalMazeView extends BorderPane implements GameObserver {
 
         controller.addObserver(this);
         requestFocus();
+    }
+
+    private void startUITimer() {
+        if (uiTimer != null) uiTimer.stop();
+        uiTimer = new Timeline(new KeyFrame(Duration.seconds(0.1), e -> {
+            if (game != null) {
+                timeLabel.setText(game.getFormattedTime());
+            }
+        }));
+        uiTimer.setCycleCount(Timeline.INDEFINITE);
+        uiTimer.play();
     }
 
     public void handleKey(KeyEvent e) {
@@ -163,6 +180,8 @@ public class LocalMazeView extends BorderPane implements GameObserver {
             canvas.setVisionRadius(Math.max(1, cfg.visionRadius));
         }
         canvas.draw(this.game.getMaze(), this.game.getPlayer());
+        startUITimer();
+
     }
     @Override
     public void onPlayerMoved(Object gameObj) {

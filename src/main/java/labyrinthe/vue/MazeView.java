@@ -124,8 +124,34 @@ public class MazeView extends BorderPane implements GameObserver {
 
     private void startUITimer() {
         if (uiTimer != null) uiTimer.stop();
-        uiTimer = new Timeline(new KeyFrame(Duration.seconds(1), e ->
-                timeLabel.setText(game.getFormattedTime())));
+
+        uiTimer = new Timeline(new KeyFrame(Duration.seconds(0.1), e -> {
+            if (game != null) {
+                timeLabel.setText(game.getFormattedTime());
+
+                if (game instanceof MemoryGame mg) {
+                    if (mg.isLost()) {
+                        statusText.setText("PERDU ! Trop lent.");
+                        // Effet visuel de défaite (écran grisé)
+                        canvas.setEffect(new javafx.scene.effect.ColorAdjust(0, -1, -0.5, 0));
+                        uiTimer.stop();
+                    }
+                    else if (mg.isMemorizing()) {
+                        if (canvas.getViewMode() != MazeCanvas.ViewMode.GLOBAL) {
+                            canvas.setViewMode(MazeCanvas.ViewMode.GLOBAL);
+                            canvas.setFogOfWarEnabled(false); // Tout est visible
+                            statusText.setText("Mémorisez le chemin !");
+                        }
+                    } else {
+                        if (canvas.getViewMode() != MazeCanvas.ViewMode.LOCAL) {
+                            canvas.setViewMode(MazeCanvas.ViewMode.LOCAL);
+                            canvas.setFogOfWarEnabled(true); // Brouillard activé
+                            statusText.setText("Trouvez la sortie !");
+                        }
+                    }
+                }
+            }
+        }));
         uiTimer.setCycleCount(Timeline.INDEFINITE);
         uiTimer.play();
     }
@@ -148,7 +174,7 @@ public class MazeView extends BorderPane implements GameObserver {
         if (!(obj instanceof Game g)) return;
         this.game = g;
         if (game == null) return;
-
+        canvas.setEffect(null);
         canvas.resetMemory(game.getMaze());
         canvas.setStageStep(game.getStep());
 

@@ -66,7 +66,10 @@ public class DefaultGameController implements GameController {
 
     private boolean move(int dx, int dy) {
         if (game == null) return false;
-
+        if (game instanceof MemoryGame mg) {
+            if (mg.isLost()) return false; // On ne bouge plus si perdu
+            if (mg.isMemorizing()) return false; // On ne bouge pas pendant la mémorisation
+        }
         Player p = game.getPlayer();
         Maze maze = game.getMaze();
 
@@ -182,6 +185,24 @@ public class DefaultGameController implements GameController {
 
         this.game = parentGame;
         game.setStep(effective.stageStep);
+
+        notifyGameCreated(game);
+        game.startTimer();
+    }
+
+    public void generateMemoryGame() {
+        PlayConfig cfg = new PlayConfig(
+                0, "memory", 21, 21,
+                PlayConfig.MazeType.PERFECT, 0, 15,
+                3, // Etape 3 (Vue locale par défaut)
+                2  // Rayon de vision réduit pour augmenter la difficulté
+        );
+
+        Maze maze = mazeBuilder.build(cfg);
+        Player player = new Player("MemoryPlayer", maze.getEntry());
+
+        this.game = new MemoryGame(player, maze);
+        this.game.setStep(cfg.stageStep); // Important pour l'affichage initial
 
         notifyGameCreated(game);
         game.startTimer();

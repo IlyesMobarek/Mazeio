@@ -3,6 +3,7 @@ package labyrinthe.controlleur;
 import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 import labyrinthe.modele.GameProgressMode;
+import labyrinthe.modele.SaveSession;
 import labyrinthe.modele.SceneUtils;
 import labyrinthe.vue.*;
 
@@ -50,6 +51,16 @@ public class MenuController {
         stage.setFullScreenExitHint("");
     }
 
+    public void onMemory() {
+        SaveSession.set(null, -1, new labyrinthe.modele.SaveManager(), GameProgressMode.MEMORY);
+
+        GameScreen screen = new GameScreen(false);
+
+        SceneUtils.replaceRoot(stage, screen, 900, 700);
+        stage.setTitle("Mode Mémoire (Memory Game)");
+        stage.setFullScreen(true);
+        stage.setFullScreenExitHint("");
+    }
 
     /** Ferme l'application. */
     public void onQuit() {

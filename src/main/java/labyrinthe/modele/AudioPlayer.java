@@ -26,7 +26,7 @@ public class AudioPlayer {
                 Media media = new Media(resource.toExternalForm());
                 mediaPlayer = new MediaPlayer(media);
                 mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE); // Boucle infinie
-                mediaPlayer.setVolume(0.3); // Volume à 30%
+                mediaPlayer.setVolume(0.15); // Volume à 30%
             }
 
             if (mediaPlayer.getStatus() != MediaPlayer.Status.PLAYING) {

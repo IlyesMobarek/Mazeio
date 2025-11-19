@@ -241,6 +241,12 @@ public class GameScreen extends BorderPane {
     }
 
     public void generateMaze() {
+        if (labyrinthe.modele.SaveSession.getProgressMode() == labyrinthe.modele.GameProgressMode.MEMORY) {
+            if (controller instanceof DefaultGameController dgc) {
+                dgc.generateMemoryGame();
+            }
+            return; // Important : on s'arrête ici !
+        }
         // Initialisation des variables du labyrinthe
         int w = 0;       // largeur
         int h = 0;       // hauteur
