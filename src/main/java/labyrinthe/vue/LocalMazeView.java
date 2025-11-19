@@ -196,6 +196,10 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         if(!(game instanceof StandardGame) || game==null) return;
         this.game = (StandardGame) game;
 
+        if (this.game instanceof MemoryGame) {
+            return;
+        }
+
         if (getScene() == null || getScene().getWindow() == null) return;
         Stage s = (Stage) getScene().getWindow();
         String msg = "Sortie atteinte en " + (this.game != null ? this.game.getFormattedTime() : "");

@@ -49,6 +49,8 @@ public class MazeView extends BorderPane implements GameObserver {
         canvas.getStyleClass().add("maze-canvas");
         StackPane.setAlignment(canvas, Pos.CENTER);
         canvasContainer.getChildren().add(canvas);
+
+
         canvas.setWidth(canvasContainer.getWidth());
         canvas.setHeight(canvasContainer.getHeight());
 
@@ -63,6 +65,14 @@ public class MazeView extends BorderPane implements GameObserver {
         BorderPane.setAlignment(canvasContainer, Pos.CENTER);
         setCenter(canvasContainer);
         BorderPane.setMargin(canvasContainer, new Insets(10));
+
+        timeLabel.setStyle("-fx-font-size: 32px; -fx-text-fill: #ff4444; -fx-font-weight: bold; -fx-effect: dropshadow(three-pass-box, black, 10, 0, 0, 0);");
+        VBox topBox = new VBox(5);
+        topBox.setAlignment(Pos.CENTER);
+        topBox.setPadding(new Insets(10));
+        topBox.getChildren().addAll(timeLabel);
+        setTop(topBox);
+
 
         HBox bottom = new HBox(20);
         bottom.setAlignment(Pos.CENTER_LEFT);
@@ -131,10 +141,17 @@ public class MazeView extends BorderPane implements GameObserver {
 
                 if (game instanceof MemoryGame mg) {
                     if (mg.isLost()) {
-                        statusText.setText("PERDU ! Trop lent.");
+                        statusText.setText("PERDUUUUU ! Trop lent...");
                         // Effet visuel de défaite (écran grisé)
                         canvas.setEffect(new javafx.scene.effect.ColorAdjust(0, -1, -0.5, 0));
                         uiTimer.stop();
+
+                        Stage s = (Stage) getScene().getWindow();
+                        PopupOverlay.showInfo(s, "Perdu !", "Le temps est écoulé... Le bébé est perdu.", () -> {
+                            AudioPlayer.stop(); // Coupe la musique
+                            Menu menu = new Menu(s, false);
+                            SceneUtils.replaceRoot(s, menu, getScene().getWidth(), getScene().getHeight());
+                        });
                     }
                     else if (mg.isMemorizing()) {
                         if (canvas.getViewMode() != MazeCanvas.ViewMode.GLOBAL) {

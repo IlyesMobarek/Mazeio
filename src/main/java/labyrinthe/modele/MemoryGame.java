@@ -3,7 +3,7 @@ package labyrinthe.modele;
 public class MemoryGame extends StandardGame {
 
     private static final int MEMO_TIME = 15;
-    private static final int PLAY_TIME = 60;
+    private static final int PLAY_TIME = 30;
 
     private boolean isMemorizing = true;
     private boolean lost = false;
