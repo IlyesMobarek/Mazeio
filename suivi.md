@@ -121,7 +121,7 @@ Graphisme : Implémentation visuelle du Brouillard (sprites de nuages) et correc
 
 * Ilyes Mobarek
   Audio & Ambiance :Développement du singleton AudioPlayer pour la gestion de la musique de fond (mazeiosong.mp3).
-* 
+* Nouveaux Modes de Jeu : "Memory Game" (mémorisation chronométrée avec brouillard).
 
 
 ## Avancement global
