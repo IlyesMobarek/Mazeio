@@ -118,6 +118,12 @@ Graphisme : Implémentation visuelle du Brouillard (sprites de nuages) et correc
   - `DefaultGameController` propose maintenant trois constructeurs (par défaut, avec builder, et avec builder + contexte) et tous les chemins de génération (`generateGame`, `generateParentGame`) utilisent le builder pour produire le labyrinthe. Le `stageStep` vient systématiquement de la `PlayConfig`, ce qui évite les divergences entre les modes.
   - Lorsqu’une partie est gagnée, on ne va plus chercher la sauvegarde via des méthodes statiques : on passe par le `GameSessionContext` pour connaître le slot actif, récupérer le `SaveManager` et enregistrer le temps d’une manière uniforme. Ça règle les cas où le mode parent n’écrivait pas correctement les progrès.
   - Afin d’aider l’équipe à comprendre les responsabilités, j’ai documenté toutes les interfaces/contrôleurs principaux : `GameController`, `GameObserver`, `KeyControlleur`, `GameScreenController`, `DifficultySelectController`, `LocalMazeController`, `LocalMazeParentViewController`, `MazeViewController`, `WorldSelectController`, `SaveSlotController`, `MenuController`, ainsi que `MazeCanvas`. Chaque classe indique clairement son rôle (pont UI ↔ modèle, rendu, etc.) et les méthodes publiques sont décrites en français simple.
+
+* Ilyes Mobarek
+  Audio & Ambiance :Développement du singleton AudioPlayer pour la gestion de la musique de fond (mazeiosong.mp3).
+* 
+
+
 ## Avancement global
 
 Interface utilisateur : en cours (menu et sélection de monde fonctionnels)

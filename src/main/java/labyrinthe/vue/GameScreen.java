@@ -18,10 +18,8 @@ import labyrinthe.controlleur.DefaultGameController;
 import labyrinthe.controlleur.GameController;
 import labyrinthe.controlleur.GameObserver;
 import labyrinthe.controlleur.GameScreenController;
-import labyrinthe.modele.Game;
-import labyrinthe.modele.Maze;
-import labyrinthe.modele.MazeGenerator;
-import labyrinthe.modele.Player;
+import labyrinthe.modele.*;
+
 
 /**
  * Affiche deux vues : globale (grande) et locale (petite) côte à côte.
@@ -38,9 +36,11 @@ public class GameScreen extends BorderPane {
     private final ComboBox<String> typeBox = new ComboBox<>();
     private final TextField nameField = new TextField("Player1");
     private final Button generateBtn = new Button("Générer");
+    private final Button muteBtn = new Button("Mute/Song");
 
     public GameScreen(boolean estLibre) {
         this.estLibre = estLibre;
+        AudioPlayer.playTheme();
 
         // Background full-screen image like other views
         Image bg = new Image(must("/images/fullground.png").toExternalForm(), false);
@@ -66,6 +66,10 @@ public class GameScreen extends BorderPane {
         controls.setVgap(8);
         controls.setAlignment(Pos.CENTER_LEFT);
         controls.getStyleClass().add("hud");
+
+        muteBtn.setOnAction(e -> AudioPlayer.toggleMute());
+        muteBtn.getStyleClass().add("menu-btn");
+
         if(estLibre) {
             typeBox.getItems().addAll("Aléatoire", "Parfait");
             typeBox.getSelectionModel().select(0);
@@ -326,6 +330,7 @@ public class GameScreen extends BorderPane {
     private void askBackToMenu() {
         Stage s = (Stage) getScene().getWindow();
         PopupOverlay.showConfirm(s, "Retour au menu", "Voulez-vous revenir au menu principal ?", () -> {
+            AudioPlayer.stop();
             Menu menu = new Menu(s, false);
             labyrinthe.modele.SceneUtils.replaceRoot(s, menu, getScene().getWidth(), getScene().getHeight());
         }, () -> {});
