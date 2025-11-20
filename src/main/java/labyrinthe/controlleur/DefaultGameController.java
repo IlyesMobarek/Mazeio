@@ -90,9 +90,8 @@ public class DefaultGameController implements GameController {
 
         // Vérifications de victoire
         if (moved) {
-            // Victoire mode standard (inclut MemoryGame)
+            // Victoire mode standard 
             if (game.isModeStandard() && p.getPosition().equals(maze.getExit())) {
-                // Pour MemoryGame, vérifier qu'on n'est pas en train de mémoriser
                 if (game instanceof MemoryGame mg) {
                     if (!mg.isMemorizing() && !mg.isLost()) {
                         handleGameWon();
