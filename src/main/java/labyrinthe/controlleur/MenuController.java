@@ -1,6 +1,5 @@
 package labyrinthe.controlleur;
 
-import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 import labyrinthe.modele.GameProgressMode;
 import labyrinthe.modele.SaveSession;
@@ -43,9 +42,9 @@ public class MenuController {
     }
 
     /** Ouvre l'écran des sauvegardes du mode parent (stockage séparé). */
-    public void onFather() {
-        SaveSlotView saves = new SaveSlotView(GameProgressMode.PARENT);
-        SceneUtils.replaceRoot(stage, saves, 900, 700);
+    public void onParent() {
+        ParentModeSelectView select = new ParentModeSelectView(stage);
+        SceneUtils.replaceRoot(stage, select, 900, 700);
         stage.setTitle("Mode Parent");
         stage.setFullScreen(true);
         stage.setFullScreenExitHint("");

@@ -47,7 +47,7 @@ public class Menu extends StackPane {
 
         Button libreBtn = new Button("Mode Libre");
         Button progressionBtn = new Button("Mode Progressif");
-        Button customModeBtnFather = new Button("Mode Pere");
+        Button customModeBtnParent = new Button("Mode Parent");
 
         Button memoryBtn = new Button("Memory Game");
 
@@ -55,7 +55,7 @@ public class Menu extends StackPane {
         Button quitBtn = new Button("Quitter");
         libreBtn.getStyleClass().add("menu-btn");
         progressionBtn.getStyleClass().add("menu-btn");
-        customModeBtnFather.getStyleClass().add("menu-btn");
+        customModeBtnParent.getStyleClass().add("menu-btn");
 
         memoryBtn.getStyleClass().add("menu-btn");
 
@@ -65,13 +65,13 @@ public class Menu extends StackPane {
         labyrinthe.controlleur.MenuController menuController = new labyrinthe.controlleur.MenuController(stage, this);
         libreBtn.setOnAction(e -> menuController.onLibre());
         progressionBtn.setOnAction(e -> menuController.onProgression());
-        customModeBtnFather.setOnAction(e -> menuController.onFather());
+        customModeBtnParent.setOnAction(e -> menuController.onParent());
 
         memoryBtn.setOnAction(e -> menuController.onMemory());
 
         quitBtn.setOnAction(e -> menuController.onQuit());
 
-        VBox buttons = new VBox(14, title, libreBtn, progressionBtn, customModeBtnFather,memoryBtn, quitBtn);
+        VBox buttons = new VBox(14, title, libreBtn, progressionBtn, customModeBtnParent,memoryBtn, quitBtn);
         buttons.setAlignment(Pos.CENTER);
         buttons.setPadding(new Insets(20));
         buttons.setMaxWidth(420);

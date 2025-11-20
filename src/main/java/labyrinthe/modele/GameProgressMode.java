@@ -5,4 +5,3 @@ public enum GameProgressMode {
     PARENT,
     MEMORY
 }
-

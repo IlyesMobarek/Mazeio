@@ -119,48 +119,7 @@ public class DifficultySelectView extends BorderPane {
         refresh();
     }
     public void startGame() {
-        String difficulty = selected == 0 ? "easy" : selected == 1 ? "medium" : "hard";
-        int stageStep = Math.max(1, Math.min(6, worldIndex));
-
-        labyrinthe.modele.PlayConfig cfg;
-        if (worldIndex <= 3) {
-            int[] pct = {20, 30, 50};
-            int walls = pct[selected];
-            int size = worldIndex == 1 ? 15 : worldIndex == 2 ? 21 : 25;
-            cfg = new labyrinthe.modele.PlayConfig(worldIndex, difficulty, size, size, walls, stageStep);
-        } else if (worldIndex == 4) {
-            // monde 4 : Perfect, plus grand et plus difficile dès EASY+ vue globale complète
-            int[] w4 = {21, 27, 33};
-            int[] h4 = {15, 19, 23};
-            int w = w4[selected], h = h4[selected];
-            int[] dist4 = {18, 32, 48};
-            int minDist = dist4[selected];
-            cfg = new labyrinthe.modele.PlayConfig(
-                    worldIndex, difficulty, w, h,
-                    labyrinthe.modele.PlayConfig.MazeType.PERFECT, null, minDist,
-                    4, null
-            );
-        } else if (worldIndex == 5) {
-            //monde 5 (etape 5 : parfait, vue globale avec vision limitée (fenêtre locale))
-            int w = 25, h = 17;
-            int minDist = selected == 0 ? 16 : selected == 1 ? 24 : 32;
-            int vision = selected == 0 ? 5 : selected == 1 ? 3 : 2;
-            cfg = new labyrinthe.modele.PlayConfig(
-                    worldIndex, difficulty, w, h,
-                    labyrinthe.modele.PlayConfig.MazeType.PERFECT, null, minDist,
-                    5, vision
-            );
-        } else {
-            //monde 6 (etape 6 : parfait, vue locale + carte globale progressive (murs/exit masqués, dévoilement au fil de l'exploration))
-            int w = 21, h = 15;
-            int minDist = selected == 0 ? 18 : selected == 1 ? 28 : 36;
-            int vision = selected == 0 ? 3 : selected == 1 ? 2 : 1;
-            cfg = new labyrinthe.modele.PlayConfig(
-                    worldIndex, difficulty, w, h,
-                    labyrinthe.modele.PlayConfig.MazeType.PERFECT, null, minDist,
-                    6, vision
-            );
-        }
+        labyrinthe.modele.PlayConfig cfg = createConfigFor(worldIndex, selected);
 
         labyrinthe.modele.SaveSession.setConfig(cfg);
 
@@ -175,8 +134,51 @@ public class DifficultySelectView extends BorderPane {
     }
     public void backToWorlds() {
         Stage s = (Stage) getScene().getWindow();
-        WorldSelectView w = new WorldSelectView(save, mode, saveManager);
+        boolean motherMode = labyrinthe.modele.SaveSession.isParentMotherMode();
+        WorldSelectView w = new WorldSelectView(save, mode, saveManager, motherMode);
         SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
+    }
+
+    public static labyrinthe.modele.PlayConfig createConfigFor(int worldIndex, int selected) {
+        String difficulty = selected == 0 ? "easy" : selected == 1 ? "medium" : "hard";
+        int stageStep = Math.max(1, Math.min(6, worldIndex));
+        labyrinthe.modele.PlayConfig cfg;
+        if (worldIndex <= 3) {
+            int[] pct = {20, 30, 50};
+            int walls = pct[selected];
+            int size = worldIndex == 1 ? 15 : worldIndex == 2 ? 21 : 25;
+            cfg = new labyrinthe.modele.PlayConfig(worldIndex, difficulty, size, size, walls, stageStep);
+        } else if (worldIndex == 4) {
+            int[] w4 = {21, 27, 33};
+            int[] h4 = {15, 19, 23};
+            int w = w4[selected], h = h4[selected];
+            int[] dist4 = {18, 32, 48};
+            int minDist = dist4[selected];
+            cfg = new labyrinthe.modele.PlayConfig(
+                    worldIndex, difficulty, w, h,
+                    labyrinthe.modele.PlayConfig.MazeType.PERFECT, null, minDist,
+                    4, null
+            );
+        } else if (worldIndex == 5) {
+            int w = 25, h = 17;
+            int minDist = selected == 0 ? 16 : selected == 1 ? 24 : 32;
+            int vision = selected == 0 ? 5 : selected == 1 ? 3 : 2;
+            cfg = new labyrinthe.modele.PlayConfig(
+                    worldIndex, difficulty, w, h,
+                    labyrinthe.modele.PlayConfig.MazeType.PERFECT, null, minDist,
+                    5, vision
+            );
+        } else {
+            int w = 21, h = 15;
+            int minDist = selected == 0 ? 18 : selected == 1 ? 28 : 36;
+            int vision = selected == 0 ? 3 : selected == 1 ? 2 : 1;
+            cfg = new labyrinthe.modele.PlayConfig(
+                    worldIndex, difficulty, w, h,
+                    labyrinthe.modele.PlayConfig.MazeType.PERFECT, null, minDist,
+                    6, vision
+            );
+        }
+        return cfg;
     }
 
     private URL must(String path) {
@@ -185,4 +187,3 @@ public class DifficultySelectView extends BorderPane {
         return url;
     }
 }
-

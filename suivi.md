@@ -120,6 +120,9 @@ Graphisme : Implémentation visuelle du Brouillard (sprites de nuages) et correc
   - Afin d’aider l’équipe à comprendre les responsabilités, j’ai documenté toutes les interfaces/contrôleurs principaux : `GameController`, `GameObserver`, `KeyControlleur`, `GameScreenController`, `DifficultySelectController`, `LocalMazeController`, `LocalMazeParentViewController`, `MazeViewController`, `WorldSelectController`, `SaveSlotController`, `MenuController`, ainsi que `MazeCanvas`. Chaque classe indique clairement son rôle (pont UI ↔ modèle, rendu, etc.) et les méthodes publiques sont décrites en français simple.
   - Ajustement du mode Parent : la génération passe désormais systématiquement par un labyrinthe parfait (`PlayConfig` forcée en `MazeType.PERFECT`) pour garantir une expérience de recherche cohérente entre la vue globale et la vue locale.
   - Mode Parent enrichi : conversion des sauvegardes en trois “mondes” (facile/moyen/difficile) dédiés au parent, meilleur temps enregistré pour chaque difficulté et affichage de ces chronos directement dans la sélection des mondes.
+  - Ajout d’un écran de sélection Père/Mère dans le menu. Chaque bouton ouvre ses sauvegardes dédiées (dossiers séparés) et positionne un indicateur dans la session.
+  - Adaptation des vues `SaveSlot`, `WorldSelect`, `DifficultySelect` et `LocalMazeParent` pour prendre en compte le sous-mode choisi : affichage des chronos en mode père, compteur de bébés sauvés et accès direct aux trois mondes en difficulté medium pour le mode mère.
+  - Mise à jour du modèle (`GameParent`, `Save`, `DefaultGameController`) pour gérer le déplacement spécifique de l’enfant en mode mère et enregistrer soit le meilleur temps, soit le nombre de bébés sauvés, selon le sous-mode.
 
 * Ilyes Mobarek
   Audio & Ambiance :Développement du singleton AudioPlayer pour la gestion de la musique de fond (mazeiosong.mp3).

@@ -34,6 +34,7 @@ public class Save {
     private String name;
     private Map<Integer, WorldProgress> progress = new HashMap<>();
     private Map<String, DifficultyStats> parentStats = new HashMap<>();
+    private Map<String, Integer> motherRescues = new HashMap<>();
     private Meta meta = new Meta();
 
     public Save(String id, String name, int worldCount) {
@@ -45,6 +46,7 @@ public class Save {
             progress.put(i, wp);
         }
         initParentStats();
+        initMotherStats();
         String now = isoNow();
         meta.createdAt = now;
         meta.updatedAt = now;
@@ -64,11 +66,20 @@ public class Save {
         initParentStats();
         return parentStats;
     }
+    public Map<String, Integer> getMotherRescuesMap() {
+        initMotherStats();
+        return motherRescues;
+    }
 
     public void touch() { meta.updatedAt = isoNow(); }
 
     private void initParentStats() {
         if (parentStats == null) parentStats = new HashMap<>();
+    }
+    private void initMotherStats() {
+        if (motherRescues == null) {
+            motherRescues = new HashMap<>();
+        }
     }
     private String parentKey(int worldIndex, String difficulty) {
         if (worldIndex <= 0) worldIndex = 1;
@@ -118,6 +129,22 @@ public class Save {
             stats = parentStats.get(difficulty);
         }
         return stats != null ? stats.bestTime : null;
+    }
+
+    public void incrementMotherRescue(int worldIndex) {
+        if (worldIndex <= 0) return;
+        initMotherStats();
+        String key = Integer.toString(worldIndex);
+        int newValue = getMotherRescues(worldIndex) + 1;
+        motherRescues.put(key, newValue);
+        touch();
+    }
+
+    public int getMotherRescues(int worldIndex) {
+        if (worldIndex <= 0) return 0;
+        initMotherStats();
+        Integer val = motherRescues.get(Integer.toString(worldIndex));
+        return val == null ? 0 : val;
     }
 
     /**

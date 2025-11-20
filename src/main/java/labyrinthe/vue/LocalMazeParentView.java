@@ -147,7 +147,8 @@ public class LocalMazeParentView extends BorderPane implements GameObserver {
                     WorldSelectView w = new WorldSelectView(
                             SaveSession.get(),
                             GameProgressMode.PARENT,
-                            SaveSession.getManager()
+                            SaveSession.getManager(),
+                            SaveSession.isParentMotherMode()
                     );
                     SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
                 } else {

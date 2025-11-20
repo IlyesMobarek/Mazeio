@@ -1,5 +1,6 @@
 package labyrinthe.controlleur;
 
+import labyrinthe.modele.GameProgressMode;
 import labyrinthe.modele.PlayConfig;
 import labyrinthe.modele.Save;
 import labyrinthe.modele.SaveManager;
@@ -29,4 +30,14 @@ public interface GameSessionContext {
      * @return le gestionnaire de sauvegardes associé au contexte (jamais {@code null})
      */
     SaveManager getSaveManager();
+
+    /**
+     * @return le mode de progression actuellement actif (libre, parent, mère, etc.)
+     */
+    GameProgressMode getProgressMode();
+
+    /**
+     * @return {@code true} si le mode parent sélectionné est la variante "mère".
+     */
+    boolean isParentMotherMode();
 }

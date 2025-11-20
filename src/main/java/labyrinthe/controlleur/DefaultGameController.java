@@ -161,7 +161,12 @@ public class DefaultGameController implements GameController {
         notifyGameCreated(game);
         game.startTimer();
     }
-    /** Surcharge pratique générant une partie parent à partir de paramètres simples. */
+    /**
+     * Génère une partie parent avec quelques paramètres simples.
+     * @param width largeur souhaitée
+     * @param height hauteur souhaitée
+     * @param wallPercent pourcentage de murs (legacy, conservé pour compatibilité)
+     */
     public void generateParentGame(int width, int height, int wallPercent) {
         PlayConfig cfg = new PlayConfig(
                 0,
@@ -176,7 +181,10 @@ public class DefaultGameController implements GameController {
         );
         generateParentGame(cfg);
     }
-    /** Génère une partie parent à partir d'une {@link PlayConfig} préparée. */
+    /**
+     * Génère une partie parent à partir d'une configuration complète (mode père/mère).
+     * @param cfg configuration de jeu (taille, difficulté, etc.)
+     */
     public void generateParentGame(PlayConfig cfg) {
         PlayConfig effective;
         if (cfg == null) {
@@ -201,7 +209,7 @@ public class DefaultGameController implements GameController {
 
         MazeFather maze = new MazeFather(baseMaze);
         Player parent = new Player("Parent", maze.getEntry());
-        GameParent parentGame = new GameParent(maze, parent);
+        GameParent parentGame = new GameParent(maze, parent, sessionContext.isParentMotherMode());
 
         this.game = parentGame;
         game.setStep(effective.stageStep);
@@ -244,11 +252,15 @@ public class DefaultGameController implements GameController {
 
             if (cfgDone != null && active != null) {
                 if (game != null && game.isModeParent()) {
-                    active.recordParentCompletion(
-                            cfgDone.worldIndex,
-                            cfgDone.difficulty,
-                            game.getElapsedSeconds()
-                    );
+                    if (game.isMotherMode()) {
+                        active.incrementMotherRescue(cfgDone.worldIndex);
+                    } else {
+                        active.recordParentCompletion(
+                                cfgDone.worldIndex,
+                                cfgDone.difficulty,
+                                game.getElapsedSeconds()
+                        );
+                    }
                 } else {
                     active.recordCompletion(
                             cfgDone.worldIndex,
