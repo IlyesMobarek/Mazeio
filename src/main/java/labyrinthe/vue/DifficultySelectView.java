@@ -13,10 +13,19 @@ import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import labyrinthe.modele.Save;
 import labyrinthe.modele.SaveManager;
+import labyrinthe.modele.PlayConfig;
+import labyrinthe.modele.PlayConfigPresets;
 
 import java.net.URL;
 
 public class DifficultySelectView extends BorderPane {
+
+    // Utilisé par WorldSelectView pour construire rapidement une PlayConfig parent/mère
+    public static PlayConfig createConfigFor(int worldIndex, int difficultyIndex) {
+        int idx = Math.max(0, Math.min(2, difficultyIndex));
+        String difficulty = (idx == 0 ? "easy" : idx == 1 ? "medium" : "hard");
+        return PlayConfigPresets.forWorld(worldIndex, difficulty);
+    }
 
     private final Save save;
     private final GameProgressMode mode;
@@ -37,9 +46,20 @@ public class DifficultySelectView extends BorderPane {
         this.saveManager = manager == null ? new labyrinthe.modele.SaveManager() : manager;
         setPadding(new Insets(10));
 
-        getChildren().add(0, ViewUtils.makeBackground(this, "/images/fullground.png"));
+        Image bg = new Image(must("/images/fullground.png").toExternalForm(), false);
+        ImageView bgView = new ImageView(bg);
+        bgView.setPreserveRatio(false);
+        bgView.setSmooth(true);
+        bgView.fitWidthProperty().bind(widthProperty());
+        bgView.fitHeightProperty().bind(heightProperty());
+        getChildren().add(0, bgView);
 
-        HBox logoBar = ViewUtils.createLogoBar("/images/logo.png");
+        Image logoImg = new Image(must("/images/logo.png").toExternalForm(), 300, 120, true, true);
+        ImageView logoTop = new ImageView(logoImg);
+        logoTop.setPreserveRatio(true);
+        HBox logoBar = new HBox(logoTop);
+        logoBar.setAlignment(Pos.TOP_CENTER);
+        logoBar.setPadding(new Insets(20, 20, 0, 20));
 
         row.setAlignment(Pos.CENTER);
         BorderPane.setMargin(row, new Insets(20));
@@ -48,16 +68,23 @@ public class DifficultySelectView extends BorderPane {
         top.setPadding(new Insets(10, 10, 0, 10));
         setTop(top);
         setCenter(row);
-        ViewUtils.addStylesheets(this, "/styles/game.css");
+        getStylesheets().add(must("/styles/game.css").toExternalForm());
 
         refresh();
 
         // wire a thin controller
+        setFocusTraversable(true);
         labyrinthe.controlleur.DifficultySelectController controller = new labyrinthe.controlleur.DifficultySelectController(this);
         setOnMouseClicked(e -> controller.onMouseClicked());
         setOnKeyPressed(controller::onKeyPressed);
         final javafx.event.EventHandler<KeyEvent> sceneKeyHandler = controller::onKeyPressed;
-        KeyEventUtils.bindSceneKeyHandler(this, sceneKeyHandler);
+        sceneProperty().addListener((obs, oldS, newS) -> {
+            if (oldS != null) oldS.removeEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
+            if (newS != null) {
+                newS.addEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
+                javafx.application.Platform.runLater(this::requestFocus);
+            }
+        });
     }
 
     public void handleKey(KeyEvent e) {
@@ -100,7 +127,48 @@ public class DifficultySelectView extends BorderPane {
         refresh();
     }
     public void startGame() {
-        labyrinthe.modele.PlayConfig cfg = createConfigFor(worldIndex, selected);
+        String difficulty = selected == 0 ? "easy" : selected == 1 ? "medium" : "hard";
+        int stageStep = Math.max(1, Math.min(6, worldIndex));
+
+        labyrinthe.modele.PlayConfig cfg;
+        if (worldIndex <= 3) {
+            int[] pct = {20, 30, 50};
+            int walls = pct[selected];
+            int size = worldIndex == 1 ? 15 : worldIndex == 2 ? 21 : 25;
+            cfg = new labyrinthe.modele.PlayConfig(worldIndex, difficulty, size, size, walls, stageStep);
+        } else if (worldIndex == 4) {
+            // monde 4 : Perfect, plus grand et plus difficile dès EASY+ vue globale complète
+            int[] w4 = {21, 27, 33};
+            int[] h4 = {15, 19, 23};
+            int w = w4[selected], h = h4[selected];
+            int[] dist4 = {18, 32, 48};
+            int minDist = dist4[selected];
+            cfg = new labyrinthe.modele.PlayConfig(
+                    worldIndex, difficulty, w, h,
+                    labyrinthe.modele.PlayConfig.MazeType.PERFECT, null, minDist,
+                    4, null
+            );
+        } else if (worldIndex == 5) {
+            //monde 5 (etape 5 : parfait, vue globale avec vision limitée (fenêtre locale))
+            int w = 25, h = 17;
+            int minDist = selected == 0 ? 16 : selected == 1 ? 24 : 32;
+            int vision = selected == 0 ? 5 : selected == 1 ? 3 : 2;
+            cfg = new labyrinthe.modele.PlayConfig(
+                    worldIndex, difficulty, w, h,
+                    labyrinthe.modele.PlayConfig.MazeType.PERFECT, null, minDist,
+                    5, vision
+            );
+        } else {
+            //monde 6 (etape 6 : parfait, vue locale + carte globale progressive (murs/exit masqués, dévoilement au fil de l'exploration))
+            int w = 21, h = 15;
+            int minDist = selected == 0 ? 18 : selected == 1 ? 28 : 36;
+            int vision = selected == 0 ? 3 : selected == 1 ? 2 : 1;
+            cfg = new labyrinthe.modele.PlayConfig(
+                    worldIndex, difficulty, w, h,
+                    labyrinthe.modele.PlayConfig.MazeType.PERFECT, null, minDist,
+                    6, vision
+            );
+        }
 
         labyrinthe.modele.SaveSession.setConfig(cfg);
 
@@ -115,51 +183,8 @@ public class DifficultySelectView extends BorderPane {
     }
     public void backToWorlds() {
         Stage s = (Stage) getScene().getWindow();
-        boolean motherMode = labyrinthe.modele.SaveSession.isParentMotherMode();
-        WorldSelectView w = new WorldSelectView(save, mode, saveManager, motherMode);
+        WorldSelectView w = new WorldSelectView(save, mode, saveManager);
         SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
-    }
-
-    public static labyrinthe.modele.PlayConfig createConfigFor(int worldIndex, int selected) {
-        String difficulty = selected == 0 ? "easy" : selected == 1 ? "medium" : "hard";
-        int stageStep = Math.max(1, Math.min(6, worldIndex));
-        labyrinthe.modele.PlayConfig cfg;
-        if (worldIndex <= 3) {
-            int[] pct = {20, 30, 50};
-            int walls = pct[selected];
-            int size = worldIndex == 1 ? 15 : worldIndex == 2 ? 21 : 25;
-            cfg = new labyrinthe.modele.PlayConfig(worldIndex, difficulty, size, size, walls, stageStep);
-        } else if (worldIndex == 4) {
-            int[] w4 = {21, 27, 33};
-            int[] h4 = {15, 19, 23};
-            int w = w4[selected], h = h4[selected];
-            int[] dist4 = {18, 32, 48};
-            int minDist = dist4[selected];
-            cfg = new labyrinthe.modele.PlayConfig(
-                    worldIndex, difficulty, w, h,
-                    labyrinthe.modele.PlayConfig.MazeType.PERFECT, null, minDist,
-                    4, null
-            );
-        } else if (worldIndex == 5) {
-            int w = 25, h = 17;
-            int minDist = selected == 0 ? 16 : selected == 1 ? 24 : 32;
-            int vision = selected == 0 ? 5 : selected == 1 ? 3 : 2;
-            cfg = new labyrinthe.modele.PlayConfig(
-                    worldIndex, difficulty, w, h,
-                    labyrinthe.modele.PlayConfig.MazeType.PERFECT, null, minDist,
-                    5, vision
-            );
-        } else {
-            int w = 21, h = 15;
-            int minDist = selected == 0 ? 18 : selected == 1 ? 28 : 36;
-            int vision = selected == 0 ? 3 : selected == 1 ? 2 : 1;
-            cfg = new labyrinthe.modele.PlayConfig(
-                    worldIndex, difficulty, w, h,
-                    labyrinthe.modele.PlayConfig.MazeType.PERFECT, null, minDist,
-                    6, vision
-            );
-        }
-        return cfg;
     }
 
     private URL must(String path) {
@@ -168,3 +193,4 @@ public class DifficultySelectView extends BorderPane {
         return url;
     }
 }
+
