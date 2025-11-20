@@ -5,7 +5,7 @@ import java.util.LinkedList;
 import java.util.Queue;
 
 /**
- * Shared helpers for tests.
+ * Pour les tests unitaires.
  */
 public final class TestUtils {
     private TestUtils() {}

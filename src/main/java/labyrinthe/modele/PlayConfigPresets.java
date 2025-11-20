@@ -1,16 +1,11 @@
 package labyrinthe.modele;
 
 /**
- * Centralized presets for building PlayConfig from world and difficulty,
- * consolidating stage sizes, types, and entry-exit distances.
+ centralisation des presets pour la génération des labyrinthes
  */
 public final class PlayConfigPresets {
     private PlayConfigPresets() {}
 
-    /**
-     * Build a preset PlayConfig for the given world index (1..6) and difficulty.
-     * Difficulty must be one of "easy" | "medium" | "hard".
-     */
     public static PlayConfig forWorld(int worldIndex, String difficulty) {
         int stageStep = Math.max(1, Math.min(6, worldIndex));
         String d = (difficulty == null ? "easy" : difficulty.toLowerCase());

@@ -10,15 +10,11 @@ import javafx.scene.layout.Region;
 import labyrinthe.modele.ResourceUtils;
 
 /**
- * Small UI helpers to avoid duplicating background, logo bar and stylesheet wiring.
+ * petit utilitaire pour éviter de dupliquer le code des views
  */
 public final class ViewUtils {
     private ViewUtils() {}
 
-    /**
-     * Create a full-size ImageView background bound to the provided container.
-     * The caller should add it at index 0 to render behind other children.
-     */
     public static ImageView makeBackground(Region container, String imagePath) {
         Image bg = new Image(ResourceUtils.must(imagePath).toExternalForm(), false);
         ImageView bgView = new ImageView(bg);
@@ -29,9 +25,6 @@ public final class ViewUtils {
         return bgView;
     }
 
-    /**
-     * Create a top logo bar using the provided image and default sizing.
-     */
     public static HBox createLogoBar(String imagePath) {
         Image logoImg = new Image(ResourceUtils.must(imagePath).toExternalForm(), 300, 120, true, true);
         ImageView logoTop = new ImageView(logoImg);
@@ -42,9 +35,6 @@ public final class ViewUtils {
         return logoBar;
     }
 
-    /**
-     * Add multiple stylesheets by path if present.
-     */
     public static void addStylesheets(Parent root, String... cssPaths) {
         if (root == null || cssPaths == null) return;
         for (String p : cssPaths) {

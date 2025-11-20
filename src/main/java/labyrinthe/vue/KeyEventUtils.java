@@ -4,15 +4,11 @@ import javafx.scene.Node;
 import javafx.scene.input.KeyEvent;
 
 /**
- * Helpers for consistently wiring scene-level key handlers and focus.
+ * utilitaire pour gérer les événements clavier
  */
 public final class KeyEventUtils {
     private KeyEventUtils() {}
 
-    /**
-     * Attach a scene-level key handler that is added when the node is attached
-     * to a Scene and removed when detached. Also ensures focus is requested.
-     */
     public static void bindSceneKeyHandler(Node node, javafx.event.EventHandler<KeyEvent> sceneKeyHandler) {
         if (node == null || sceneKeyHandler == null) return;
         node.setFocusTraversable(true);

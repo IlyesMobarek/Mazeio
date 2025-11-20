@@ -4,7 +4,7 @@ import javafx.stage.Stage;
 import labyrinthe.modele.*;
 
 /**
- * Shared victory/navigation flow to avoid duplicating logic across views.
+ * Code qui gère la navigation entre les différentes vues. (pour éviter d'avoir à dupliquer le code)
  */
 public final class NavigationUtils {
     private NavigationUtils() {}

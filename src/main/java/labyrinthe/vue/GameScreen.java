@@ -33,7 +33,6 @@ public class GameScreen extends BorderPane {
     private final TextField wallPctField = new TextField("30");
     private final TextField minDistField = new TextField("10");
     private final ComboBox<String> typeBox = new ComboBox<>();
-    private final TextField nameField = new TextField("Player1");
     private final Button generateBtn = new Button("Générer");
     private final Button muteBtn = new Button("Mute/Song");
 
@@ -41,10 +40,8 @@ public class GameScreen extends BorderPane {
         this.estLibre = estLibre;
         AudioPlayer.playTheme();
 
-        // Background full-screen image like other views
         getChildren().add(0, ViewUtils.makeBackground(this, "/images/fullground.png"));
 
-        // Use game stylesheet so HUD/buttons/labels match the design
         ViewUtils.addStylesheets(this, "/styles/game.css");
 
         HBox logoBar = ViewUtils.createLogoBar("/images/logo.png");
@@ -56,45 +53,52 @@ public class GameScreen extends BorderPane {
         muteBtn.setOnAction(e -> AudioPlayer.toggleMute());
         muteBtn.getStyleClass().add("menu-btn");
         VBox top ;
-        if(estLibre) {
-            // En mode libre, on affiche les paramètres de génération
-            FlowPane controls = new FlowPane();
-            controls.setHgap(10);
-            controls.setVgap(8);
-            controls.setAlignment(Pos.CENTER_LEFT);
-            controls.getStyleClass().add("hud");
+		if(estLibre) {
+			// Panneau de sélection (centré, épuré)
+			typeBox.getItems().addAll("Aléatoire", "Parfait");
+			typeBox.getSelectionModel().select(0);
+			widthField.setPrefColumnCount(4);
+			heightField.setPrefColumnCount(4);
+			wallPctField.setPrefColumnCount(3);
+			minDistField.setPrefColumnCount(3);
 
-            typeBox.getItems().addAll("Aléatoire", "Parfait");
-            typeBox.getSelectionModel().select(0);
-            widthField.setPrefColumnCount(4);
-            heightField.setPrefColumnCount(4);
-            wallPctField.setPrefColumnCount(3);
-            minDistField.setPrefColumnCount(3);
-            nameField.setPrefColumnCount(8);
+			HBox row1 = new HBox(10,
+					createParamSlot("Type", typeBox),
+					createParamSlot("Largeur", widthField),
+					createParamSlot("Hauteur", heightField)
+			);
+			row1.setAlignment(Pos.CENTER);
 
-            HBox paramsRow = new HBox(10,
-                    createParamSlot("Type", typeBox),
-                    createParamSlot("Largeur", widthField),
-                    createParamSlot("Hauteur", heightField),
-                    createParamSlot("% murs", wallPctField),
-                    createParamSlot("Distance", minDistField),
-                    createParamSlot("Nom", nameField)
-            );
-            paramsRow.setAlignment(Pos.CENTER_LEFT);
+			HBox row2 = new HBox(10,
+					createParamSlot("% murs", wallPctField),
+					createParamSlot("Distance", minDistField)
+			);
+			row2.setAlignment(Pos.CENTER);
 
-            controls.getChildren().addAll(paramsRow, generateBtn);
-            // wire a thin view controller
-            generateBtn.setOnAction(e -> this.viewController.onGenerate());
-            // enable/disable fields based on type
-            typeBox.getSelectionModel().selectedIndexProperty().addListener((obs, o, n) -> {
-                boolean isPerfect = n != null && n.intValue() == 1;
-                wallPctField.setDisable(isPerfect);
-                minDistField.setDisable(!isPerfect);
-            });
-            wallPctField.setDisable(false);
-            minDistField.setDisable(true);
-            top = new VBox(10, logoBar, controls);
-        }else{
+			generateBtn.getStyleClass().add("menu-btn");
+			HBox actions = new HBox(12, generateBtn, muteBtn);
+			actions.setAlignment(Pos.CENTER);
+
+			VBox controlCard = new VBox(12, row1, row2, actions);
+			controlCard.setAlignment(Pos.CENTER);
+			controlCard.getStyleClass().add("hud");
+			controlCard.setPadding(new Insets(14));
+			controlCard.setMaxWidth(740);
+
+			HBox controlsWrapper = new HBox(controlCard);
+			controlsWrapper.setAlignment(Pos.CENTER);
+
+			generateBtn.setOnAction(e -> this.viewController.onGenerate());
+			typeBox.getSelectionModel().selectedIndexProperty().addListener((obs, o, n) -> {
+				boolean isPerfect = n != null && n.intValue() == 1;
+				wallPctField.setDisable(isPerfect);
+				minDistField.setDisable(!isPerfect);
+			});
+			wallPctField.setDisable(false);
+			minDistField.setDisable(true);
+
+			top = new VBox(10, logoBar, controlsWrapper);
+		}else{
             top = new VBox(10, logoBar);
         }
 
@@ -216,7 +220,6 @@ public class GameScreen extends BorderPane {
         }
     }
 
-    // Inputs exposed to the controller (free mode)
     public boolean isFreeModeView() { return estLibre; }
     public String getWidthText() { return widthField.getText(); }
     public String getHeightText() { return heightField.getText(); }
