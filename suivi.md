@@ -138,6 +138,11 @@ Graphisme : Implémentation visuelle du Brouillard (sprites de nuages) et correc
 - Navigation/victoire unifiées : extraction dans `NavigationUtils`, réutilisée par `MazeView` et `LocalMazeView` (retour monde, endless, memory, ou régénération en mode libre).
 - Tests : déduplication de la logique BFS via `TestUtils.hasPath(...)` et mise à jour des tests existants pour l’utiliser.
 - FXML : renommage du contrôleur FXML en `WorldSelectFXMLController` et correction du binding dans `WorldSelectView.fxml` pour éviter la confusion avec `controlleur.WorldSelectController`.
+- Renommages techniques pour cohérence des noms:
+  - `KeyControlleur` → `KeyController` et mise à jour de tous les contrôleurs qui l’implémentent.
+  - `MazeFather` → `MazeParent` (classe supprimée et remplacée) ; `GameParent` → `ParentGame` (classe supprimée et remplacée).
+  - Ajustements associés dans `DefaultGameController`, `Player`, `LocalMazeParentView` et génération du mode parent.
+  - Note: futur déplacement envisagé de `MazeCanvas` depuis `controlleur` vers `vue` (non réalisé dans cette passe).
 
 
 ## Avancement global

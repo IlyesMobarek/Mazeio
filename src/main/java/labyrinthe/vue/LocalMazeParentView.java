@@ -10,7 +10,7 @@ import javafx.stage.Stage;
 import labyrinthe.controlleur.GameController;
 import labyrinthe.controlleur.GameObserver;
 import labyrinthe.controlleur.MazeCanvas;
-import labyrinthe.modele.GameParent;
+import labyrinthe.modele.ParentGame;
 import labyrinthe.modele.GameProgressMode;
 import labyrinthe.modele.SaveSession;
 import labyrinthe.modele.SceneUtils;
@@ -20,7 +20,7 @@ import java.net.URL;
 public class LocalMazeParentView extends BorderPane implements GameObserver {
 
     private final GameController controller;
-    private GameParent game;
+    private ParentGame game;
     private final MazeCanvas canvas = new MazeCanvas();
 
     public LocalMazeParentView(GameController controller) {
@@ -121,7 +121,7 @@ public class LocalMazeParentView extends BorderPane implements GameObserver {
     // ==================== GameObserver ====================
     @Override
     public void onGameCreated(Object gameObj) {
-        if (gameObj instanceof GameParent gp) {
+        if (gameObj instanceof ParentGame gp) {
             this.game = gp;
             canvas.draw(gp.getMaze(), gp.getPlayer());
         }
@@ -129,14 +129,14 @@ public class LocalMazeParentView extends BorderPane implements GameObserver {
 
     @Override
     public void onPlayerMoved(Object gameObj) {
-        if (gameObj instanceof GameParent gp) {
+        if (gameObj instanceof ParentGame gp) {
             this.game = gp;
             canvas.draw(gp.getMaze(), gp.getPlayer());
         }
     }
 
     public void onGameWon(Object gameObj) {
-        if (gameObj instanceof GameParent gp) {
+        if (gameObj instanceof ParentGame gp) {
             this.game = gp;
             Stage s = (Stage) getScene().getWindow();
             PopupOverlay.showInfo(s, "Victoire", "Le parent a retrouvé l'enfant !", () -> {

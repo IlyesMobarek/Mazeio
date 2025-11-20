@@ -6,7 +6,7 @@ import labyrinthe.vue.MazeView;
 /**
  * Gère les contrôles clavier directs de {@link MazeView} lorsqu'elle fonctionne en mode autonome.
  */
-public class MazeViewController implements KeyControlleur{
+public class MazeViewController implements KeyController{
     private final MazeView view;
     private final GameController gameController;
 

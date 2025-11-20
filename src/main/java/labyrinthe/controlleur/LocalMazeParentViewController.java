@@ -7,7 +7,7 @@ import labyrinthe.vue.LocalMazeParentView;
  * Gestionnaire clavier dédié à {@link LocalMazeParentView}.
  * Il maintient le focus et relaie les déplacements vers le {@link GameController}.
  */
-public class LocalMazeParentViewController implements KeyControlleur {
+public class LocalMazeParentViewController implements KeyController {
 
     private final LocalMazeParentView view;
     private final GameController gameController;

@@ -1,8 +1,8 @@
 package labyrinthe.modele;
 
-public class GameParent extends GameBase {
+public class ParentGame extends GameBase {
 
-    private final MazeFather mazeFather;
+    private final MazeParent mazeParent;
     private Position enfantPosition;
     private boolean isMotherMode = false;
 
@@ -11,9 +11,9 @@ public class GameParent extends GameBase {
      * @param player joueur contrôlant le parent
      * @param motherMode true pour activer la variante « mère » (bébé attiré)
      */
-    public GameParent(MazeFather maze, Player player, boolean motherMode) {
+    public ParentGame(MazeParent maze, Player player, boolean motherMode) {
         super(player, maze);
-        this.mazeFather = maze;
+        this.mazeParent = maze;
         this.isMotherMode = motherMode;
 
         // position de départ de l'enfant : la sortie du labyrinthe
@@ -21,8 +21,8 @@ public class GameParent extends GameBase {
 
         player.setGameFather(this);
     }
-    //supercharge qui ne gere pas le mode mere
-    public GameParent(MazeFather maze, Player player) {
+    // supercharge qui ne gere pas le mode mere
+    public ParentGame(MazeParent maze, Player player) {
         this(maze, player, false);
     }
 
@@ -51,7 +51,7 @@ public class GameParent extends GameBase {
 
     public void setEnfantPosition(Position pos) {
         this.enfantPosition = pos;
-        if (getMaze() instanceof MazeFather mf) {
+        if (getMaze() instanceof MazeParent mf) {
             mf.setEnfantPosition(pos);
         }
     }
@@ -63,7 +63,7 @@ public class GameParent extends GameBase {
      */
     public void moveEnfant() {
         if (enfantPosition == null) return;
-        if (!(getMaze() instanceof MazeFather maze)) return;
+        if (!(getMaze() instanceof MazeParent maze)) return;
 
         int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
         if (isMotherMode && getPlayer() != null) {
@@ -100,3 +100,5 @@ public class GameParent extends GameBase {
         return Math.abs(a.getX() - b.getX()) + Math.abs(a.getY() - b.getY());
     }
 }
+
+

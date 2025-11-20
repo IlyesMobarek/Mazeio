@@ -6,7 +6,7 @@ import labyrinthe.vue.LocalMazeView;
 /**
  * Gère les raccourcis spécifiques à la vue locale (bascule, retour menu…) et les relaie vers {@link LocalMazeView}.
  */
-public class LocalMazeController implements KeyControlleur{
+public class LocalMazeController implements KeyController{
     private final LocalMazeView view;
     private final GameController gameController;
 

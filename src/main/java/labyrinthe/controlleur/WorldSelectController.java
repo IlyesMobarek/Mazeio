@@ -6,7 +6,7 @@ import labyrinthe.vue.WorldSelectView;
 /**
  * Contrôleur léger pour {@link WorldSelectView}.
  */
-public class WorldSelectController implements KeyControlleur{
+public class WorldSelectController implements KeyController{
     private final WorldSelectView view;
 
     /** @param view vue gérant la logique de navigation */

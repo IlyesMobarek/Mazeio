@@ -3,17 +3,17 @@ package labyrinthe.modele;
 public class Player {
     private final String name;
     private Position position;
-    private GameParent gameFather;
+    private ParentGame gameFather;
     public Player(String name, Position start) {
         this.name = name;
         this.position = start;
     }
 
-    public GameParent getGameFather() {
+    public ParentGame getGameFather() {
         return gameFather;
     }
 
-    public void setGameFather(GameParent gameFather) {
+    public void setGameFather(ParentGame gameFather) {
         this.gameFather = gameFather;
     }
 

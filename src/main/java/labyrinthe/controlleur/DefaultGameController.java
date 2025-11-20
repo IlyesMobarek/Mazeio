@@ -76,8 +76,8 @@ public class DefaultGameController implements GameController {
 
         boolean moved = p.move(dx, dy, maze);
 
-        // Récupérer GameParent si présent
-        GameParent gp = (game instanceof GameParent) ? (GameParent) game : null;
+        // Récupérer ParentGame si présent
+        ParentGame gp = (game instanceof ParentGame) ? (ParentGame) game : null;
         boolean hasReachedChild = gp != null && p.getPosition().equals(gp.getEnfantPosition());
 
         // MODE PARENT : déplacer l'enfant uniquement si le parent ne l'a pas rejoint
@@ -214,9 +214,9 @@ public class DefaultGameController implements GameController {
 
         Maze baseMaze = mazeBuilder.build(effective);
 
-        MazeFather maze = new MazeFather(baseMaze);
+        MazeParent maze = new MazeParent(baseMaze);
         Player parent = new Player("Parent", maze.getEntry());
-        GameParent parentGame = new GameParent(maze, parent, sessionContext.isParentMotherMode());
+        ParentGame parentGame = new ParentGame(maze, parent, sessionContext.isParentMotherMode());
 
         // L'enfant commence à la sortie
         parentGame.setEnfantPosition(maze.getExit());

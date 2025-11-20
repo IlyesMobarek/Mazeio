@@ -6,7 +6,7 @@ import labyrinthe.vue.DifficultySelectView;
 /**
  * Contrôleur léger pour {@link DifficultySelectView} : relaie les événements UI vers la vue ou le modèle.
  */
-public class DifficultySelectController implements KeyControlleur{
+public class DifficultySelectController implements KeyController{
     private final DifficultySelectView view;
 
     /** @param view vue portant la logique réelle */

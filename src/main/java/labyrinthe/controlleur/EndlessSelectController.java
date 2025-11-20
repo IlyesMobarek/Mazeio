@@ -16,7 +16,7 @@ import labyrinthe.vue.EndlessSelectView;
 import labyrinthe.vue.GameScreen;
 import labyrinthe.vue.Menu;
 
-public class EndlessSelectController implements KeyControlleur {
+public class EndlessSelectController implements KeyController {
     private final EndlessSelectView view;
     private final EndlessSelectModel model;
 

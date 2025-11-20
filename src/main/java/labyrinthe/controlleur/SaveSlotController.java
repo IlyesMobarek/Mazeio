@@ -7,7 +7,7 @@ import labyrinthe.vue.SaveSlotView;
  * Contrôleur léger recevant les événements UI de {@link SaveSlotView} pour déléguer la gestion.
  * On garde ainsi le câblage des entrées côté contrôleur tandis que la vue conserve le rendu.
  */
-public class SaveSlotController implements KeyControlleur{
+public class SaveSlotController implements KeyController{
 
     private final SaveSlotView view;
 

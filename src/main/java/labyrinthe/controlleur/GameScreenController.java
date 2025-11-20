@@ -6,7 +6,7 @@ import labyrinthe.vue.GameScreen;
 /**
  * Sert de pont entre les entrées de {@link GameScreen} et le {@link GameController} qui pilote le labyrinthe.
  */
-public class GameScreenController implements KeyControlleur{
+public class GameScreenController implements KeyController{
     private final GameScreen view;
     private final GameController gameController; // model controller
 
