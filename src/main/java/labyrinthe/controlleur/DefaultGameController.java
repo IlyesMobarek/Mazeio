@@ -168,14 +168,34 @@ public class DefaultGameController implements GameController {
                 "parent",
                 width,
                 height,
+                PlayConfig.MazeType.PERFECT,
                 wallPercent,
-                3
+                null,
+                3,
+                null
         );
         generateParentGame(cfg);
     }
     /** Génère une partie parent à partir d'une {@link PlayConfig} préparée. */
     public void generateParentGame(PlayConfig cfg) {
-        PlayConfig effective = cfg != null ? cfg : new PlayConfig(0, "parent", 15, 15, 30, 3);
+        PlayConfig effective;
+        if (cfg == null) {
+            effective = new PlayConfig(0, "parent", 15, 15, PlayConfig.MazeType.PERFECT, 30, null, 3, null);
+        } else if (cfg.mazeType != PlayConfig.MazeType.PERFECT) {
+            effective = new PlayConfig(
+                    cfg.worldIndex,
+                    cfg.difficulty,
+                    cfg.width,
+                    cfg.height,
+                    PlayConfig.MazeType.PERFECT,
+                    cfg.wallPercent,
+                    cfg.minDistance,
+                    cfg.stageStep,
+                    cfg.visionRadius
+            );
+        } else {
+            effective = cfg;
+        }
 
         Maze baseMaze = mazeBuilder.build(effective);
 

@@ -100,6 +100,7 @@ Le déverrouillage des mondes s’effectue en réussissant un défi au moins dan
   - Aléatoire: `% murs` respecté et connectivité préservée (entrée/sortie toujours accessibles).
   - Parfait: génération “perfect-like” avec contrainte de distance minimale entrée → sortie.
   - Parent: `DefaultGameController.generateParentGame` s’appuie sur le même `MazeBuilder` pour produire un labyrinthe “MazeFather”, puis enregistre automatiquement les temps si un `Save` actif est présent dans le `GameSessionContext`.
+- Entretien des sauvegardes: le script `scripts/reset-saves.sh` supprime les fichiers `slot*.json` des dossiers `~/.maze_sae_saves` et `~/.maze_sae_parent_saves` sans effacer les répertoires. À lancer (`./scripts/reset-saves.sh`) avant un `git add` si vous voulez garantir qu’aucune partie locale n’est committée.
 
 ## Utilisation – Mode Libre
 
