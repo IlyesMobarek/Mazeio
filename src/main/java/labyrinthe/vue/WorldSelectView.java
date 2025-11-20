@@ -76,6 +76,9 @@ public class WorldSelectView extends BorderPane {
     public void refresh() {
         row.getChildren().clear();
         int maxWorld = save.getProgress().size();
+        if (mode == GameProgressMode.PARENT) {
+            maxWorld = Math.min(3, maxWorld);
+        }
         for (int i = 1; i <= maxWorld; i++) {
             final int idx = i;
             Save.WorldProgress wp = save.getProgress().get(i);
@@ -93,11 +96,21 @@ public class WorldSelectView extends BorderPane {
             title.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
             ImageView icon = new ImageView(new Image(must("/images/fulllogo.png").toExternalForm(), 80, 80, true, true));
             icon.setPreserveRatio(true);
-            HBox badges = new HBox(6,
-                    styledBadge("EASY", wp != null && wp.difficulties.get("easy").completed),
-                    styledBadge("MEDIUM", wp != null && wp.difficulties.get("medium").completed),
-                    styledBadge("HARD", wp != null && wp.difficulties.get("hard").completed)
-            );
+            HBox badges = new HBox(6);
+            badges.setAlignment(Pos.CENTER);
+            if (mode == GameProgressMode.PARENT) {
+                badges.getChildren().addAll(
+                        parentBadge(i, "EASY"),
+                        parentBadge(i, "MEDIUM"),
+                        parentBadge(i, "HARD")
+                );
+            } else {
+                badges.getChildren().addAll(
+                        styledBadge("EASY", wp != null && wp.difficulties.get("easy").completed),
+                        styledBadge("MEDIUM", wp != null && wp.difficulties.get("medium").completed),
+                        styledBadge("HARD", wp != null && wp.difficulties.get("hard").completed)
+                );
+            }
             badges.setAlignment(Pos.CENTER);
             if (!unlocked) {
                 node.setOpacity(0.4);
@@ -113,6 +126,25 @@ public class WorldSelectView extends BorderPane {
         Label l = new Label(name);
         l.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;" + (completed ? "-fx-text-fill: #3ba55d;" : "-fx-text-fill: white;"));
         return l;
+    }
+    private VBox parentBadge(int worldIndex, String name) {
+        Label title = new Label(name);
+        title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
+        Label time = new Label(parentTimeText(worldIndex, name));
+        time.setStyle("-fx-font-size: 14px;");
+        time.setWrapText(true);
+        VBox box = new VBox(4, title, time);
+        box.setAlignment(Pos.CENTER);
+        return box;
+    }
+    private String parentTimeText(int worldIndex, String difficultyName) {
+        if (save == null) return "—";
+        String key = difficultyName.toLowerCase();
+        Integer best = save.getParentBestTime(worldIndex, key);
+        if (best == null) return "—";
+        int minutes = best / 60;
+        int seconds = best % 60;
+        return String.format("%d:%02d", minutes, seconds);
     }
 
     public void move(int dir) {
@@ -142,4 +174,3 @@ public class WorldSelectView extends BorderPane {
 
     private URL must(String path) { return labyrinthe.modele.ResourceUtils.must(path); }
 }
-

@@ -253,12 +253,20 @@ public class DefaultGameController implements GameController {
             Save active = sessionContext.getActiveSave();
 
             if (cfgDone != null && active != null) {
-                active.recordCompletion(
-                        cfgDone.worldIndex,
-                        cfgDone.difficulty,
-                        game.getElapsedSeconds(),
-                        null
-                );
+                if (game != null && game.isModeParent()) {
+                    active.recordParentCompletion(
+                            cfgDone.worldIndex,
+                            cfgDone.difficulty,
+                            game.getElapsedSeconds()
+                    );
+                } else {
+                    active.recordCompletion(
+                            cfgDone.worldIndex,
+                            cfgDone.difficulty,
+                            game.getElapsedSeconds(),
+                            null
+                    );
+                }
                 try {
                     SaveManager manager = sessionContext.getSaveManager();
                     manager.saveSlot(
