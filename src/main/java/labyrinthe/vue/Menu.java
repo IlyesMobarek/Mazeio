@@ -25,10 +25,6 @@ public class Menu extends StackPane {
         this(stage, false);
     }
 
-    /**
-     * @param stage owning stage
-     * @param showLoading if true, display the loading overlay animation; otherwise show menu immediately
-     */
     public Menu(Stage stage, boolean showLoading) {
         Image bg = new Image(labyrinthe.modele.ResourceUtils.must("/images/fullground.png").toExternalForm(), false);
         ImageView bgView = new ImageView(bg);
@@ -136,20 +132,13 @@ public class Menu extends StackPane {
         labyrinthe.controlleur.MenuController menuController = new labyrinthe.controlleur.MenuController(stage, this);
 
         // Items: label, image, action
-        class Item {
-            final String label;
-            final String imgPath;
-            final Runnable action;
-            Item(String label, String imgPath, Runnable action) { this.label = label; this.imgPath = imgPath; this.action = action; }
-        }
-
-        Item[] items = new Item[] {
-            new Item("Mode Libre", "/images/buttonsimgs/bouton-1.png", menuController::onLibre),
-            new Item("Mode Progressif", "/images/buttonsimgs/bouton-2.png", menuController::onProgression),
-            new Item("Mode Père", "/images/buttonsimgs/bouton-3.png", menuController::onParent),
-            new Item("Memory Game", "/images/buttonsimgs/bouton-4.png", menuController::onMemory),
-            new Item("Mode Endless", "/images/buttonsimgs/bouton-5.png", menuController::onEndless),
-            new Item("Quitter", "/images/buttonsimgs/bouton-6.png", menuController::onQuit)
+        Menu.Item[] items = new Menu.Item[] {
+            new Menu.Item("Mode Libre", "/images/buttonsimgs/bouton-1.png", menuController::onLibre),
+            new Menu.Item("Mode Progressif", "/images/buttonsimgs/bouton-2.png", menuController::onProgression),
+            new Menu.Item("Mode Père", "/images/buttonsimgs/bouton-3.png", menuController::onParent),
+            new Menu.Item("Memory Game", "/images/buttonsimgs/bouton-4.png", menuController::onMemory),
+            new Menu.Item("Mode Endless", "/images/buttonsimgs/bouton-5.png", menuController::onEndless),
+            new Menu.Item("Quitter", "/images/buttonsimgs/bouton-6.png", menuController::onQuit)
         };
 
         // Build cards
@@ -228,9 +217,7 @@ public class Menu extends StackPane {
         javafx.application.Platform.runLater(this::requestFocus);
     }
 
-    private void renderSelection(StackPane[] cards, ImageView[] overlays, Region[] tiles, Text[] captions, int index, boolean animate, Object itemsObj, Label footer) {
-        @SuppressWarnings("unchecked")
-        Menu.Item[] items = (Menu.Item[]) itemsObj;
+    private void renderSelection(StackPane[] cards, ImageView[] overlays, Region[] tiles, Text[] captions, int index, boolean animate, Menu.Item[] items, Label footer) {
         for (int i = 0; i < cards.length; i++) {
             boolean isSelected = (i == index);
             StackPane card = cards[i];
