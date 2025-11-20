@@ -44,7 +44,7 @@ public class SaveSlotView extends BorderPane {
         } else {
             folder = ".maze_sae_saves";
         }
-        int worldCount = parentMode ? 3 : 6;
+        int worldCount = 6;
         this.saveManager = new SaveManager(folder, worldCount, 5);
         this.hint = new Label("↑/↓ sélectionner  •  Entrée confirmer  •  Suppr effacer");
         setPadding(new Insets(10));

@@ -83,9 +83,6 @@ public class WorldSelectView extends BorderPane {
     public void refresh() {
         row.getChildren().clear();
         int maxWorld = save.getProgress().size();
-        if (mode == GameProgressMode.PARENT) {
-            maxWorld = Math.min(3, maxWorld);
-        }
         for (int i = 1; i <= maxWorld; i++) {
             final int idx = i;
             Save.WorldProgress wp = save.getProgress().get(i);
