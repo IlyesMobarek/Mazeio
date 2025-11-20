@@ -28,9 +28,9 @@ public class FunctionalTest {
         assertEquals(20, largeMaze.getHeight());
         
         // Vérifier que tous ont un chemin
-        assertTrue(hasPath(smallMaze));
-        assertTrue(hasPath(mediumMaze));
-        assertTrue(hasPath(largeMaze));
+        assertTrue(TestUtils.hasPath(smallMaze));
+        assertTrue(TestUtils.hasPath(mediumMaze));
+        assertTrue(TestUtils.hasPath(largeMaze));
     }
 
     @Test
@@ -48,9 +48,9 @@ public class FunctionalTest {
         assertTrue(different, "Les labyrinthes générés doivent être différents");
         
         // Mais tous doivent avoir un chemin
-        assertTrue(hasPath(maze1));
-        assertTrue(hasPath(maze2));
-        assertTrue(hasPath(maze3));
+        assertTrue(TestUtils.hasPath(maze1));
+        assertTrue(TestUtils.hasPath(maze2));
+        assertTrue(TestUtils.hasPath(maze3));
     }
 
     @Test
@@ -170,7 +170,7 @@ public class FunctionalTest {
         // Test avec différents pourcentages de murs
         for (int wallPercent = 10; wallPercent <= 80; wallPercent += 10) {
             Maze maze = generator.generate(10, 10, wallPercent);
-            assertTrue(hasPath(maze), 
+            assertTrue(TestUtils.hasPath(maze), 
                 "Labyrinthe avec " + wallPercent + "% de murs doit avoir un chemin");
         }
     }
@@ -223,29 +223,7 @@ public class FunctionalTest {
     }
 
     // Méthodes utilitaires
-    private boolean hasPath(Maze maze) {
-        boolean[][] visited = new boolean[maze.getHeight()][maze.getWidth()];
-        java.util.Queue<Position> queue = new java.util.LinkedList<>();
-        queue.add(maze.getEntry());
-        visited[maze.getEntry().getY()][maze.getEntry().getX()] = true;
-
-        int[][] directions = {{1,0}, {-1,0}, {0,1}, {0,-1}};
-
-        while (!queue.isEmpty()) {
-            Position current = queue.poll();
-            if (current.equals(maze.getExit())) return true;
-
-            for (int[] dir : directions) {
-                int newX = current.getX() + dir[0];
-                int newY = current.getY() + dir[1];
-                if (maze.isInside(newX, newY) && maze.isFree(newX, newY) && !visited[newY][newX]) {
-                    visited[newY][newX] = true;
-                    queue.add(new Position(newX, newY));
-                }
-            }
-        }
-        return false;
-    }
+    // path check consolidated in TestUtils.hasPath
 
     private boolean isOnBorder(Position pos, Maze maze) {
         return pos.getX() == 0 || pos.getX() == maze.getWidth() - 1 ||

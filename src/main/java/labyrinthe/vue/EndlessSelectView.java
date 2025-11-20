@@ -29,26 +29,11 @@ public class EndlessSelectView extends BorderPane {
     public EndlessSelectView() {
         setPadding(new Insets(10));
 
-        Function<String, URL> must = path -> {
-            URL url = getClass().getResource(path);
-            if (url == null) throw new IllegalStateException("Ressource introuvable: " + path);
-            return url;
-        };
+        Function<String, URL> must = labyrinthe.modele.ResourceUtils::must;
 
-        Image bg = new Image(must.apply("/images/fullground.png").toExternalForm(), false);
-        ImageView bgView = new ImageView(bg);
-        bgView.setPreserveRatio(false);
-        bgView.setSmooth(true);
-        bgView.fitWidthProperty().bind(widthProperty());
-        bgView.fitHeightProperty().bind(heightProperty());
-        getChildren().add(0, bgView);
+        getChildren().add(0, ViewUtils.makeBackground(this, "/images/fullground.png"));
 
-        Image logoImg = new Image(must.apply("/images/logo.png").toExternalForm(), 300, 120, true, true);
-        ImageView logoTop = new ImageView(logoImg);
-        logoTop.setPreserveRatio(true);
-        HBox logoBar = new HBox(logoTop);
-        logoBar.setAlignment(Pos.TOP_CENTER);
-        logoBar.setPadding(new Insets(20, 20, 0, 20));
+        HBox logoBar = ViewUtils.createLogoBar("/images/logo.png");
 
         optionRow.setAlignment(Pos.CENTER);
         optionRow.setSpacing(16);
@@ -65,23 +50,15 @@ public class EndlessSelectView extends BorderPane {
         VBox centerBox = new VBox(10, scoreLabel, optionRow);
         centerBox.setAlignment(Pos.CENTER);
         setCenter(centerBox);
-        getStylesheets().add(must.apply("/styles/game.css").toExternalForm());
-        getStylesheets().add(must.apply("/styles/menu.css").toExternalForm());
+        ViewUtils.addStylesheets(this, "/styles/game.css", "/styles/menu.css");
 
         EndlessSelectModel model = new EndlessSelectModel();
         EndlessSelectController controller = new EndlessSelectController(this, model);
         controller.initialize();
 
-        setFocusTraversable(true);
         setOnMouseClicked(e -> controller.onMouseClicked());
         setOnKeyPressed(controller::onKeyPressed);
         final javafx.event.EventHandler<KeyEvent> sceneKeyHandler = controller::onKeyPressed;
-        sceneProperty().addListener((obs, oldS, newS) -> {
-            if (oldS != null) oldS.removeEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
-            if (newS != null) {
-                newS.addEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
-                javafx.application.Platform.runLater(this::requestFocus);
-            }
-        });
+        KeyEventUtils.bindSceneKeyHandler(this, sceneKeyHandler);
     }
 }

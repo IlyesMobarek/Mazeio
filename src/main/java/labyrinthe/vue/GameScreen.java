@@ -27,6 +27,7 @@ public class GameScreen extends BorderPane {
     private final GameController controller = new DefaultGameController();
     private final MazeView globalView;
     private LocalMazeView localView;
+    private final GameScreenController viewController;
     private final TextField widthField = new TextField("15");
     private final TextField heightField = new TextField("15");
     private final TextField wallPctField = new TextField("30");
@@ -41,23 +42,14 @@ public class GameScreen extends BorderPane {
         AudioPlayer.playTheme();
 
         // Background full-screen image like other views
-        Image bg = new Image(must("/images/fullground.png").toExternalForm(), false);
-        ImageView bgView = new ImageView(bg);
-        bgView.setPreserveRatio(false);
-        bgView.setSmooth(true);
-        bgView.fitWidthProperty().bind(widthProperty());
-        bgView.fitHeightProperty().bind(heightProperty());
-        getChildren().add(0, bgView);
+        getChildren().add(0, ViewUtils.makeBackground(this, "/images/fullground.png"));
 
         // Use game stylesheet so HUD/buttons/labels match the design
-        getStylesheets().add(must("/styles/game.css").toExternalForm());
+        ViewUtils.addStylesheets(this, "/styles/game.css");
 
-        Image logoImg = new Image(must("/images/logo.png").toExternalForm(), 300, 120, true, true);
-        ImageView logoTop = new ImageView(logoImg);
-        logoTop.setPreserveRatio(true);
-        HBox logoBar = new HBox(logoTop);
-        logoBar.setAlignment(Pos.TOP_CENTER);
-        logoBar.setPadding(new Insets(20, 20, 0, 20));
+        HBox logoBar = ViewUtils.createLogoBar("/images/logo.png");
+
+        this.viewController = new labyrinthe.controlleur.GameScreenController(this, controller);
 
         
 
@@ -92,8 +84,7 @@ public class GameScreen extends BorderPane {
 
             controls.getChildren().addAll(paramsRow, generateBtn);
             // wire a thin view controller
-            labyrinthe.controlleur.GameScreenController viewController = new labyrinthe.controlleur.GameScreenController(this, controller);
-            generateBtn.setOnAction(e -> viewController.onGenerate());
+            generateBtn.setOnAction(e -> this.viewController.onGenerate());
             // enable/disable fields based on type
             typeBox.getSelectionModel().selectedIndexProperty().addListener((obs, o, n) -> {
                 boolean isPerfect = n != null && n.intValue() == 1;
@@ -135,23 +126,13 @@ public class GameScreen extends BorderPane {
         });
 
         // Clavier (redirigé vers un controller de la vue)
-        GameScreenController viewController = new GameScreenController(this, controller);
-        setOnKeyPressed(viewController::onKeyPressed);
-        final javafx.event.EventHandler<KeyEvent> sceneKeyHandler = viewController::onKeyPressed;
-        sceneProperty().addListener((o, oldS, newS) -> {
-            if (oldS != null) oldS.removeEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
-            if (newS != null) {
-                newS.addEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
-                javafx.application.Platform.runLater(this::requestFocus);
-            }
-        });
+        setOnKeyPressed(this.viewController::onKeyPressed);
+        final javafx.event.EventHandler<KeyEvent> sceneKeyHandler = this.viewController::onKeyPressed;
+        KeyEventUtils.bindSceneKeyHandler(this, sceneKeyHandler);
 
         // En mode progression, générer automatiquement à partir de la configuration active
-        if (!estLibre) generateMaze();
-        else {
-            // Auto-génération par défaut au lancement du mode libre pour éviter l'écran vide
-            generateMaze();
-        }
+        // Auto-génération par défaut au lancement
+        this.viewController.onGenerate();
     }
 
     private VBox createParamSlot(String labelText, javafx.scene.Node field) {
@@ -235,66 +216,20 @@ public class GameScreen extends BorderPane {
         }
     }
 
-    public void generateMaze() {
-        if (labyrinthe.modele.SaveSession.getProgressMode() == labyrinthe.modele.GameProgressMode.MEMORY) {
-            if (controller instanceof DefaultGameController dgc) {
-                dgc.generateMemoryGame();
-            }
-            return; // Important : on s'arrête ici !
-        }
-        // Initialisation des variables du labyrinthe
-        int w = 0;       // largeur
-        int h = 0;       // hauteur
-        int pct = 0;     // pourcentage de murs
+    // Inputs exposed to the controller (free mode)
+    public boolean isFreeModeView() { return estLibre; }
+    public String getWidthText() { return widthField.getText(); }
+    public String getHeightText() { return heightField.getText(); }
+    public String getWallPctText() { return wallPctField.getText(); }
+    public String getMinDistText() { return minDistField.getText(); }
+    public int getTypeIndex() { return typeBox.getSelectionModel().getSelectedIndex(); }
 
-        // Si le mode libre est activé, on récupère les valeurs depuis les champs de saisie
-        labyrinthe.modele.PlayConfig cfg = labyrinthe.modele.SaveSession.getConfig();
-        if (estLibre) {
-            w = parseOrDefault(widthField.getText(), 15);
-            h = parseOrDefault(heightField.getText(), 15);
-            // Type de labyrinthe en mode libre
-            int typeIdx = typeBox.getSelectionModel().getSelectedIndex();
-            boolean isPerfect = (typeIdx == 1);
-            if (isPerfect) {
-                int minDist = clamp(parseOrDefault(minDistField.getText(), 10), 1, w * h);
-                // Enregistrer une config temporaire pour indiquer le type PERFECT et la distance
-                labyrinthe.modele.PlayConfig freeCfg = new labyrinthe.modele.PlayConfig(
-                        0, "free", w, h,
-                        labyrinthe.modele.PlayConfig.MazeType.PERFECT, null, minDist,
-                        3, null
-                );
-                labyrinthe.modele.SaveSession.setConfig(freeCfg);
-                pct = 0; // ignoré en PERFECT
-            } else {
-                pct = clamp(parseOrDefault(wallPctField.getText(), 30), 0, 80);
-                labyrinthe.modele.PlayConfig freeCfg = new labyrinthe.modele.PlayConfig(0, "free", w, h, pct, 3);
-                labyrinthe.modele.SaveSession.setConfig(freeCfg);
-            }
-        } else if (cfg != null) {
-            w = cfg.width;
-            h = cfg.height;
-            pct = cfg.wallPercent;
-            // pas de pseudo transmis à la génération
-        } else {
-            w = 15; h = 15; pct = 30;
-        }
+    private URL must(String path) { return labyrinthe.modele.ResourceUtils.must(path); }
 
-        // Delegate actual generation to the controller.
-        controller.generateGame(w, h, pct);
-
-        // La vue locale sera créée via onGameCreated -> attachGame
-    }
-
+    // Local helpers for current param read (used by getCurrentMazeParams)
     private int parseOrDefault(String s, int def) {
         try { return Integer.parseInt(s.trim()); } catch (Exception e) { return def; }
     }
-
-    private URL must(String path) {
-        URL url = getClass().getResource(path);
-        if (url == null) throw new IllegalStateException("Ressource introuvable: " + path);
-        return url;
-    }
-
     private int clamp(int v, int min, int max) {
         return Math.max(min, Math.min(max, v));
     }

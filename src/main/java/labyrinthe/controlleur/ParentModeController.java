@@ -13,6 +13,7 @@ import javafx.scene.layout.Pane;
  * Ancien contrôleur expérimental pour un mode parent basé sur FXML.
  * Conservé comme référence ; le gameplay parent réel est désormais géré par {@link DefaultGameController}.
  */
+@Deprecated
 public class ParentModeController {
 /*
     @FXML

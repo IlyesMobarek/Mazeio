@@ -25,14 +25,14 @@ public class Menu extends StackPane {
      * @param showLoading if true, display the loading overlay animation; otherwise show menu immediately
      */
     public Menu(Stage stage, boolean showLoading) {
-        Image bg = new Image(must("/images/fullground.png").toExternalForm(), false);
+        Image bg = new Image(labyrinthe.modele.ResourceUtils.must("/images/fullground.png").toExternalForm(), false);
         ImageView bgView = new ImageView(bg);
         bgView.setPreserveRatio(false);
         bgView.setSmooth(true);
         bgView.fitWidthProperty().bind(widthProperty());
         bgView.fitHeightProperty().bind(heightProperty());
 
-        Image logoImg = new Image(must("/images/logo.png").toExternalForm(), 300, 120, true, true);
+        Image logoImg = new Image(labyrinthe.modele.ResourceUtils.must("/images/logo.png").toExternalForm(), 300, 120, true, true);
         ImageView logo = new ImageView(logoImg);
         logo.setFitWidth(300);
         logo.setPreserveRatio(true);
@@ -74,7 +74,7 @@ public class Menu extends StackPane {
         buttons.setOpacity(0);
         buttons.setTranslateY(30);
 
-        Image fullLogoImg = new Image(must("/images/fulllogo.png").toExternalForm(), 260, 260, true, true);
+        Image fullLogoImg = new Image(labyrinthe.modele.ResourceUtils.must("/images/fulllogo.png").toExternalForm(), 260, 260, true, true);
         ImageView splashLogo = new ImageView(fullLogoImg);
         splashLogo.setPreserveRatio(true);
 
@@ -89,7 +89,7 @@ public class Menu extends StackPane {
         overlay.getStyleClass().add("overlay");
 
         getChildren().addAll(bgView, topLogo, buttons, overlay);
-        getStylesheets().add(must("/styles/menu.css").toExternalForm());
+        ViewUtils.addStylesheets(this, "/styles/menu.css");
 
         stage.setFullScreen(true);
         stage.setFullScreenExitHint("");
@@ -146,9 +146,5 @@ public class Menu extends StackPane {
         }
     }
 
-    private URL must(String path) {
-        URL url = getClass().getResource(path);
-        if (url == null) throw new IllegalStateException("Ressource introuvable: " + path);
-        return url;
-    }
+    private URL must(String path) { return labyrinthe.modele.ResourceUtils.must(path); }
 }

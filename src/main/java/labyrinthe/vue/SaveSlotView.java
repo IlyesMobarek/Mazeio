@@ -36,20 +36,9 @@ public class SaveSlotView extends BorderPane {
         this.hint = new Label("↑/↓ sélectionner  •  Entrée confirmer  •  Suppr effacer");
         setPadding(new Insets(10));
 
-        Image bg = new Image(must("/images/fullground.png").toExternalForm(), false);
-        ImageView bgView = new ImageView(bg);
-        bgView.setPreserveRatio(false);
-        bgView.setSmooth(true);
-        bgView.fitWidthProperty().bind(widthProperty());
-        bgView.fitHeightProperty().bind(heightProperty());
-        getChildren().add(0, bgView);
+        getChildren().add(0, ViewUtils.makeBackground(this, "/images/fullground.png"));
 
-        Image logoImg = new Image(must("/images/logo.png").toExternalForm(), 300, 120, true, true);
-        ImageView logoTop = new ImageView(logoImg);
-        logoTop.setPreserveRatio(true);
-        HBox logoBar = new HBox(logoTop);
-        logoBar.setAlignment(Pos.TOP_CENTER);
-        logoBar.setPadding(new Insets(20, 20, 0, 20));
+        HBox logoBar = ViewUtils.createLogoBar("/images/logo.png");
 
         slotsBox.setAlignment(Pos.CENTER);
         BorderPane.setMargin(slotsBox, new Insets(20, 40, 40, 40));
@@ -64,24 +53,16 @@ public class SaveSlotView extends BorderPane {
         wrapper.setAlignment(Pos.TOP_CENTER);
         setCenter(wrapper);
 
-        getStylesheets().add(must("/styles/game.css").toExternalForm());
+        ViewUtils.addStylesheets(this, "/styles/game.css");
 
         refreshSlots();
 
         // Delegate input events to controller
-        setFocusTraversable(true);
         labyrinthe.controlleur.SaveSlotController controller = new labyrinthe.controlleur.SaveSlotController(this);
         setOnMouseClicked(e -> controller.onMouseClicked());
         setOnKeyPressed(controller::onKeyPressed);
-        // Keep a stable handler reference so we can remove it when the view is detached
         final javafx.event.EventHandler<KeyEvent> sceneKeyHandler = controller::onKeyPressed;
-        sceneProperty().addListener((obs, oldS, newS) -> {
-            if (oldS != null) oldS.removeEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
-            if (newS != null) {
-                newS.addEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
-                javafx.application.Platform.runLater(this::requestFocus);
-            }
-        });
+        KeyEventUtils.bindSceneKeyHandler(this, sceneKeyHandler);
     }
 
     public void handleKey(KeyEvent e) {
@@ -161,10 +142,6 @@ public class SaveSlotView extends BorderPane {
         SceneUtils.replaceRoot(s, menu, getWidth(), getHeight());
     }
 
-    private URL must(String path) {
-        URL url = getClass().getResource(path);
-        if (url == null) throw new IllegalStateException("Ressource introuvable: " + path);
-        return url;
-    }
+    private URL must(String path) { return labyrinthe.modele.ResourceUtils.must(path); }
 }
 

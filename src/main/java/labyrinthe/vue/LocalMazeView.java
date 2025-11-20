@@ -36,13 +36,7 @@ public class LocalMazeView extends BorderPane implements GameObserver {
 
         setPadding(new Insets(10));
 
-        Image bg = new Image(must("/images/fullground.png").toExternalForm(), false);
-        ImageView bgView = new ImageView(bg);
-        bgView.setPreserveRatio(false);
-        bgView.setSmooth(true);
-        bgView.fitWidthProperty().bind(widthProperty());
-        bgView.fitHeightProperty().bind(heightProperty());
-        getChildren().add(0, bgView);
+        getChildren().add(0, ViewUtils.makeBackground(this, "/images/fullground.png"));
 
         Image logoImg = new Image(must("/images/logo.png").toExternalForm(), 260, 100, true, true);
         ImageView logoTop = new ImageView(logoImg);
@@ -68,7 +62,7 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         setCenter(canvasContainer);
         BorderPane.setMargin(canvasContainer, new Insets(10));
 
-        getStylesheets().add(must("/styles/game.css").toExternalForm());
+        ViewUtils.addStylesheets(this, "/styles/game.css");
 
         // Sprites / Textures
         Image playerSprite = new Image(must("/images/pers1.png").toExternalForm());
@@ -92,17 +86,10 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         // memory is set on game creation
 
         // Keyboard handling with reliable focus: use a thin controller
-        setFocusTraversable(true);
         labyrinthe.controlleur.LocalMazeController viewController = new labyrinthe.controlleur.LocalMazeController(this, this.controller);
         setOnMouseClicked(e -> viewController.onMouseClicked());
         final javafx.event.EventHandler<KeyEvent> sceneKeyHandler = viewController::onKeyPressed;
-        sceneProperty().addListener((obs, oldS, newS) -> {
-            if (oldS != null) oldS.removeEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
-            if (newS != null) {
-                newS.addEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
-                javafx.application.Platform.runLater(this::requestFocus);
-            }
-        });
+        KeyEventUtils.bindSceneKeyHandler(this, sceneKeyHandler);
 
         controller.addObserver(this);
         requestFocus();
@@ -142,11 +129,7 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         }, () -> {});
     }
 
-    private URL must(String path) {
-        URL url = getClass().getResource(path);
-        if (url == null) throw new IllegalStateException("Ressource introuvable: " + path);
-        return url;
-    }
+    private URL must(String path) { return labyrinthe.modele.ResourceUtils.must(path); }
     // ——— GameObserver ———
     @Override
     public void onGameCreated(Object game) {
@@ -173,60 +156,21 @@ public class LocalMazeView extends BorderPane implements GameObserver {
     public void onGameWon(Object game) {
         if(!(game instanceof StandardGame) || game==null) return;
         this.game = (StandardGame) game;
-
         if (getScene() == null || getScene().getWindow() == null) return;
         Stage s = (Stage) getScene().getWindow();
-        String msg;
-        if (this.game instanceof MemoryGame) {
-            int seconds = this.game.getElapsedSeconds();
-            int minutes = seconds / 60;
-            int secs = seconds % 60;
-            String timeStr = String.format("%02d:%02d", minutes, secs);
-            msg = "Bébé retrouvé en " + timeStr;
-        } else {
-            msg = "Sortie atteinte en " + (this.game != null ? this.game.getFormattedTime() : "");
-        }
-        PopupOverlay.showInfo(s, "Victoire", msg, () -> {
-            // If this LocalMazeView is inside a GameScreen and we're in free mode,
-            // regenerate a new maze via the controller so the GameScreen remains active.
-            if (estLibre) {
-                javafx.scene.Node parent = getParent();
-                while (parent != null && !(parent instanceof GameScreen)) parent = parent.getParent();
-                if (parent instanceof GameScreen) {
-                    GameScreen gs = (GameScreen) parent;
-                    int[] params = gs.getCurrentMazeParams();
-                    if (params != null) controller.generateGame(params[0], params[1], params[2]);
-                    return;
-                }
+        PlayConfig cfg = SaveSession.getConfig();
+        Runnable regenerate = () -> {
+            javafx.scene.Node parent = getParent();
+            while (parent != null && !(parent instanceof GameScreen)) parent = parent.getParent();
+            if (parent instanceof GameScreen) {
+                GameScreen gs = (GameScreen) parent;
+                int[] params = gs.getCurrentMazeParams();
+                if (params != null) controller.generateGame(params[0], params[1], params[2]);
+            } else {
+                switchToGlobal();
             }
-
-            // Progression mode: go back to world select, unless endless difficulty was used
-            if (!estLibre) {
-                PlayConfig cfg = SaveSession.getConfig();
-                // Vérifier si on vient du endless (difficulté "endless" ou "memory" avec worldIndex 0)
-                if (cfg != null && ("endless".equalsIgnoreCase(cfg.difficulty) || 
-                    ("memory".equalsIgnoreCase(cfg.difficulty) && cfg.worldIndex == 0))) {
-                    SaveSession.incrementLabyrinthFinished();
-                    EndlessSelectView endless = new EndlessSelectView();
-                    SceneUtils.replaceRoot(s, endless, getWidth(), getHeight());
-                    return;
-                } else {
-                    // Memory depuis le menu : retour au menu
-                    if (cfg != null && "memory".equalsIgnoreCase(cfg.difficulty)) {
-                        Menu menu = new Menu(s, false);
-                        SceneUtils.replaceRoot(s, menu, getWidth(), getHeight());
-                        return;
-                    }
-                    Save active = SaveSession.get();
-                    WorldSelectView w = new WorldSelectView(active != null ? active : new Save("temp", "temp", 3));
-                    SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
-                    return;
-                }
-            }
-
-            // Fallback: switch to global view
-            switchToGlobal();
-        });
+        };
+        NavigationUtils.showVictory(s, estLibre, cfg, this.game, regenerate);
     }
 }
 

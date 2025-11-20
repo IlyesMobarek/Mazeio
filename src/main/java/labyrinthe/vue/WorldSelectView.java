@@ -42,20 +42,9 @@ public class WorldSelectView extends BorderPane {
         } catch (Exception ignored) {}
         setPadding(new Insets(10));
 
-        Image bg = new Image(must("/images/fullground.png").toExternalForm(), false);
-        ImageView bgView = new ImageView(bg);
-        bgView.setPreserveRatio(false);
-        bgView.setSmooth(true);
-        bgView.fitWidthProperty().bind(widthProperty());
-        bgView.fitHeightProperty().bind(heightProperty());
-        getChildren().add(0, bgView);
+        getChildren().add(0, ViewUtils.makeBackground(this, "/images/fullground.png"));
 
-        Image logoImg = new Image(must("/images/logo.png").toExternalForm(), 300, 120, true, true);
-        ImageView logoTop = new ImageView(logoImg);
-        logoTop.setPreserveRatio(true);
-        HBox logoBar = new HBox(logoTop);
-        logoBar.setAlignment(Pos.TOP_CENTER);
-        logoBar.setPadding(new Insets(20, 20, 0, 20));
+        HBox logoBar = ViewUtils.createLogoBar("/images/logo.png");
 
         row.setAlignment(Pos.CENTER);
         BorderPane.setMargin(row, new Insets(20));
@@ -66,23 +55,16 @@ public class WorldSelectView extends BorderPane {
         setTop(top);
 
         setCenter(row);
-        getStylesheets().add(must("/styles/game.css").toExternalForm());
+        ViewUtils.addStylesheets(this, "/styles/game.css");
 
         refresh();
 
         // wire a controller to handle input
-        setFocusTraversable(true);
         this.controller = new labyrinthe.controlleur.WorldSelectController(this);
         setOnMouseClicked(e -> this.controller.onMouseClicked());
         setOnKeyPressed(this.controller::onKeyPressed);
         final javafx.event.EventHandler<KeyEvent> sceneKeyHandler = this.controller::onKeyPressed;
-        sceneProperty().addListener((obs, oldS, newS) -> {
-            if (oldS != null) oldS.removeEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
-            if (newS != null) {
-                newS.addEventFilter(KeyEvent.KEY_PRESSED, sceneKeyHandler);
-                javafx.application.Platform.runLater(this::requestFocus);
-            }
-        });
+        KeyEventUtils.bindSceneKeyHandler(this, sceneKeyHandler);
     }
 
     public void handleKey(KeyEvent e) {
@@ -158,10 +140,6 @@ public class WorldSelectView extends BorderPane {
     // Called by controller
     public void setSelectedWorld(int idx) { this.selectedWorld = idx; refresh(); }
 
-    private URL must(String path) {
-        URL url = getClass().getResource(path);
-        if (url == null) throw new IllegalStateException("Ressource introuvable: " + path);
-        return url;
-    }
+    private URL must(String path) { return labyrinthe.modele.ResourceUtils.must(path); }
 }
 

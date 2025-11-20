@@ -28,15 +28,9 @@ public class ParentGameScreen extends BorderPane {
         setPadding(new Insets(10));
 
         // --- fond comme les autres vues ---
-        Image bg = new Image(must("/images/fullground.png").toExternalForm(), false);
-        ImageView bgView = new ImageView(bg);
-        bgView.setPreserveRatio(false);
-        bgView.setSmooth(true);
-        bgView.fitWidthProperty().bind(widthProperty());
-        bgView.fitHeightProperty().bind(heightProperty());
-        getChildren().add(0, bgView);
+        getChildren().add(0, ViewUtils.makeBackground(this, "/images/fullground.png"));
 
-        getStylesheets().add(must("/styles/game.css").toExternalForm());
+        ViewUtils.addStylesheets(this, "/styles/game.css");
 
         globalView = new MazeView(controller, false);
         globalView.setExternalControl(true);

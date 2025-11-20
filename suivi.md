@@ -123,6 +123,17 @@ Graphisme : Implémentation visuelle du Brouillard (sprites de nuages) et correc
   Audio & Ambiance :Développement du singleton AudioPlayer pour la gestion de la musique de fond (mazeiosong.mp3).
 * Nouveaux Modes de Jeu : "Memory Game" (mémorisation chronométrée avec brouillard).
 
+#### 20 novembre 2025 — Dimitri Kaimakliotis
+- Consolidation UI (réduction des duplications) :
+  - Création de `ViewUtils` (fond plein écran, barre de logo, styles partagés) et `KeyEventUtils` (gestion centralisée des handlers clavier au niveau de la scène).
+  - Adoption de ces utilitaires dans `Menu`, `SaveSlotView`, `WorldSelectView`, `DifficultySelectView`, `EndlessSelectView`, `GameScreen`, `MazeView`, `LocalMazeView`, `ParentGameScreen`.
+- Chargement de ressources unifié : `ResourceUtils.must(...)` remplace les duplications de méthodes `must()` dans les vues.
+- Presets de génération centralisés : `PlayConfigPresets` mappe monde/difficulté → `PlayConfig` (monde 4 proche, 5 moyen, 6 très éloigné) pour la distance entrée-sortie; `DifficultySelectView` utilise désormais ces presets.
+- Respect MVC : assemblage de la config du mode libre déplacé de `GameScreen` vers `GameScreenController` (les vues ne font plus de logique de construction).
+- Navigation/victoire unifiées : extraction dans `NavigationUtils`, réutilisée par `MazeView` et `LocalMazeView` (retour monde, endless, memory, ou régénération en mode libre).
+- Tests : déduplication de la logique BFS via `TestUtils.hasPath(...)` et mise à jour des tests existants pour l’utiliser.
+- FXML : renommage du contrôleur FXML en `WorldSelectFXMLController` et correction du binding dans `WorldSelectView.fxml` pour éviter la confusion avec `controlleur.WorldSelectController`.
+
 
 ## Avancement global
 

@@ -35,7 +35,7 @@ public class MazeTest {
 
     @Test
     void maze_should_have_path_between_entry_and_exit() {
-        assertTrue(hasPath(maze), "Il devrait exister un chemin entre entrée et sortie");
+        assertTrue(TestUtils.hasPath(maze), "Il devrait exister un chemin entre entrée et sortie");
     }
 
     @Test
@@ -54,27 +54,5 @@ public class MazeTest {
         assertFalse(player.move(-1, 0, maze), "Le joueur ne doit pas pouvoir sortir du labyrinthe");
     }
 
-    private boolean hasPath(Maze maze) {
-        boolean[][] visited = new boolean[maze.getHeight()][maze.getWidth()];
-        Queue<Position> q = new LinkedList<>();
-        q.add(maze.getEntry());
-        visited[maze.getEntry().getY()][maze.getEntry().getX()] = true;
-
-        int[][] dirs = {{1,0}, {-1,0}, {0,1}, {0,-1}};
-
-        while (!q.isEmpty()) {
-            Position p = q.poll();
-            if (p.equals(maze.getExit())) return true;
-
-            for (int[] d : dirs) {
-                int nx = p.getX() + d[0];
-                int ny = p.getY() + d[1];
-                if (maze.isInside(nx, ny) && maze.isFree(nx, ny) && !visited[ny][nx]) {
-                    visited[ny][nx] = true;
-                    q.add(new Position(nx, ny));
-                }
-            }
-        }
-        return false;
-    }
+    // path check consolidated in TestUtils.hasPath
 }
