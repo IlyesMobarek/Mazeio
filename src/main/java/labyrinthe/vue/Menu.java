@@ -5,6 +5,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
@@ -44,16 +45,28 @@ public class Menu extends StackPane {
         HBox topLogo = new HBox(logo);
         topLogo.setAlignment(Pos.TOP_CENTER);
         topLogo.setPadding(new Insets(30, 20, 0, 20));
-        topLogo.setOpacity(0);
 
-        Text title = new Text("MAZEIO BETA");
-        title.getStyleClass().add("title");
+        Text headerTitle = new Text("mazeio - sauvez le bébé !");
+        headerTitle.getStyleClass().add("title");
+        VBox header = new VBox(6, topLogo, headerTitle);
+        header.setAlignment(Pos.TOP_CENTER);
+        header.setOpacity(0);
+        StackPane.setAlignment(header, Pos.TOP_CENTER);
 
         // Horizontal carousel (PS4-like)
         HBox carousel = new HBox(20);
         carousel.setAlignment(Pos.CENTER);
         carousel.setPadding(new Insets(20));
         carousel.setOpacity(0);
+        StackPane.setAlignment(carousel, Pos.CENTER);
+
+        // Bottom bar showing current selection
+        Label selectionLabel = new Label("");
+        selectionLabel.setStyle("-fx-font-size: 20px; -fx-text-fill: white; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 8, 0, 0, 0);");
+        HBox bottomBar = new HBox(selectionLabel);
+        bottomBar.setAlignment(Pos.CENTER);
+        bottomBar.setPadding(new Insets(12, 20, 20, 20));
+        StackPane.setAlignment(bottomBar, Pos.BOTTOM_CENTER);
 
         // Loading overlay (unchanged)
         Image fullLogoImg = new Image(labyrinthe.modele.ResourceUtils.must("/images/fulllogo.png").toExternalForm(), 260, 260, true, true);
@@ -70,14 +83,14 @@ public class Menu extends StackPane {
         StackPane overlay = new StackPane(loadingBox);
         overlay.getStyleClass().add("overlay");
 
-        getChildren().addAll(bgView, topLogo, carousel, overlay);
+        getChildren().addAll(bgView, header, carousel, bottomBar, overlay);
         ViewUtils.addStylesheets(this, "/styles/menu.css");
 
         stage.setFullScreen(true);
         stage.setFullScreenExitHint("");
 
         // Build carousel content
-        buildCarousel(stage, carousel);
+        buildCarousel(stage, carousel, selectionLabel);
 
         // Loading animation timeline
         Timeline tl = new Timeline(
@@ -91,15 +104,9 @@ public class Menu extends StackPane {
         fadeOut.setFromValue(1);
         fadeOut.setToValue(0);
 
-        FadeTransition logoFade = new FadeTransition(Duration.millis(300), topLogo);
-        logoFade.setFromValue(0);
-        logoFade.setToValue(1);
-
-        ScaleTransition logoPop = new ScaleTransition(Duration.millis(300), topLogo);
-        logoPop.setFromX(0.95);
-        logoPop.setFromY(0.95);
-        logoPop.setToX(1.0);
-        logoPop.setToY(1.0);
+        FadeTransition headerFade = new FadeTransition(Duration.millis(300), header);
+        headerFade.setFromValue(0);
+        headerFade.setToValue(1);
 
         FadeTransition carouselFade = new FadeTransition(Duration.millis(380), carousel);
         carouselFade.setFromValue(0);
@@ -111,7 +118,7 @@ public class Menu extends StackPane {
                 fadeOut.play();
                 SequentialTransition seq = new SequentialTransition(
                         new PauseTransition(Duration.millis(120)),
-                        new ParallelTransition(carouselFade, new ParallelTransition(logoFade, logoPop))
+                        new ParallelTransition(carouselFade, headerFade)
                 );
                 seq.play();
             });
@@ -119,12 +126,12 @@ public class Menu extends StackPane {
         } else {
             overlay.setVisible(false);
             overlay.setMouseTransparent(true);
-            topLogo.setOpacity(1);
+            header.setOpacity(1);
             carousel.setOpacity(1);
         }
     }
 
-    private void buildCarousel(Stage stage, HBox carousel) {
+    private void buildCarousel(Stage stage, HBox carousel, Label selectionLabel) {
         // Delegate actions to MenuController so that views only dispatch events.
         labyrinthe.controlleur.MenuController menuController = new labyrinthe.controlleur.MenuController(stage, this);
 
@@ -184,11 +191,11 @@ public class Menu extends StackPane {
             // Mouse interactions
             final int idx = i;
             card.setOnMouseEntered(e -> {
-                renderSelection(cards, overlays, tiles, captions, idx, true);
+                renderSelection(cards, overlays, tiles, captions, idx, true, items, selectionLabel);
             });
             card.setOnMouseClicked(e -> {
-                renderSelection(cards, overlays, tiles, captions, idx, true);
-                if (e.getClickCount() == 2) items[idx].action.run();
+                renderSelection(cards, overlays, tiles, captions, idx, true, items, selectionLabel);
+                items[idx].action.run();
             });
 
             cards[i] = card;
@@ -200,17 +207,17 @@ public class Menu extends StackPane {
 
         // Selection and keyboard navigation
         final int[] selected = {0};
-        renderSelection(cards, overlays, tiles, captions, selected[0], false);
+        renderSelection(cards, overlays, tiles, captions, selected[0], false, items, selectionLabel);
 
         setFocusTraversable(true);
         setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.LEFT) {
                 selected[0] = (selected[0] - 1 + cards.length) % cards.length;
-                renderSelection(cards, overlays, tiles, captions, selected[0], true);
+                renderSelection(cards, overlays, tiles, captions, selected[0], true, items, selectionLabel);
                 e.consume();
             } else if (e.getCode() == KeyCode.RIGHT) {
                 selected[0] = (selected[0] + 1) % cards.length;
-                renderSelection(cards, overlays, tiles, captions, selected[0], true);
+                renderSelection(cards, overlays, tiles, captions, selected[0], true, items, selectionLabel);
                 e.consume();
             } else if (e.getCode() == KeyCode.ENTER) {
                 items[selected[0]].action.run();
@@ -221,7 +228,9 @@ public class Menu extends StackPane {
         javafx.application.Platform.runLater(this::requestFocus);
     }
 
-    private void renderSelection(StackPane[] cards, ImageView[] overlays, Region[] tiles, Text[] captions, int index, boolean animate) {
+    private void renderSelection(StackPane[] cards, ImageView[] overlays, Region[] tiles, Text[] captions, int index, boolean animate, Object itemsObj, Label footer) {
+        @SuppressWarnings("unchecked")
+        Menu.Item[] items = (Menu.Item[]) itemsObj;
         for (int i = 0; i < cards.length; i++) {
             boolean isSelected = (i == index);
             StackPane card = cards[i];
@@ -262,11 +271,22 @@ public class Menu extends StackPane {
                 card.setScaleY(targetScale);
             }
         }
+        if (footer != null && items != null && index >= 0 && index < items.length) {
+            footer.setText(items[index].label);
+        }
     }
 
     private URL must(String path) {
         URL url = getClass().getResource(path);
         if (url == null) throw new IllegalStateException("Ressource introuvable: " + path);
         return url;
+    }
+
+    // Inner class access for renderSelection casting
+    private static final class Item {
+        final String label;
+        final String imgPath;
+        final Runnable action;
+        Item(String label, String imgPath, Runnable action) { this.label = label; this.imgPath = imgPath; this.action = action; }
     }
 }
