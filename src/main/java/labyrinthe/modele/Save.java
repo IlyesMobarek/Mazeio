@@ -33,6 +33,7 @@ public class Save {
     private String id;
     private String name;
     private Map<Integer, WorldProgress> progress = new HashMap<>();
+    private Map<String, DifficultyStats> parentStats = new HashMap<>();
     private Meta meta = new Meta();
 
     public Save(String id, String name, int worldCount) {
@@ -43,6 +44,7 @@ public class Save {
             wp.unlocked = (i == 1);
             progress.put(i, wp);
         }
+        initParentStats();
         String now = isoNow();
         meta.createdAt = now;
         meta.updatedAt = now;
@@ -58,8 +60,21 @@ public class Save {
     public void setName(String n) { name = n; touch(); }
     public Map<Integer, WorldProgress> getProgress() { return progress; }
     public Meta getMeta() { return meta; }
+    public Map<String, DifficultyStats> getParentStats() {
+        initParentStats();
+        return parentStats;
+    }
 
     public void touch() { meta.updatedAt = isoNow(); }
+
+    private void initParentStats() {
+        if (parentStats == null) parentStats = new HashMap<>();
+    }
+    private String parentKey(int worldIndex, String difficulty) {
+        if (worldIndex <= 0) worldIndex = 1;
+        String diff = (difficulty == null || difficulty.isBlank()) ? "easy" : difficulty.toLowerCase();
+        return worldIndex + ":" + diff;
+    }
 
     public void recordCompletion(int worldIndex, String difficulty, int timeSeconds, Integer pathLen) {
         // mise a jour de la sauvegarde
@@ -81,6 +96,30 @@ public class Save {
         touch();
     }
 
+    public void recordParentCompletion(int worldIndex, String difficulty, int timeSeconds) {
+        if (difficulty == null) return;
+        initParentStats();
+        String key = parentKey(worldIndex, difficulty);
+        DifficultyStats stats = parentStats.computeIfAbsent(key, k -> new DifficultyStats());
+        stats.completed = true;
+        stats.tries = (stats.tries == null ? 1 : stats.tries + 1);
+        if (stats.bestTime == null || timeSeconds < stats.bestTime) {
+            stats.bestTime = timeSeconds;
+        }
+        touch();
+    }
+
+    public Integer getParentBestTime(int worldIndex, String difficulty) {
+        if (difficulty == null) return null;
+        initParentStats();
+        DifficultyStats stats = parentStats.get(parentKey(worldIndex, difficulty));
+        if (stats == null && worldIndex > 1) {
+            // fallback to legacy key (without world) if present
+            stats = parentStats.get(difficulty);
+        }
+        return stats != null ? stats.bestTime : null;
+    }
+
     /**
      * Ensure the save has progress entries for worlds up to worldCount.
      * Newly added worlds are locked by default (only world 1 unlocked if missing).
@@ -97,5 +136,3 @@ public class Save {
         touch();
     }
 }
-
-

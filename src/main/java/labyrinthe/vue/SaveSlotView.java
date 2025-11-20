@@ -35,7 +35,8 @@ public class SaveSlotView extends BorderPane {
     public SaveSlotView(GameProgressMode mode) {
         this.mode = mode == null ? GameProgressMode.PROGRESSION : mode;
         String folder = (this.mode == GameProgressMode.PARENT) ? ".maze_sae_parent_saves" : ".maze_sae_saves";
-        this.saveManager = new SaveManager(folder, 6, 5);
+        int worldCount = (this.mode == GameProgressMode.PARENT) ? 3 : 6;
+        this.saveManager = new SaveManager(folder, worldCount, 5);
         this.hint = new Label("↑/↓ sélectionner  •  Entrée confirmer  •  Suppr effacer");
         setPadding(new Insets(10));
 
@@ -171,4 +172,3 @@ public class SaveSlotView extends BorderPane {
         return url;
     }
 }
-
