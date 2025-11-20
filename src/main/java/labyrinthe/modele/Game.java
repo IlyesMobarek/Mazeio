@@ -17,6 +17,7 @@ public interface Game {
         public boolean isModeStandard();
         public boolean isModeParent();
         public boolean isMotherMode();
+        default boolean isFatherMode() { return isModeParent() && !isMotherMode(); }
         String getFormattedTime();
 
 }

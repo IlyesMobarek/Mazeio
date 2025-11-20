@@ -21,18 +21,30 @@ public class SaveSlotView extends BorderPane {
 
     private final SaveManager saveManager;
     private final GameProgressMode mode;
+    private final boolean motherMode;
     private int selectedIndex = 0; // 0..4
     private final VBox slotsBox = new VBox(20);
     private final Label hint;
 
     public SaveSlotView() {
-        this(GameProgressMode.PROGRESSION);
+        this(GameProgressMode.PROGRESSION, false);
     }
 
     public SaveSlotView(GameProgressMode mode) {
+        this(mode, false);
+    }
+
+    public SaveSlotView(GameProgressMode mode, boolean motherMode) {
         this.mode = mode == null ? GameProgressMode.PROGRESSION : mode;
-        String folder = (this.mode == GameProgressMode.PARENT) ? ".maze_sae_parent_saves" : ".maze_sae_saves";
-        int worldCount = (this.mode == GameProgressMode.PARENT) ? 3 : 6;
+        this.motherMode = motherMode;
+        boolean parentMode = this.mode == GameProgressMode.PARENT;
+        String folder;
+        if (parentMode) {
+            folder = motherMode ? ".maze_sae_mother_saves" : ".maze_sae_parent_saves";
+        } else {
+            folder = ".maze_sae_saves";
+        }
+        int worldCount = parentMode ? 3 : 6;
         this.saveManager = new SaveManager(folder, worldCount, 5);
         this.hint = new Label("↑/↓ sélectionner  •  Entrée confirmer  •  Suppr effacer");
         setPadding(new Insets(10));
@@ -131,7 +143,8 @@ public class SaveSlotView extends BorderPane {
     public void goWorldSelect(Save save) {
         Stage s = (Stage) getScene().getWindow();
         labyrinthe.modele.SaveSession.set(save, selectedIndex + 1, saveManager, mode);
-        WorldSelectView w = new WorldSelectView(save, mode, saveManager);
+        labyrinthe.modele.SaveSession.setParentMotherMode(motherMode);
+        WorldSelectView w = new WorldSelectView(save, mode, saveManager, motherMode);
         SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
     }
 

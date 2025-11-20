@@ -1,5 +1,6 @@
 package labyrinthe.controlleur;
 
+import labyrinthe.modele.GameProgressMode;
 import labyrinthe.modele.PlayConfig;
 import labyrinthe.modele.Save;
 import labyrinthe.modele.SaveManager;
@@ -28,5 +29,15 @@ public class StaticGameSessionContext implements GameSessionContext {
     public SaveManager getSaveManager() {
         SaveManager manager = SaveSession.getManager();
         return manager != null ? manager : new SaveManager();
+    }
+
+    @Override
+    public GameProgressMode getProgressMode() {
+        return SaveSession.getProgressMode();
+    }
+
+    @Override
+    public boolean isParentMotherMode() {
+        return SaveSession.isParentMotherMode();
     }
 }

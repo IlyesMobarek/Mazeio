@@ -7,7 +7,8 @@ public class SaveSession {
     private static int activeSlotIndex = -1; // 1..5
     private static SaveManager activeManager = new SaveManager();
     private static GameProgressMode progressMode = GameProgressMode.PROGRESSION;
-    //endless
+    private static boolean parentMotherMode = false;
+    // endless
     private static int labyrinthFinished = 0;
     private static boolean endlessRerollAvailable = true;
 
@@ -20,11 +21,16 @@ public class SaveSession {
         activeSlotIndex = slotIndex;
         activeManager = manager;
         progressMode = mode;
+        if (mode != GameProgressMode.PARENT) {
+            parentMotherMode = false;
+        }
     }
     public static Save get() { return activeSave; }
     public static int getSlotIndex() { return activeSlotIndex; }
     public static SaveManager getManager() { return activeManager; }
     public static GameProgressMode getProgressMode() { return progressMode; }
+    public static void setParentMotherMode(boolean motherMode) { parentMotherMode = motherMode; }
+    public static boolean isParentMotherMode() { return parentMotherMode; }
 
     //methode pour modifier la disposition du labyrinthe
     public static void setConfig(PlayConfig cfg) { activeConfig = cfg; }
@@ -42,4 +48,3 @@ public class SaveSession {
 
     public static void consumeEndlessReroll() { endlessRerollAvailable = false; }
 }
-
