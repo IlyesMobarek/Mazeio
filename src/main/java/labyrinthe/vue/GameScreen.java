@@ -5,7 +5,6 @@ import java.net.URL;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -19,7 +18,6 @@ import labyrinthe.controlleur.GameController;
 import labyrinthe.controlleur.GameObserver;
 import labyrinthe.controlleur.GameScreenController;
 import labyrinthe.modele.*;
-
 
 /**
  * Affiche deux vues : globale (grande) et locale (petite) côte à côte.
@@ -61,16 +59,19 @@ public class GameScreen extends BorderPane {
         logoBar.setAlignment(Pos.TOP_CENTER);
         logoBar.setPadding(new Insets(20, 20, 0, 20));
 
-        FlowPane controls = new FlowPane();
-        controls.setHgap(10);
-        controls.setVgap(8);
-        controls.setAlignment(Pos.CENTER_LEFT);
-        controls.getStyleClass().add("hud");
+        
 
         muteBtn.setOnAction(e -> AudioPlayer.toggleMute());
         muteBtn.getStyleClass().add("menu-btn");
-
+        VBox top ;
         if(estLibre) {
+            // En mode libre, on affiche les paramètres de génération
+            FlowPane controls = new FlowPane();
+            controls.setHgap(10);
+            controls.setVgap(8);
+            controls.setAlignment(Pos.CENTER_LEFT);
+            controls.getStyleClass().add("hud");
+
             typeBox.getItems().addAll("Aléatoire", "Parfait");
             typeBox.getSelectionModel().select(0);
             widthField.setPrefColumnCount(4);
@@ -101,15 +102,12 @@ public class GameScreen extends BorderPane {
             });
             wallPctField.setDisable(false);
             minDistField.setDisable(true);
-        }else {
-            // In progression mode, show instructions instead of parameters; they are driven by selection
-            controls.getChildren().addAll(
-                    new Label("Progression: utilisez les écrans de sélection pour choisir monde et difficulté."),
-                    new Label("Appuyez sur L pour la Vue Locale, G pour la Vue Globale.")
-            );
+            top = new VBox(10, logoBar, controls);
+        }else{
+            top = new VBox(10, logoBar);
         }
 
-        VBox top = new VBox(10, logoBar, controls);
+        
         top.setPadding(new Insets(10, 10, 0, 10));
         setTop(top);
 
@@ -125,11 +123,9 @@ public class GameScreen extends BorderPane {
         content.setAlignment(Pos.CENTER);
         HBox.setHgrow(globalView, Priority.ALWAYS);
         content.getChildren().add(globalView);
-
-        // Local sera instanciée après génération
         setCenter(content);
 
-        // Observer: attach local view when a game is created
+        
         controller.addObserver(new GameObserver() {
             @Override
             public void onGameCreated(Object game) {
@@ -180,7 +176,6 @@ public class GameScreen extends BorderPane {
             if (center instanceof HBox) {
                 HBox box = (HBox) center;
                 box.getChildren().remove(localView);
-                // Also detach the old local view from controller observers to avoid duplicate notifications
                 controller.removeObserver(localView);
             }
         }
@@ -251,7 +246,6 @@ public class GameScreen extends BorderPane {
         int w = 0;       // largeur
         int h = 0;       // hauteur
         int pct = 0;     // pourcentage de murs
-        String name = ""; // nom du joueur (non utilisé à la génération)
 
         // Si le mode libre est activé, on récupère les valeurs depuis les champs de saisie
         labyrinthe.modele.PlayConfig cfg = labyrinthe.modele.SaveSession.getConfig();

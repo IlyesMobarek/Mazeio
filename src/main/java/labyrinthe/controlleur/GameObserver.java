@@ -26,4 +26,3 @@ public interface GameObserver {
     default void onGameWon(Object game) {}
 }
 
-

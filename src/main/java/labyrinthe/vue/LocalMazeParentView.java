@@ -5,8 +5,6 @@ import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
 import labyrinthe.controlleur.GameController;
@@ -104,7 +102,6 @@ public class LocalMazeParentView extends BorderPane implements GameObserver {
 
         controller.addObserver(this);
         requestFocus();
-
     }
 
     public void askBackToMenu() {
@@ -121,7 +118,7 @@ public class LocalMazeParentView extends BorderPane implements GameObserver {
         return url;
     }
 
-
+    // ==================== GameObserver ====================
     @Override
     public void onGameCreated(Object gameObj) {
         if (gameObj instanceof GameParent gp) {

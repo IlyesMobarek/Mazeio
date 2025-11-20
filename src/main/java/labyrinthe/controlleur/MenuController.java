@@ -1,6 +1,5 @@
 package labyrinthe.controlleur;
 
-import javafx.scene.control.Alert;
 import javafx.stage.Stage;
 import labyrinthe.modele.GameProgressMode;
 import labyrinthe.modele.SaveSession;
@@ -58,6 +57,14 @@ public class MenuController {
 
         SceneUtils.replaceRoot(stage, screen, 900, 700);
         stage.setTitle("Mode Mémoire (Memory Game)");
+        stage.setFullScreen(true);
+        stage.setFullScreenExitHint("");
+    }
+
+    public void onEndless() {
+        EndlessSelectView endless = new EndlessSelectView();
+        SceneUtils.replaceRoot(stage, endless, 900, 700);
+        stage.setTitle("Mode Endless");
         stage.setFullScreen(true);
         stage.setFullScreenExitHint("");
     }

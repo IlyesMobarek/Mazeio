@@ -1,3 +1,4 @@
+
 package labyrinthe.controlleur;
 
 import labyrinthe.modele.*;
@@ -89,15 +90,22 @@ public class DefaultGameController implements GameController {
 
         // Vérifications de victoire
         if (moved) {
-            // Victoire mode standard
+            // Victoire mode standard (inclut MemoryGame)
             if (game.isModeStandard() && p.getPosition().equals(maze.getExit())) {
+                // Pour MemoryGame, vérifier qu'on n'est pas en train de mémoriser
+                if (game instanceof MemoryGame mg) {
+                    if (!mg.isMemorizing() && !mg.isLost()) {
+                        handleGameWon();
+                    }
+                } else {
+                    handleGameWon();
+                }
+            }
+
+            // Victoire mode parent : le joueur atteint l'enfant
+            if (hasReachedChild || (game.isModeParent() && gp != null && p.getPosition().equals(gp.getEnfantPosition()))) {
                 handleGameWon();
             }
-        }
-
-        // Victoire mode parent : le joueur atteint l'enfant
-        if (hasReachedChild || (game.isModeParent() && gp != null && p.getPosition().equals(gp.getEnfantPosition()))) {
-            handleGameWon();
         }
 
         return moved;
@@ -202,6 +210,9 @@ public class DefaultGameController implements GameController {
         MazeFather maze = new MazeFather(baseMaze);
         Player parent = new Player("Parent", maze.getEntry());
         GameParent parentGame = new GameParent(maze, parent);
+
+        // L'enfant commence à la sortie
+        parentGame.setEnfantPosition(maze.getExit());
 
         this.game = parentGame;
         game.setStep(effective.stageStep);

@@ -7,6 +7,9 @@ public class SaveSession {
     private static int activeSlotIndex = -1; // 1..5
     private static SaveManager activeManager = new SaveManager();
     private static GameProgressMode progressMode = GameProgressMode.PROGRESSION;
+    //endless
+    private static int labyrinthFinished = 0;
+    private static boolean endlessRerollAvailable = true;
 
 
     public static void set(Save save, int slotIndex) {
@@ -26,5 +29,17 @@ public class SaveSession {
     //methode pour modifier la disposition du labyrinthe
     public static void setConfig(PlayConfig cfg) { activeConfig = cfg; }
     public static PlayConfig getConfig() { return activeConfig; }
+
+    // Endless stats
+    public static void incrementLabyrinthFinished() {
+        labyrinthFinished++;
+        endlessRerollAvailable = true;
+    }
+
+    public static int getLabyrinthFinished() { return labyrinthFinished; }
+
+    public static boolean isEndlessRerollAvailable() { return endlessRerollAvailable; }
+
+    public static void consumeEndlessReroll() { endlessRerollAvailable = false; }
 }
 

@@ -1,6 +1,5 @@
 package labyrinthe.vue;
 
-import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
@@ -28,8 +27,6 @@ public class LocalMazeView extends BorderPane implements GameObserver {
     private StandardGame game;
     private final MazeCanvas canvas = new MazeCanvas();
 
-    private final Label timeLabel = new Label("00:00");
-    private Timeline uiTimer;
 
     private boolean externalControl = false; // si vrai, clavier géré ailleurs
 
@@ -71,12 +68,6 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         setCenter(canvasContainer);
         BorderPane.setMargin(canvasContainer, new Insets(10));
 
-        HBox bottom = new HBox(20);
-        bottom.setAlignment(Pos.CENTER_LEFT);
-        bottom.getStyleClass().add("footer");
-        bottom.getChildren().addAll(new Label("Temps:"), timeLabel);
-        setBottom(bottom);
-
         getStylesheets().add(must("/styles/game.css").toExternalForm());
 
         // Sprites / Textures
@@ -84,7 +75,6 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         Image exitSprite = new Image(must("/images/bebe.png").toExternalForm());
         Image wall = new Image(must("/images/case.png").toExternalForm());
         Image ground = new Image(must("/images/terre.png").toExternalForm());
-        Image mosa = new Image(must("/images/mosa.png").toExternalForm());
         try {
             Image cloud = new Image(must("/images/nuage.png").toExternalForm());
             canvas.setCloudSprite(cloud);
@@ -118,16 +108,6 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         requestFocus();
     }
 
-    private void startUITimer() {
-        if (uiTimer != null) uiTimer.stop();
-        uiTimer = new Timeline(new KeyFrame(Duration.seconds(0.1), e -> {
-            if (game != null) {
-                timeLabel.setText(game.getFormattedTime());
-            }
-        }));
-        uiTimer.setCycleCount(Timeline.INDEFINITE);
-        uiTimer.play();
-    }
 
     public void handleKey(KeyEvent e) {
         if (externalControl) return; // clavier désactivé en mode intégré
@@ -172,7 +152,6 @@ public class LocalMazeView extends BorderPane implements GameObserver {
     public void onGameCreated(Object game) {
         if(!(game instanceof StandardGame)) return;
         this.game = (StandardGame) game;
-        if (game == null) return;
         canvas.resetMemory(this.game.getMaze());
         canvas.setStageStep(this.game.getStep());
         labyrinthe.modele.PlayConfig cfg = labyrinthe.modele.SaveSession.getConfig();
@@ -180,7 +159,6 @@ public class LocalMazeView extends BorderPane implements GameObserver {
             canvas.setVisionRadius(Math.max(1, cfg.visionRadius));
         }
         canvas.draw(this.game.getMaze(), this.game.getPlayer());
-        startUITimer();
 
     }
     @Override
@@ -196,13 +174,18 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         if(!(game instanceof StandardGame) || game==null) return;
         this.game = (StandardGame) game;
 
-        if (this.game instanceof MemoryGame) {
-            return;
-        }
-
         if (getScene() == null || getScene().getWindow() == null) return;
         Stage s = (Stage) getScene().getWindow();
-        String msg = "Sortie atteinte en " + (this.game != null ? this.game.getFormattedTime() : "");
+        String msg;
+        if (this.game instanceof MemoryGame) {
+            int seconds = this.game.getElapsedSeconds();
+            int minutes = seconds / 60;
+            int secs = seconds % 60;
+            String timeStr = String.format("%02d:%02d", minutes, secs);
+            msg = "Bébé retrouvé en " + timeStr;
+        } else {
+            msg = "Sortie atteinte en " + (this.game != null ? this.game.getFormattedTime() : "");
+        }
         PopupOverlay.showInfo(s, "Victoire", msg, () -> {
             // If this LocalMazeView is inside a GameScreen and we're in free mode,
             // regenerate a new maze via the controller so the GameScreen remains active.
@@ -217,12 +200,28 @@ public class LocalMazeView extends BorderPane implements GameObserver {
                 }
             }
 
-            // Progression mode: go back to world select (the Save was already updated by the controller)
+            // Progression mode: go back to world select, unless endless difficulty was used
             if (!estLibre) {
-                Save active = SaveSession.get();
-                WorldSelectView w = new WorldSelectView(active != null ? active : new Save("temp", "temp", 3));
-                SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
-                return;
+                PlayConfig cfg = SaveSession.getConfig();
+                // Vérifier si on vient du endless (difficulté "endless" ou "memory" avec worldIndex 0)
+                if (cfg != null && ("endless".equalsIgnoreCase(cfg.difficulty) || 
+                    ("memory".equalsIgnoreCase(cfg.difficulty) && cfg.worldIndex == 0))) {
+                    SaveSession.incrementLabyrinthFinished();
+                    EndlessSelectView endless = new EndlessSelectView();
+                    SceneUtils.replaceRoot(s, endless, getWidth(), getHeight());
+                    return;
+                } else {
+                    // Memory depuis le menu : retour au menu
+                    if (cfg != null && "memory".equalsIgnoreCase(cfg.difficulty)) {
+                        Menu menu = new Menu(s, false);
+                        SceneUtils.replaceRoot(s, menu, getWidth(), getHeight());
+                        return;
+                    }
+                    Save active = SaveSession.get();
+                    WorldSelectView w = new WorldSelectView(active != null ? active : new Save("temp", "temp", 3));
+                    SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
+                    return;
+                }
             }
 
             // Fallback: switch to global view

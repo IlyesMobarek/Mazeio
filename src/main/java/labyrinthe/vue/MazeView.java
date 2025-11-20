@@ -176,9 +176,6 @@ public class MazeView extends BorderPane implements GameObserver {
 
     public MazeCanvas getCanvas() { return canvas; }
 
-    private int clamp(int v, int min, int max) {
-        return Math.max(min, Math.min(max, v));
-    }
 
     private URL must(String path) {
         URL url = getClass().getResource(path);
@@ -253,7 +250,16 @@ public class MazeView extends BorderPane implements GameObserver {
         if (hasLocalSibling) return;
 
         Stage s = (Stage) getScene().getWindow();
-        String msg = "Sortie atteinte en " + (game != null ? game.getFormattedTime() : "");
+        String msg;
+        if (game instanceof MemoryGame) {
+            int seconds = game.getElapsedSeconds();
+            int minutes = seconds / 60;
+            int secs = seconds % 60;
+            String timeStr = String.format("%02d:%02d", minutes, secs);
+            msg = "Bébé retrouvé en " + timeStr;
+        } else {
+            msg = "Sortie atteinte en " + (game != null ? game.getFormattedTime() : "");
+        }
         PopupOverlay.showInfo(s, "Victoire", msg, () -> {
             if (estLibre) {
                 javafx.scene.Node parent = getParent();
@@ -264,9 +270,23 @@ public class MazeView extends BorderPane implements GameObserver {
                     if (params != null) controller.generateGame(params[0], params[1], params[2]);
                 }
             } else {
-                labyrinthe.modele.Save active = labyrinthe.modele.SaveSession.get();
-                WorldSelectView w = new WorldSelectView(active != null ? active : new labyrinthe.modele.Save("temp","temp",3));
-                labyrinthe.modele.SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
+                // If difficulty is "endless" or "memory" from endless, record and return to Endless selection
+                PlayConfig cfg = SaveSession.getConfig();
+                // Vérifier si on vient du endless (difficulté "endless" ou "memory" avec worldIndex 0)
+                if (cfg != null && ("endless".equalsIgnoreCase(cfg.difficulty) || 
+                    ("memory".equalsIgnoreCase(cfg.difficulty) && cfg.worldIndex == 0))) {
+                    labyrinthe.modele.SaveSession.incrementLabyrinthFinished();
+                    EndlessSelectView endless = new EndlessSelectView();
+                    labyrinthe.modele.SceneUtils.replaceRoot(s, endless, getWidth(), getHeight());
+                } else if (cfg != null && "memory".equalsIgnoreCase(cfg.difficulty)) {
+                    // Memory depuis le menu : retour au menu
+                    Menu menu = new Menu(s, false);
+                    labyrinthe.modele.SceneUtils.replaceRoot(s, menu, getWidth(), getHeight());
+                } else {
+                    labyrinthe.modele.Save active = labyrinthe.modele.SaveSession.get();
+                    WorldSelectView w = new WorldSelectView(active != null ? active : new labyrinthe.modele.Save("temp","temp",3));
+                    labyrinthe.modele.SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
+                }
             }
         });
     }
