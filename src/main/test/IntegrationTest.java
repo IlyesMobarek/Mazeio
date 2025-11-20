@@ -27,10 +27,10 @@ public class IntegrationTest {
 
         // 3. Créer un joueur et une partie
         Player player = new Player(profil.getNom(), maze.getEntry());
-        Game game = new Game(player, maze);
+        StandardGame StandardGame = new StandardGame(player, maze);
 
         // 4. Simuler une partie
-        game.startTimer();
+        StandardGame.startTimer();
 
         // Simuler quelques mouvements
         int moves = 0;
@@ -45,7 +45,7 @@ public class IntegrationTest {
             if (moved) moves++;
         }
 
-        game.stopTimer();
+        StandardGame.stopTimer();
 
         // 5. Sauvegarder la partie
         SaveManager saveManager = new SaveManager();
@@ -54,7 +54,7 @@ public class IntegrationTest {
 
         // 6. Vérifier que tout fonctionne
         assertTrue(moves > 0, "Le joueur doit avoir pu se déplacer");
-        assertTrue(game.getElapsedSeconds() >= 0, "Le timer doit fonctionner");
+        assertTrue(StandardGame.getElapsedSeconds() >= 0, "Le timer doit fonctionner");
         assertTrue(saveManager.loadSlot(1).isPresent(), "La sauvegarde doit exister");
     }
 

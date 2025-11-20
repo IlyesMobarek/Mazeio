@@ -2,7 +2,6 @@ package labyrinthe.vue;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import labyrinthe.modele.SceneUtils;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -10,8 +9,6 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.*;
-import javafx.scene.text.Text;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
 import labyrinthe.modele.Save;
 import labyrinthe.modele.SaveManager;
@@ -88,7 +85,6 @@ public class SaveSlotView extends BorderPane {
     public void refreshSlots() {
         slotsBox.getChildren().clear();
         for (int i = 0; i < saveManager.getSlotCount(); i++) {
-            int slotIdx = i;
             Optional<Save> saveOpt = saveManager.loadSlot(i + 1);
             HBox row = new HBox(16);
             row.setAlignment(Pos.CENTER_LEFT);

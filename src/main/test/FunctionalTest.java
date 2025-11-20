@@ -39,9 +39,9 @@ public class FunctionalTest {
         MazeGenerator generator = new MazeGenerator();
         
         // Générer plusieurs labyrinthes avec les mêmes paramètres
-        Maze maze1 = generator.build(8, 8, 30);
-        Maze maze2 = generator.build(8, 8, 30);
-        Maze maze3 = generator.build(8, 8, 30);
+        Maze maze1 = generator.generate(8, 8, 30);
+        Maze maze2 = generator.generate(8, 8, 30);
+        Maze maze3 = generator.generate(8, 8, 30);
         
         // Ils doivent être différents (probabilité très faible d'être identiques)
         boolean different = !maze1.equals(maze2) || !maze2.equals(maze3) || !maze1.equals(maze3);
@@ -141,9 +141,9 @@ public class FunctionalTest {
         MazeGenerator generator = new MazeGenerator();
         
         // Test avec différentes formes rectangulaires
-        Maze squareMaze = generator.build(10, 10, 30);
-        Maze rectangularMaze = generator.build(15, 10, 30);
-        Maze wideMaze = generator.build(20, 5, 30);
+        Maze squareMaze = generator.generate(10, 10, 30);
+        Maze rectangularMaze = generator.generate(15, 10, 30);
+        Maze wideMaze = generator.generate(20, 5, 30);
         
         // Vérifier les dimensions
         assertEquals(10, squareMaze.getWidth());
@@ -169,7 +169,7 @@ public class FunctionalTest {
         
         // Test avec différents pourcentages de murs
         for (int wallPercent = 10; wallPercent <= 80; wallPercent += 10) {
-            Maze maze = generator.build(10, 10, wallPercent);
+            Maze maze = generator.generate(10, 10, wallPercent);
             assertTrue(hasPath(maze), 
                 "Labyrinthe avec " + wallPercent + "% de murs doit avoir un chemin");
         }
@@ -183,7 +183,7 @@ public class FunctionalTest {
         
         for (int wallPercent : wallPercentages) {
             MazeGenerator generator = new MazeGenerator();
-            Maze maze = generator.build(8, 8, wallPercent);
+            Maze maze = generator.generate(8, 8, wallPercent);
             
             // Vérifier que le labyrinthe est généré correctement
             assertNotNull(maze);
@@ -214,7 +214,7 @@ public class FunctionalTest {
         
         for (int size : sizes) {
             MazeGenerator generator = new MazeGenerator();
-            Maze maze = generator.build(size, size, 30);
+            Maze maze = generator.generate(size, size, 30);
             
             assertEquals(size, maze.getWidth());
             assertEquals(size, maze.getHeight());

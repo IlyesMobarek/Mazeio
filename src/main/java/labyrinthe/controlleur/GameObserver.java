@@ -1,11 +1,12 @@
 package labyrinthe.controlleur;
 
+import labyrinthe.modele.Game;
 import labyrinthe.modele.StandardGame;
 
 public interface GameObserver {
-    default void onGameCreated(StandardGame game) {}
-    default void onPlayerMoved(StandardGame game) {}
-    default void onGameWon(StandardGame game) {}
+    default void onGameCreated(Object game) {}
+    default void onPlayerMoved(Object game) {}
+    default void onGameWon(Object game) {}
 }
 
 

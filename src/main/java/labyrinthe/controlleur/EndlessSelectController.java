@@ -3,6 +3,7 @@ package labyrinthe.controlleur;
 import javafx.scene.input.KeyEvent;
 import labyrinthe.vue.EndlessSelectView;
 
+/** Thin controller for EndlessSelectView. */
 public class EndlessSelectController implements KeyControlleur {
     private final EndlessSelectView view;
 

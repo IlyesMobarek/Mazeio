@@ -32,7 +32,6 @@ public class EndlessSelectView extends BorderPane {
     private final HBox row = new HBox(30);
     private final Label hint = new Label();
     private final Text scoreLbl = new Text();
-    protected int count;
 
     public EndlessSelectView() {
         setPadding(new Insets(10));
@@ -129,7 +128,7 @@ public class EndlessSelectView extends BorderPane {
         hint.setText("←/→ pour sélectionner, Entrée pour lancer, R pour recharger, Échap pour menu");
     }
     private void updateScore() {
-        count++;
+        int count = labyrinthe.modele.SaveSession.getLabyrinthFinished();
         scoreLbl.setText("Terminés: " + count);
         
     }
