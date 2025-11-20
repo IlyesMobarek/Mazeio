@@ -3,277 +3,277 @@ package labyrinthe.vue;
 import javafx.animation.*;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
-import javafx.scene.control.ProgressBar;
 import javafx.scene.control.Label;
+import javafx.scene.control.ProgressBar;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 import javafx.util.Duration;
-import javafx.scene.effect.DropShadow;
-import javafx.scene.paint.Color;
-import javafx.scene.effect.BlendMode;
 
 import java.net.URL;
 
 public class Menu extends StackPane {
+
+    private int currentIndex = 0;
+    private StackPane[] cards;
+    private Item[] items;
+    private Label selectionLabel;
+    private HBox carousel;
 
     public Menu(Stage stage) {
         this(stage, false);
     }
 
     public Menu(Stage stage, boolean showLoading) {
-        Image bg = new Image(labyrinthe.modele.ResourceUtils.must("/images/fullground.png").toExternalForm(), false);
-        ImageView bgView = new ImageView(bg);
+        // 1. LE FOND D'ÉCRAN (Doit être ajouté en premier pour être tout au fond)
+        ImageView bgView = new ImageView(loadImg("/images/fullground.png", 1920, 1080));
         bgView.setPreserveRatio(false);
-        bgView.setSmooth(true);
         bgView.fitWidthProperty().bind(widthProperty());
         bgView.fitHeightProperty().bind(heightProperty());
 
-        Image logoImg = new Image(labyrinthe.modele.ResourceUtils.must("/images/logo.png").toExternalForm(), 300, 120, true, true);
-        ImageView logo = new ImageView(logoImg);
-        logo.setFitWidth(300);
+        // 2. HEADER (Logo + Titre)
+        ImageView logo = new ImageView(loadImg("/images/logo.png", 300, 120));
         logo.setPreserveRatio(true);
+        logo.setFitWidth(300);
 
-        HBox topLogo = new HBox(logo);
-        topLogo.setAlignment(Pos.TOP_CENTER);
-        topLogo.setPadding(new Insets(30, 20, 0, 20));
+        Text headerTitle = new Text("MAZEIO - SAUVEZ LE BÉBÉ !");
+        headerTitle.setStyle("-fx-font-family: 'Segoe UI', sans-serif; -fx-font-weight: bold; -fx-fill: white; -fx-font-size: 24px;");
+        // Ombre portée pour rendre le texte lisible sur n'importe quel fond
+        headerTitle.setEffect(new DropShadow(10, Color.BLACK));
 
-        Text headerTitle = new Text("mazeio - sauvez le bébé !");
-        headerTitle.getStyleClass().add("title");
-        VBox header = new VBox(6, topLogo, headerTitle);
+        VBox header = new VBox(10, logo, headerTitle);
         header.setAlignment(Pos.TOP_CENTER);
-        header.setOpacity(0);
+        header.setPadding(new Insets(40, 0, 0, 0));
         StackPane.setAlignment(header, Pos.TOP_CENTER);
 
-        // Horizontal carousel (PS4-like)
-        HBox carousel = new HBox(20);
+        // 3. CAROUSEL (Les cartes jaunes)
+        carousel = new HBox(30); 
         carousel.setAlignment(Pos.CENTER);
-        carousel.setPadding(new Insets(20));
-        carousel.setOpacity(0);
+        // On remonte légèrement le carousel pour bien séparer du texte en bas
+        carousel.setTranslateY(-30); 
         StackPane.setAlignment(carousel, Pos.CENTER);
 
-        // Bottom bar showing current selection
-        Label selectionLabel = new Label("");
-        selectionLabel.setStyle("-fx-font-size: 20px; -fx-text-fill: white; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 8, 0, 0, 0);");
-        HBox bottomBar = new HBox(selectionLabel);
-        bottomBar.setAlignment(Pos.CENTER);
-        bottomBar.setPadding(new Insets(12, 20, 20, 20));
+        // 4. TEXTE DE SÉLECTION (En bas)
+        selectionLabel = new Label("");
+        selectionLabel.setTextFill(Color.WHITE);
+        // Style gros + Ombre très marquée (Spread élevé) pour faire un contour noir
+        selectionLabel.setStyle("-fx-font-size: 36px; -fx-font-weight: bold;");
+        
+        // Création de l'effet "Contour Noir" pour lisibilité parfaite
+        DropShadow textShadow = new DropShadow();
+        textShadow.setColor(Color.BLACK);
+        textShadow.setRadius(5.0);
+        textShadow.setSpread(0.8); // Rend l'ombre dure et opaque
+        selectionLabel.setEffect(textShadow);
+        
+        VBox bottomBar = new VBox(selectionLabel);
+        bottomBar.setAlignment(Pos.BOTTOM_CENTER);
+        bottomBar.setPadding(new Insets(0, 0, 60, 0));
         StackPane.setAlignment(bottomBar, Pos.BOTTOM_CENTER);
 
-        // Loading overlay (unchanged)
-        Image fullLogoImg = new Image(labyrinthe.modele.ResourceUtils.must("/images/fulllogo.png").toExternalForm(), 260, 260, true, true);
-        ImageView splashLogo = new ImageView(fullLogoImg);
-        splashLogo.setPreserveRatio(true);
+        // 5. OVERLAY DE CHARGEMENT (Créé à la fin pour être au dessus)
+        StackPane overlay = createLoadingOverlay(showLoading);
 
-        ProgressBar bar = new ProgressBar(0);
-        bar.setPrefWidth(320);
-        bar.getStyleClass().add("progress");
+        // Ajout de tout dans l'ordre : Fond -> Contenu -> Overlay
+        getChildren().addAll(bgView, header, carousel, bottomBar);
+        if (overlay != null) {
+            getChildren().add(overlay);
+        }
 
-        VBox loadingBox = new VBox(18, splashLogo, bar);
-        loadingBox.setAlignment(Pos.CENTER);
-        loadingBox.getStyleClass().add("loading");
-        StackPane overlay = new StackPane(loadingBox);
-        overlay.getStyleClass().add("overlay");
+        try {
+            stage.setFullScreen(true);
+            stage.setFullScreenExitHint("");
+        } catch (Exception e) { /* Ignorer */ }
 
-        getChildren().addAll(bgView, header, carousel, bottomBar, overlay);
-        ViewUtils.addStylesheets(this, "/styles/menu.css");
+        // Construction logique
+        buildCarousel(stage);
 
-        stage.setFullScreen(true);
-        stage.setFullScreenExitHint("");
-
-        // Build carousel content
-        buildCarousel(stage, carousel, selectionLabel);
-
-        // Loading animation timeline
-        Timeline tl = new Timeline(
-                new KeyFrame(Duration.ZERO, new KeyValue(bar.progressProperty(), 0)),
-                new KeyFrame(Duration.seconds(1), new KeyValue(bar.progressProperty(), 0.35)),
-                new KeyFrame(Duration.seconds(2), new KeyValue(bar.progressProperty(), 0.7)),
-                new KeyFrame(Duration.seconds(2.6), new KeyValue(bar.progressProperty(), 1.0))
-        );
-
-        FadeTransition fadeOut = new FadeTransition(Duration.millis(450), overlay);
-        fadeOut.setFromValue(1);
-        fadeOut.setToValue(0);
-
-        FadeTransition headerFade = new FadeTransition(Duration.millis(300), header);
-        headerFade.setFromValue(0);
-        headerFade.setToValue(1);
-
-        FadeTransition carouselFade = new FadeTransition(Duration.millis(380), carousel);
-        carouselFade.setFromValue(0);
-        carouselFade.setToValue(1);
-
-        if (showLoading) {
-            tl.setOnFinished(ev -> {
-                overlay.setMouseTransparent(true);
-                fadeOut.play();
-                SequentialTransition seq = new SequentialTransition(
-                        new PauseTransition(Duration.millis(120)),
-                        new ParallelTransition(carouselFade, headerFade)
-                );
-                seq.play();
-            });
-            tl.play();
+        // Animation d'entrée
+        if (showLoading && overlay != null) {
+            animateIntro(header, carousel, bottomBar, overlay);
         } else {
-            overlay.setVisible(false);
-            overlay.setMouseTransparent(true);
             header.setOpacity(1);
             carousel.setOpacity(1);
         }
     }
 
-    private void buildCarousel(Stage stage, HBox carousel, Label selectionLabel) {
-        // Delegate actions to MenuController so that views only dispatch events.
+    private void buildCarousel(Stage stage) {
         labyrinthe.controlleur.MenuController menuController = new labyrinthe.controlleur.MenuController(stage, this);
 
-        // Items: label, image, action
-        Menu.Item[] items = new Menu.Item[] {
-            new Menu.Item("Mode Libre", "/images/buttonsimgs/bouton-1.png", menuController::onLibre),
-            new Menu.Item("Mode Progressif", "/images/buttonsimgs/bouton-2.png", menuController::onProgression),
-            new Menu.Item("Mode Père", "/images/buttonsimgs/bouton-3.png", menuController::onParent),
-            new Menu.Item("Memory Game", "/images/buttonsimgs/bouton-4.png", menuController::onMemory),
-            new Menu.Item("Mode Endless", "/images/buttonsimgs/bouton-5.png", menuController::onEndless),
-            new Menu.Item("Quitter", "/images/buttonsimgs/bouton-6.png", menuController::onQuit)
+        items = new Item[] {
+            new Item("Mode Libre", "/images/buttonsimgs/bouton-1.png", menuController::onLibre),
+            new Item("Mode Progressif", "/images/buttonsimgs/bouton-2.png", menuController::onProgression),
+            new Item("Mode Père", "/images/buttonsimgs/bouton-3.png", menuController::onParent),
+            new Item("Memory Game", "/images/buttonsimgs/bouton-4.png", menuController::onMemory),
+            new Item("Mode Endless", "/images/buttonsimgs/bouton-5.png", menuController::onEndless),
+            new Item("Quitter", "/images/buttonsimgs/bouton-6.png", menuController::onQuit)
         };
 
-        // Build cards
-        StackPane[] cards = new StackPane[items.length];
-        ImageView[] overlays = new ImageView[items.length];
-        Region[] tiles = new Region[items.length];
-        Text[] captions = new Text[items.length];
+        cards = new StackPane[items.length];
+
         for (int i = 0; i < items.length; i++) {
-            StackPane card = new StackPane();
-            card.getStyleClass().add("menu-card");
-            card.setPadding(new Insets(12));
-            card.setPrefSize(160, 160);
-            card.setMaxSize(160, 160);
-
-            // Base yellow tile (square button behind)
-            Region tile = new Region();
-            tile.getStyleClass().add("menu-card-tile");
-            tile.setPrefSize(136, 136);
-            tile.setMinSize(136, 136);
-            tile.setMaxSize(136, 136);
-            tile.setStyle("-fx-background-color: linear-gradient(#ffd000, #ffb800); -fx-background-radius: 10; -fx-border-color: rgba(0,0,0,0.25); -fx-border-radius: 10; -fx-border-width: 2;");
-
-            // Overlay image (faint at rest, additive blend so it's a plus over the yellow button)
-            ImageView iv = new ImageView(new Image(labyrinthe.modele.ResourceUtils.must(items[i].imgPath).toExternalForm(), 136, 136, true, true));
-            iv.setOpacity(0.05);
-            iv.setBlendMode(BlendMode.ADD);
-
-            // Title over the image
-            Text caption = new Text(items[i].label);
-            caption.getStyleClass().add("menu-card-title");
-
-            StackPane.setAlignment(tile, Pos.CENTER);
-            StackPane.setAlignment(iv, Pos.CENTER);
-            StackPane.setAlignment(caption, Pos.BOTTOM_CENTER);
-            StackPane.setMargin(caption, new Insets(0, 0, 8, 0));
-
-            card.getChildren().addAll(tile, iv, caption);
-
-            // Mouse interactions
-            final int idx = i;
-            card.setOnMouseEntered(e -> {
-                renderSelection(cards, overlays, tiles, captions, idx, true, items, selectionLabel);
-            });
-            card.setOnMouseClicked(e -> {
-                renderSelection(cards, overlays, tiles, captions, idx, true, items, selectionLabel);
-                items[idx].action.run();
-            });
-
+            StackPane card = createCard(items[i], i);
             cards[i] = card;
-            overlays[i] = iv;
-            tiles[i] = tile;
-            captions[i] = caption;
             carousel.getChildren().add(card);
         }
 
-        // Selection and keyboard navigation
-        final int[] selected = {0};
-        renderSelection(cards, overlays, tiles, captions, selected[0], false, items, selectionLabel);
+        updateSelection();
 
-        setFocusTraversable(true);
-        setOnKeyPressed(e -> {
-            if (e.getCode() == KeyCode.LEFT) {
-                selected[0] = (selected[0] - 1 + cards.length) % cards.length;
-                renderSelection(cards, overlays, tiles, captions, selected[0], true, items, selectionLabel);
-                e.consume();
-            } else if (e.getCode() == KeyCode.RIGHT) {
-                selected[0] = (selected[0] + 1) % cards.length;
-                renderSelection(cards, overlays, tiles, captions, selected[0], true, items, selectionLabel);
-                e.consume();
-            } else if (e.getCode() == KeyCode.ENTER) {
-                items[selected[0]].action.run();
-                e.consume();
-            }
+        this.setFocusTraversable(true);
+        this.setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.LEFT) navigate(-1);
+            else if (e.getCode() == KeyCode.RIGHT) navigate(1);
+            else if (e.getCode() == KeyCode.ENTER) items[currentIndex].action.run();
         });
-        // Ensure focus for key navigation
+        
         javafx.application.Platform.runLater(this::requestFocus);
     }
 
-    private void renderSelection(StackPane[] cards, ImageView[] overlays, Region[] tiles, Text[] captions, int index, boolean animate, Menu.Item[] items, Label footer) {
+    private StackPane createCard(Item item, int index) {
+        StackPane card = new StackPane();
+        card.setPrefSize(160, 160);
+        card.setMaxSize(160, 160);
+
+        // Fond carré jaune
+        Rectangle tile = new Rectangle(160, 160);
+        tile.setArcWidth(20);
+        tile.setArcHeight(20);
+        tile.setFill(Color.web("#ffd000")); 
+        tile.setStroke(Color.WHITE);
+        tile.setStrokeWidth(0); // Invisible par défaut
+
+        // Ombre légère sous la carte pour la détacher du fond
+        tile.setEffect(new DropShadow(10, Color.rgb(0,0,0,0.5)));
+
+        // Image
+        ImageView iv = new ImageView(loadImg(item.imgPath, 130, 130));
+        iv.setFitWidth(130);
+        iv.setFitHeight(130);
+        iv.setPreserveRatio(true);
+
+        // Note : Je ne mets PAS de texte DANS la carte pour éviter le "blanc sur jaune"
+        card.getChildren().addAll(tile, iv);
+
+        card.setOnMouseEntered(e -> {
+            if (currentIndex != index) {
+                currentIndex = index;
+                updateSelection();
+            }
+        });
+        card.setOnMouseClicked(e -> items[currentIndex].action.run());
+
+        return card;
+    }
+
+    private void navigate(int direction) {
+        currentIndex = (currentIndex + direction + items.length) % items.length;
+        updateSelection();
+    }
+
+    private void updateSelection() {
         for (int i = 0; i < cards.length; i++) {
-            boolean isSelected = (i == index);
             StackPane card = cards[i];
-            ImageView iv = overlays[i];
-            Region tile = tiles[i];
-            Text caption = captions[i];
+            boolean isSelected = (i == currentIndex);
+            Rectangle tile = (Rectangle) card.getChildren().get(0);
+            
+            // Animation fluide
+            double targetScale = isSelected ? 1.15 : 0.9;
+            double targetOpacity = isSelected ? 1.0 : 0.6;
 
-            // Target values (make image more visible on selection, faster animations)
-            double targetImgOpacity = isSelected ? 0.65 : (Math.abs(i - index) == 1 ? 0.16 : 0.06);
-            double targetScale = isSelected ? 1.10 : (Math.abs(i - index) == 1 ? 1.0 : 0.94);
+            ScaleTransition st = new ScaleTransition(Duration.millis(200), card);
+            st.setToX(targetScale);
+            st.setToY(targetScale);
+            st.play();
+            
+            card.setOpacity(targetOpacity);
 
-            // Tile emphasis: keep yellow base, more subtle glow/border
-            tile.setStyle("-fx-background-color: linear-gradient(#ffd000, #ffb800); -fx-background-radius: 10; -fx-border-color: " + (isSelected ? "rgba(255,255,255,0.38)" : "rgba(0,0,0,0.25)") + "; -fx-border-radius: 10; -fx-border-width: 2;");
-            DropShadow ds = new DropShadow();
-            ds.setColor(Color.rgb(0, 0, 0, isSelected ? 0.35 : 0.18));
-            ds.setRadius(isSelected ? 12 : 6);
-            ds.setSpread(isSelected ? 0.10 : 0.06);
-            tile.setEffect(ds);
-
-            // Caption emphasis
-            caption.setStyle(isSelected ? "-fx-fill: white; -fx-font-weight: bold;" : "-fx-fill: #f2f2f2;");
-
-            if (animate) {
-                // Overlay fade only (faster)
-                FadeTransition ft = new FadeTransition(Duration.millis(140), iv);
-                ft.setToValue(targetImgOpacity);
-
-                // Slight scale on the card when selected (faster)
-                ScaleTransition st = new ScaleTransition(Duration.millis(140), card);
-                st.setToX(targetScale);
-                st.setToY(targetScale);
-
-                ParallelTransition pt = new ParallelTransition(ft, st);
-                pt.play();
+            if (isSelected) {
+                // Sélectionné : Bordure blanche propre
+                tile.setStrokeWidth(4);
+                tile.setStroke(Color.WHITE);
             } else {
-                iv.setOpacity(targetImgOpacity);
-                card.setScaleX(targetScale);
-                card.setScaleY(targetScale);
+                // Non sélectionné
+                tile.setStrokeWidth(0);
             }
         }
-        if (footer != null && items != null && index >= 0 && index < items.length) {
-            footer.setText(items[index].label);
+        
+        if (items != null && items.length > 0) {
+            selectionLabel.setText(items[currentIndex].label);
         }
     }
 
-    private URL must(String path) {
-        URL url = getClass().getResource(path);
-        if (url == null) throw new IllegalStateException("Ressource introuvable: " + path);
-        return url;
+    // --- LOADING FIXÉ ---
+    private StackPane createLoadingOverlay(boolean show) {
+        if (!show) return null;
+        
+        ImageView splashLogo = new ImageView(loadImg("/images/fulllogo.png", 260, 260));
+        ProgressBar bar = new ProgressBar(0);
+        bar.setPrefWidth(320);
+        bar.setStyle("-fx-accent: #ffd000; -fx-control-inner-background: rgba(0,0,0,0.5);"); 
+
+        VBox box = new VBox(20, splashLogo, bar);
+        box.setAlignment(Pos.CENTER);
+        
+        StackPane overlay = new StackPane(box);
+        // ICI : Le fond est semi-transparent (Noir à 50%), ce qui laisse voir le background derrière
+        overlay.setStyle("-fx-background-color: rgba(0,0,0,0.6);");
+        
+        Timeline tl = new Timeline(new KeyFrame(Duration.seconds(2), new KeyValue(bar.progressProperty(), 1.0)));
+        tl.play();
+        return overlay;
     }
 
-    // Inner class access for renderSelection casting
-    private static final class Item {
-        final String label;
-        final String imgPath;
-        final Runnable action;
-        Item(String label, String imgPath, Runnable action) { this.label = label; this.imgPath = imgPath; this.action = action; }
+    private void animateIntro(VBox header, HBox carousel, VBox bottom, StackPane overlay) {
+        header.setOpacity(0);
+        carousel.setOpacity(0);
+        bottom.setOpacity(0);
+        
+        // Disparition de l'overlay de chargement
+        FadeTransition fadeOut = new FadeTransition(Duration.millis(500), overlay);
+        fadeOut.setFromValue(1);
+        fadeOut.setToValue(0);
+        fadeOut.setDelay(Duration.seconds(2.1)); // Attendre fin barre de chargement
+        fadeOut.setOnFinished(e -> overlay.setVisible(false));
+
+        // Apparition du menu
+        FadeTransition headerFade = new FadeTransition(Duration.millis(500), header);
+        headerFade.setToValue(1);
+        
+        FadeTransition carouselFade = new FadeTransition(Duration.millis(500), carousel);
+        carouselFade.setToValue(1);
+        
+        FadeTransition bottomFade = new FadeTransition(Duration.millis(500), bottom);
+        bottomFade.setToValue(1);
+
+        SequentialTransition seq = new SequentialTransition(
+            fadeOut, 
+            new ParallelTransition(headerFade, carouselFade, bottomFade)
+        );
+        seq.play();
+    }
+
+    private Image loadImg(String path, double w, double h) {
+        try {
+            URL url = getClass().getResource(path);
+            if (url == null) return new Image(new java.io.ByteArrayInputStream(new byte[0]), w, h, true, true);
+            return new Image(url.toExternalForm(), w, h, true, true);
+        } catch (Exception e) { return null; }
+    }
+
+    private static class Item {
+        String label;
+        String imgPath;
+        Runnable action;
+        Item(String label, String imgPath, Runnable action) {
+            this.label = label;
+            this.imgPath = imgPath;
+            this.action = action;
+        }
     }
 }
