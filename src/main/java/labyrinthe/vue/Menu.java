@@ -144,12 +144,12 @@ public class Menu extends StackPane {
         }
 
         Item[] items = new Item[] {
-                new Item("Mode Libre", "/images/buttonsimgs/bouton-1.png", menuController::onLibre),
-                new Item("Mode Progressif", "/images/buttonsimgs/bouton-2.png", menuController::onProgression),
-                new Item("Mode Père", "/images/buttonsimgs/bouton-3.png", menuController::onParent),
-                new Item("Memory Game", "/images/buttonsimgs/bouton-4.png", menuController::onMemory),
-                new Item("Mode Endless", "/images/buttonsimgs/bouton-5.png", menuController::onEndless),
-                new Item("Quitter", "/images/buttonsimgs/bouton-6.png", menuController::onQuit)
+            new Item("Mode Libre", "/images/buttonsimgs/bouton-1.png", menuController::onLibre),
+            new Item("Mode Progressif", "/images/buttonsimgs/bouton-2.png", menuController::onProgression),
+            new Item("Mode Père", "/images/buttonsimgs/bouton-3.png", menuController::onParent),
+            new Item("Memory Game", "/images/buttonsimgs/bouton-4.png", menuController::onMemory),
+            new Item("Mode Endless", "/images/buttonsimgs/bouton-5.png", menuController::onEndless),
+            new Item("Quitter", "/images/buttonsimgs/bouton-6.png", menuController::onQuit)
         };
 
         // Build cards
@@ -238,28 +238,28 @@ public class Menu extends StackPane {
             Region tile = tiles[i];
             Text caption = captions[i];
 
-            // Target values
-            double targetImgOpacity = isSelected ? 0.5 : (Math.abs(i - index) == 1 ? 0.15 : 0.05);
+            // Target values (make image more visible on selection, faster animations)
+            double targetImgOpacity = isSelected ? 0.65 : (Math.abs(i - index) == 1 ? 0.16 : 0.06);
             double targetScale = isSelected ? 1.10 : (Math.abs(i - index) == 1 ? 1.0 : 0.94);
 
-            // Tile emphasis: keep yellow base, strengthen border/shadow on selection
-            tile.setStyle("-fx-background-color: linear-gradient(#ffd000, #ffb800); -fx-background-radius: 10; -fx-border-color: " + (isSelected ? "rgba(255,255,255,0.55)" : "rgba(0,0,0,0.25)") + "; -fx-border-radius: 10; -fx-border-width: 2;");
+            // Tile emphasis: keep yellow base, more subtle glow/border
+            tile.setStyle("-fx-background-color: linear-gradient(#ffd000, #ffb800); -fx-background-radius: 10; -fx-border-color: " + (isSelected ? "rgba(255,255,255,0.38)" : "rgba(0,0,0,0.25)") + "; -fx-border-radius: 10; -fx-border-width: 2;");
             DropShadow ds = new DropShadow();
-            ds.setColor(Color.rgb(0, 0, 0, isSelected ? 0.45 : 0.20));
-            ds.setRadius(isSelected ? 18 : 8);
-            ds.setSpread(isSelected ? 0.18 : 0.08);
+            ds.setColor(Color.rgb(0, 0, 0, isSelected ? 0.35 : 0.18));
+            ds.setRadius(isSelected ? 12 : 6);
+            ds.setSpread(isSelected ? 0.10 : 0.06);
             tile.setEffect(ds);
 
             // Caption emphasis
             caption.setStyle(isSelected ? "-fx-fill: white; -fx-font-weight: bold;" : "-fx-fill: #f2f2f2;");
 
             if (animate) {
-                // Overlay fade only
-                FadeTransition ft = new FadeTransition(Duration.millis(220), iv);
+                // Overlay fade only (faster)
+                FadeTransition ft = new FadeTransition(Duration.millis(140), iv);
                 ft.setToValue(targetImgOpacity);
 
-                // Slight scale on the card when selected
-                ScaleTransition st = new ScaleTransition(Duration.millis(220), card);
+                // Slight scale on the card when selected (faster)
+                ScaleTransition st = new ScaleTransition(Duration.millis(140), card);
                 st.setToX(targetScale);
                 st.setToY(targetScale);
 
