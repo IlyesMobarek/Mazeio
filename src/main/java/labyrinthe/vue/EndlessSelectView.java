@@ -17,8 +17,7 @@ import java.net.URL;
 import java.util.function.Function;
 
 /**
- * EndlessSelectView construit uniquement la structure visuelle.
- * Toute interaction est déléguée au contrôleur + modèle.
+ * EndlessSelectView construit la view pour la sélection des options en mode infini.
  */
 public class EndlessSelectView extends BorderPane {
 
@@ -61,6 +60,7 @@ public class EndlessSelectView extends BorderPane {
         setTop(top);
 
         scoreLabel.getStyleClass().add("title");
+        rerollLabel.getStyleClass().add("title");
 
         VBox centerBox = new VBox(10, scoreLabel, optionRow);
         centerBox.setAlignment(Pos.CENTER);
