@@ -78,8 +78,8 @@ public class Menu extends StackPane {
         if (overlay != null) getChildren().add(overlay);
 
         try {
-            stage.setFullScreen(true);
-            stage.setFullScreenExitHint("");
+        stage.setFullScreen(true);
+        stage.setFullScreenExitHint("");
         } catch (Exception e) { /* Ignorer */ }
 
         // Construction du menu
@@ -100,7 +100,7 @@ public class Menu extends StackPane {
         items = new Item[] {
             new Item("Mode Libre", "/images/buttonsimgs/bouton-1.png", 0),
             new Item("Mode Progressif", "/images/buttonsimgs/bouton-2.png", 1),
-            new Item("Mode Père", "/images/buttonsimgs/bouton-3.png", 2),
+            new Item("Mode Parent", "/images/buttonsimgs/bouton-3.png", 2),
             new Item("Memory Game", "/images/buttonsimgs/bouton-4.png", 3),
             new Item("Mode Endless", "/images/buttonsimgs/bouton-5.png", 4),
             new Item("Quitter", "/images/buttonsimgs/bouton-6.png", 5)
@@ -186,7 +186,7 @@ public class Menu extends StackPane {
             if (isSelected) {
                 tile.setStroke(Color.WHITE);
                 tile.setFill(Color.web("#ffdd00"));
-            } else {
+        } else {
                 tile.setStroke(Color.TRANSPARENT);
                 tile.setFill(Color.web("#cca700"));
             }

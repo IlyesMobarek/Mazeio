@@ -1,63 +1,153 @@
 package labyrinthe.vue;
 
+import javafx.animation.KeyFrame;
+import javafx.animation.ParallelTransition;
+import javafx.animation.ScaleTransition;
+import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import labyrinthe.controlleur.ParentModeSelectController;
 
 import java.net.URL;
 
 /**
- * Vue simple inspirée du menu principal pour sélectionner la variante du mode parent.
+ * Sélecteur de sous-mode Parent (Parent / Mère) avec un carrousel style PS4.
  */
 public class ParentModeSelectView extends StackPane {
 
     private final ParentModeSelectController controller;
+    private final HBox carousel;
+    private final Label footer;
+    private Card[] cards;
+    private int currentIndex = 0;
 
     public ParentModeSelectView(Stage stage) {
         Image bg = new Image(must("/images/fullground.png").toExternalForm(), false);
         ImageView bgView = new ImageView(bg);
         bgView.setPreserveRatio(false);
-        bgView.setSmooth(true);
         bgView.fitWidthProperty().bind(widthProperty());
         bgView.fitHeightProperty().bind(heightProperty());
 
-        Image logoImg = new Image(must("/images/logo.png").toExternalForm(), 280, 120, true, true);
-        ImageView logo = new ImageView(logoImg);
+        ImageView logo = new ImageView(new Image(must("/images/logo.png").toExternalForm(), 280, 120, true, true));
         logo.setPreserveRatio(true);
-
-        Label title = new Label("CHOISISSEZ VOTRE MODE");
+        Label title = new Label("CHOISIR LE MODE PARENT");
         title.getStyleClass().add("title");
-        Label subtitle = new Label("Le mode Père poursuit l'enfant, le mode Mère ramène le bébé vers vous.");
-        subtitle.setStyle("-fx-text-fill: #f4f4f4; -fx-font-size: 18px; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.75), 6, 0, 0, 1); -fx-wrap-text: true;");
-        subtitle.setWrapText(true);
+        Label subtitle = new Label("Parent: le parent poursuit le bébé • Mère: le bébé vient vers vous");
+        subtitle.setStyle("-fx-text-fill:#f4f4f4;-fx-font-size:16px;-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.75),6,0,0,1);");
 
-        Button fatherBtn = new Button("Mode Père");
-        Button motherBtn = new Button("Mode Mère");
-        Button backBtn = new Button("Retour");
+        VBox header = new VBox(8, logo, title, subtitle);
+        header.setAlignment(Pos.TOP_CENTER);
+        header.setPadding(new Insets(40, 0, 10, 0));
 
-        fatherBtn.getStyleClass().add("menu-btn");
-        motherBtn.getStyleClass().add("menu-btn");
-        backBtn.getStyleClass().add("menu-btn");
+        this.carousel = new HBox(30);
+        carousel.setAlignment(Pos.CENTER);
+        carousel.setTranslateY(-10);
+
+        this.footer = new Label("");
+        footer.setTextFill(Color.WHITE);
+        footer.setStyle("-fx-font-size: 24px; -fx-font-weight:bold; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8), 5,0,0,1);")
+        ;
+        VBox bottom = new VBox(footer);
+        bottom.setAlignment(Pos.BOTTOM_CENTER);
+        bottom.setPadding(new Insets(0,0,40,0));
+
+        getChildren().addAll(bgView, header, carousel, bottom);
+        getStylesheets().add(must("/styles/menu.css").toExternalForm());
 
         this.controller = new ParentModeSelectController(stage, this);
-        fatherBtn.setOnAction(e -> controller.onFather());
-        motherBtn.setOnAction(e -> controller.onMother());
-        backBtn.setOnAction(e -> controller.onBack());
 
-        VBox box = new VBox(16, logo, title, subtitle, fatherBtn, motherBtn, backBtn);
-        box.setAlignment(Pos.CENTER);
-        box.setPadding(new Insets(20));
-        box.setMaxWidth(560);
+        // Build three cards: Parent, Mère, Retour
+        cards = new Card[] {
+            new Card("Mode Père", "/images/buttonsimgs/bouton-3.png", () -> controller.onFather()),
+            new Card("Mode Mère", "/images/buttonsimgs/bouton-4.png", () -> controller.onMother()),
+            new Card("Retour", "/images/buttonsimgs/bouton-6.png", () -> controller.onBack())
+        };
 
-        getChildren().addAll(bgView, box);
-        getStylesheets().add(must("/styles/menu.css").toExternalForm());
+        for (int i = 0; i < cards.length; i++) {
+            final int idx = i;
+            StackPane node = cards[i].node;
+            node.setOnMouseEntered(e -> { if (currentIndex != idx) { currentIndex = idx; updateSelection(true); } });
+            node.setOnMouseClicked(e -> cards[currentIndex].fire());
+            carousel.getChildren().add(node);
+        }
+
+        updateSelection(false);
+
+        setFocusTraversable(true);
+        setOnKeyPressed(e -> {
+            if (e.getCode() == KeyCode.LEFT) { currentIndex = (currentIndex + cards.length - 1) % cards.length; updateSelection(true); }
+            else if (e.getCode() == KeyCode.RIGHT) { currentIndex = (currentIndex + 1) % cards.length; updateSelection(true); }
+            else if (e.getCode() == KeyCode.ENTER) { cards[currentIndex].fire(); }
+        });
+    }
+
+    private void updateSelection(boolean animate) {
+        for (int i = 0; i < cards.length; i++) {
+            boolean sel = (i == currentIndex);
+            cards[i].setSelected(sel, animate);
+        }
+        footer.setText(cards[currentIndex].label.getText());
+    }
+
+    private static class Card {
+        final StackPane node;
+        final Rectangle tile;
+        final ImageView image;
+        final Label label;
+        final Runnable onActivate;
+
+        Card(String text, String imgPath, Runnable onActivate) {
+            this.onActivate = onActivate;
+            this.node = new StackPane();
+            node.setPrefSize(160, 160);
+            node.setMaxSize(160, 160);
+            this.tile = new Rectangle(160, 160);
+            tile.setArcWidth(14);
+            tile.setArcHeight(14);
+            tile.setFill(Color.web("#ffd000"));
+            tile.setStroke(Color.TRANSPARENT);
+            tile.setStrokeWidth(3);
+
+            this.image = new ImageView(new Image(must(imgPath).toExternalForm(), 130, 130, true, true));
+            this.image.setOpacity(0.6);
+
+            this.label = new Label(text);
+            this.label.setStyle("-fx-text-fill:white;-fx-font-weight:bold;-fx-font-size:16px; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.8),5,0,0,1);");
+            StackPane.setAlignment(label, Pos.BOTTOM_CENTER);
+            StackPane.setMargin(label, new Insets(0,0,6,0));
+
+            node.getChildren().addAll(tile, image, label);
+        }
+
+        void setSelected(boolean selected, boolean animate) {
+            double targetScale = selected ? 1.15 : 0.95;
+            double targetOpacity = selected ? 1.0 : 0.6;
+            if (animate) {
+                ScaleTransition st = new ScaleTransition(Duration.millis(150), node);
+                st.setToX(targetScale);
+                st.setToY(targetScale);
+                st.play();
+            } else {
+                node.setScaleX(targetScale);
+                node.setScaleY(targetScale);
+            }
+            image.setOpacity(targetOpacity);
+            tile.setStroke(selected ? Color.WHITE : Color.TRANSPARENT);
+            tile.setFill(Color.web(selected ? "#ffdd00" : "#cca700"));
+        }
+
+        void fire() { if (onActivate != null) onActivate.run(); }
     }
 
     private URL must(String path) {

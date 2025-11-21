@@ -140,14 +140,9 @@ public class LocalMazeParentView extends BorderPane implements GameObserver {
             this.game = gp;
             Stage s = (Stage) getScene().getWindow();
             PopupOverlay.showInfo(s, "Victoire", "Le parent a retrouvé l'enfant !", () -> {
-                if (SaveSession.get() != null && SaveSession.getProgressMode() == GameProgressMode.PARENT) {
-                    WorldSelectView w = new WorldSelectView(
-                            SaveSession.get(),
-                            GameProgressMode.PARENT,
-                            SaveSession.getManager(),
-                            SaveSession.isParentMotherMode()
-                    );
-                    SceneUtils.replaceRoot(s, w, getWidth(), getHeight());
+                if (SaveSession.getProgressMode() == GameProgressMode.PARENT) {
+                    ParentModeSelectView sel = new ParentModeSelectView(s);
+                    SceneUtils.replaceRoot(s, sel, getWidth(), getHeight());
                 } else {
                     Menu menu = new Menu(s, false);
                     SceneUtils.replaceRoot(s, menu, getWidth(), getHeight());
