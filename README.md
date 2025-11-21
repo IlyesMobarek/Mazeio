@@ -114,6 +114,24 @@ Le déverrouillage des mondes s’effectue en réussissant un défi au moins dan
 
 * Le générateur “parfait” vise un chemin unique entrée -> sortie et un rendu jouable, selon les paramètres extrêmes, l’unicité globale entre toutes paires peut différer de la définition théorique stricte.
 
+
+## Modes de Jeu Originaux
+
+**Mode Parent (Poursuite)** : Incarnez un parent qui doit rattraper son enfant.
+- **Mode Père** : L'enfant est turbulent et se déplace aléatoirement à chaque tour.
+- **Mode Mère** : Variante stratégique où l'enfant tente de se rapprocher de vous à chaque tour.
+
+**Memory Game (Hardcore)** :
+- **Phase 1** : Vous avez 15 secondes pour mémoriser le chemin en vue globale.
+- **Phase 2** : La vue bascule en local avec brouillard. Vous avez **40 secondes** pour retrouver la sortie de mémoire.
+  *Un challenge visuel et chronométré sous pression.*
+
+## Audio & Ambiance
+
+- **Musique de fond** : Composition originale (créée uniquement pour ce jeu par Ilyes MOBAREK) intégrée via la bibliothèque `javafx-media`.
+- **Gestion sonore** : Bouton mute dynamique et arrêt automatique des flux audio lors du retour au menu pour éviter les superpositions.
+
+
 ## Crédits
 
 **Dimitri Kaimakliotis**
