@@ -119,7 +119,11 @@ public class ParentModeSelectView extends StackPane {
             tile.setStroke(Color.TRANSPARENT);
             tile.setStrokeWidth(3);
 
-            this.image = new ImageView(new Image(must(imgPath).toExternalForm(), 130, 130, true, true));
+            URL u = ParentModeSelectView.class.getResource(imgPath);
+            if (u == null) {
+                u = ParentModeSelectView.class.getResource(\"/images/fulllogo.png\");
+            }
+            this.image = new ImageView(new Image(u.toExternalForm(), 130, 130, true, true));
             this.image.setOpacity(0.6);
 
             this.label = new Label(text);
