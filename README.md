@@ -4,6 +4,12 @@
 
 Jeu de labyrinthes développé en **Java/JavaFX**. Deux modes sont proposés (Libre et Progression) avec plusieurs étapes (mondes) et trois niveaux de difficulté par étape. Le jalon 2 introduit les labyrinthes parfaits (chemin unique imposé) et de nouvelles mécaniques de visibilité.
 
+## Lien utile
+
+- [Suivi](suivi.md)
+- [Rendu de Dev efficace](rendu_UE2.md)
+- [Explications]()
+
 
 
 ## Démarrage rapide
