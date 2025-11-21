@@ -26,6 +26,8 @@ public class LocalMazeView extends BorderPane implements GameObserver {
     private final GameController controller;
     private StandardGame game;
     private final MazeCanvas canvas = new MazeCanvas();
+    private final Label timeLabel = new Label("00:00");
+    private Timeline uiTimer;
 
 
     private boolean externalControl = false; // si vrai, clavier géré ailleurs
@@ -45,8 +47,12 @@ public class LocalMazeView extends BorderPane implements GameObserver {
         logoBar.setAlignment(Pos.TOP_CENTER);
         logoBar.setPadding(new Insets(10, 20, 0, 20));
 
+        timeLabel.setStyle("-fx-font-size: 28px; -fx-text-fill: #ffffff; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.85), 10, 0, 0, 2);");
+        HBox timerBox = new HBox(timeLabel);
+        timerBox.setAlignment(Pos.CENTER);
+        timerBox.setPadding(new Insets(4, 0, 4, 0));
 
-        VBox top = new VBox(10, logoBar);
+        VBox top = new VBox(10, logoBar, timerBox);
         top.setPadding(new Insets(10, 10, 0, 10));
         setTop(top);
 
@@ -93,6 +99,7 @@ public class LocalMazeView extends BorderPane implements GameObserver {
 
         controller.addObserver(this);
         requestFocus();
+        startUITimer();
     }
 
 
@@ -171,6 +178,17 @@ public class LocalMazeView extends BorderPane implements GameObserver {
             }
         };
         NavigationUtils.showVictory(s, estLibre, cfg, this.game, regenerate);
+    }
+
+    private void startUITimer() {
+        if (uiTimer != null) uiTimer.stop();
+        uiTimer = new Timeline(new KeyFrame(Duration.seconds(0.1), e -> {
+            if (game != null) {
+                timeLabel.setText(game.getFormattedTime());
+            }
+        }));
+        uiTimer.setCycleCount(Timeline.INDEFINITE);
+        uiTimer.play();
     }
 }
 
