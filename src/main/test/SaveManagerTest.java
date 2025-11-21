@@ -1,4 +1,3 @@
-package labyrinthe.test;
 
 import labyrinthe.modele.*;
 import org.junit.jupiter.api.*;
@@ -79,7 +78,7 @@ public class SaveManagerTest {
     @Test
     @DisplayName("SaveManager doit avoir les bonnes constantes")
     void save_manager_should_have_correct_constants() {
-        assertEquals(3, saveManager.getWorldCount());
+        assertEquals(6, saveManager.getWorldCount());
         assertEquals(5, saveManager.getSlotCount());
     }
 

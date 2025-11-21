@@ -1,4 +1,3 @@
-package labyrinthe.test;
 
 import labyrinthe.modele.*;
 import org.junit.jupiter.api.*;
@@ -30,19 +29,23 @@ public class IntegrationTest {
         StandardGame StandardGame = new StandardGame(player, maze);
 
         // 4. Simuler une partie
-        StandardGame.startTimer();
 
         // Simuler quelques mouvements
         int moves = 0;
         while (moves < 5 && !player.getPosition().equals(maze.getExit())) {
             boolean moved = false;
             // Essayer de se déplacer dans une direction aléatoire
-            if (player.move(1, 0, maze)) moved = true;
-            else if (player.move(0, 1, maze)) moved = true;
-            else if (player.move(-1, 0, maze)) moved = true;
-            else if (player.move(0, -1, maze)) moved = true;
+            if (player.move(1, 0, maze))
+                moved = true;
+            else if (player.move(0, 1, maze))
+                moved = true;
+            else if (player.move(-1, 0, maze))
+                moved = true;
+            else if (player.move(0, -1, maze))
+                moved = true;
 
-            if (moved) moves++;
+            if (moved)
+                moves++;
         }
 
         StandardGame.stopTimer();
@@ -62,26 +65,26 @@ public class IntegrationTest {
     @DisplayName("Mode progression complet avec 3 étapes")
     void progression_mode_complete_flow() {
         Profil profil = new Profil("ProgressionTest");
-        
+
         // Étape 1 : Monde facile
         assertEquals(0, profil.getMondeIndex());
         assertEquals("facile.csv", profil.getMonde());
-        
+
         // Avancer dans l'étape 1
         profil.debloquerNiveauSuivant(); // Niveau 1
         assertEquals(0, profil.getMondeIndex());
         assertEquals(1, profil.getNiveauIndex());
-        
+
         profil.debloquerNiveauSuivant(); // Niveau 2
         assertEquals(0, profil.getMondeIndex());
         assertEquals(2, profil.getNiveauIndex());
-        
+
         // Passer à l'étape 2 : Monde moyen
         profil.debloquerNiveauSuivant(); // Monde 1, Niveau 0
         assertEquals(1, profil.getMondeIndex());
         assertEquals(0, profil.getNiveauIndex());
         assertEquals("moyens.csv", profil.getMonde());
-        
+
         // Passer à l'étape 3 : Monde difficile
         profil.setNiveauIndex(2);
         profil.debloquerNiveauSuivant(); // Monde 2, Niveau 0
@@ -92,10 +95,10 @@ public class IntegrationTest {
 
     @ParameterizedTest
     @CsvSource({
-        "5, 5, 20",
-        "10, 10, 30", 
-        "15, 15, 40",
-        "20, 20, 50"
+            "5, 5, 20",
+            "10, 10, 30",
+            "15, 15, 40",
+            "20, 20, 50"
     })
     @DisplayName("Génération de labyrinthes avec différentes tailles et pourcentages")
     void maze_generation_with_different_parameters(int width, int height, int wallPercent) {
@@ -111,7 +114,8 @@ public class IntegrationTest {
         assertTrue(maze.isFree(maze.getExit().getX(), maze.getExit().getY()));
 
         // Vérifier qu'il existe un chemin
-        assertTrue(hasPath(maze), "Labyrinthe " + width + "x" + height + " avec " + wallPercent + "% de murs doit avoir un chemin");
+        assertTrue(hasPath(maze),
+                "Labyrinthe " + width + "x" + height + " avec " + wallPercent + "% de murs doit avoir un chemin");
     }
 
     @Test
@@ -153,31 +157,31 @@ public class IntegrationTest {
     @DisplayName("Test de sauvegarde/chargement avec données complexes")
     void save_load_complex_data() throws IOException {
         SaveManager saveManager = new SaveManager();
-        
+
         // Créer plusieurs profils avec différents états
         Profil profil1 = new Profil("Player1", 0, 0);
         Profil profil2 = new Profil("Player2", 1, 2);
         Profil profil3 = new Profil("Player3", 2, 1);
-        
+
         // Créer des sauvegardes
         Save save1 = saveManager.createNewSave(profil1.getNom());
         Save save2 = saveManager.createNewSave(profil2.getNom());
         Save save3 = saveManager.createNewSave(profil3.getNom());
-        
+
         // Sauvegarder dans différents slots
         saveManager.saveSlot(1, save1);
         saveManager.saveSlot(2, save2);
         saveManager.saveSlot(3, save3);
-        
+
         // Charger et vérifier
         Optional<Save> loaded1 = saveManager.loadSlot(1);
         Optional<Save> loaded2 = saveManager.loadSlot(2);
         Optional<Save> loaded3 = saveManager.loadSlot(3);
-        
+
         assertTrue(loaded1.isPresent());
         assertTrue(loaded2.isPresent());
         assertTrue(loaded3.isPresent());
-        
+
         assertEquals("Player1", loaded1.get().getName());
         assertEquals("Player2", loaded2.get().getName());
         assertEquals("Player3", loaded3.get().getName());
@@ -187,18 +191,18 @@ public class IntegrationTest {
     @DisplayName("Test de récupération après erreur")
     void error_recovery_test() throws IOException {
         SaveManager saveManager = new SaveManager();
-        
+
         // Sauvegarder quelque chose
         Save save = saveManager.createNewSave("RecoveryTest");
         saveManager.saveSlot(1, save);
-        
+
         // Vérifier que ça fonctionne
         assertTrue(saveManager.loadSlot(1).isPresent());
-        
+
         // Supprimer et recréer
         saveManager.deleteSlot(1);
         assertFalse(saveManager.loadSlot(1).isPresent());
-        
+
         // Recréer
         Save newSave = saveManager.createNewSave("RecoveryTest2");
         saveManager.saveSlot(1, newSave);
@@ -212,11 +216,12 @@ public class IntegrationTest {
         queue.add(maze.getEntry());
         visited[maze.getEntry().getY()][maze.getEntry().getX()] = true;
 
-        int[][] directions = {{1,0}, {-1,0}, {0,1}, {0,-1}};
+        int[][] directions = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
 
         while (!queue.isEmpty()) {
             Position current = queue.poll();
-            if (current.equals(maze.getExit())) return true;
+            if (current.equals(maze.getExit()))
+                return true;
 
             for (int[] dir : directions) {
                 int newX = current.getX() + dir[0];

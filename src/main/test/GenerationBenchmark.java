@@ -1,4 +1,3 @@
-package labyrinthe;
 
 import labyrinthe.modele.MazeGeneratorFactory;
 import labyrinthe.modele.MazeGeneratorStrategy;

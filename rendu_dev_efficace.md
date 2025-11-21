@@ -172,10 +172,10 @@ Méthode: tailles `(n, 2n)` avec trois pourcentages de murs (20 %, 30 %, 50 %), 
 
 | Taille (n x 2n) | 20% Murs (ms) | 30% Murs (ms) | 50% Murs (ms) |
 |-----------------|---------------|---------------|---------------|
-| (10 x 20)       | 3             | 11            | 2             |
-| (50 x 100)      | 224           | 225           | 587           |
-| (100 x 200)     | 2204          | 3465          | 7949          |
-| (200 x 400)     | 34115         | 55537         | 126582        |
+| (10 x 20)       | 4             | 5             | 4             |
+| (50 x 100)      | 289           | 311           | 416           |
+| (100 x 200)     | 1548          | 2447          | 5538          |
+| (200 x 400)     | 25623         | 41691         | 96804        |
 
 Conclusion: la génération aléatoire devient rapidement coûteuse quand la taille et le pourcentage de murs augmentent. Cela est cohérent avec l’algorithme: chaque tentative d’ajout de mur vérifie la connectivité par BFS, en O(N) par appel, répété de nombreuses fois. À l’inverse, la génération parfaite visite linéairement les cases (O(N)).
 

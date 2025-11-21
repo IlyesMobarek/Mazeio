@@ -7,7 +7,7 @@ Jeu de labyrinthes développé en **Java/JavaFX**. Deux modes sont proposés (Li
 ## Lien utile
 
 - [Suivi](suivi.md)
-- [Rendu de Dev efficace](rendu_UE2.md)
+- [Rendu de Dev efficace](rendu_dev_efficace.md)
 - [Explications]()
 
 
