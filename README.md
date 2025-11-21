@@ -13,7 +13,7 @@ Pour lancer le projet sur votre machine, suivez les étapes ci-dessous.
 **Prérequis**
 * Un JDK (Java Development Kit), version 17 ou supérieure.
 * Le SDK de JavaFX.
-* Un IDE comme IntelliJ IDEA ou Eclipse.
+* Avoir Maven
 
 ## Lancer l’application
 
@@ -27,14 +27,9 @@ git branch -M main
 git push -uf origin main
 ```
 
-- [ ] **2. Ouvrir dans votre IDE**
-  Ouvrez le projet en tant que projet Maven/Gradle ou projet standard.
 
-- [ ] **3. Configurer JavaFX**
-  Assurez-vous que le SDK de JavaFX est bien configuré comme bibliothèque globale ou ajouté aux options de la VM dans votre configuration de lancement.
-
-- [ ] **4. Lancer le jeu**
-  Exécutez la méthode `main` de la classe `labyrinthe.App`. Le menu principal se lance en plein écran.
+- [ ] **Lancer le jeu**
+  - Exécutez la méthode `main` de la classe `labyrinthe.App`. Le menu principal se lance en plein écran.
 
 ## Fonctionnalités (Jalon 1 + Jalon 2)
 
