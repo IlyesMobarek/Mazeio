@@ -10,6 +10,7 @@ import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
+import javafx.application.Platform;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -70,7 +71,8 @@ public class ParentModeSelectView extends StackPane {
         // Build three cards: Parent, Mère, Retour
         cards = new Card[] {
             new Card("Mode Père", "/images/buttonsimgs/bouton-3.png", () -> controller.onFather()),
-            new Card("Mode Mère", "/images/buttonsimgs/bouton-4.png", () -> controller.onMother()),
+            // Utiliser la même image que pour le mode Père
+            new Card("Mode Mère", "/images/buttonsimgs/bouton-3.png", () -> controller.onMother()),
             new Card("Retour", "/images/buttonsimgs/bouton-6.png", () -> controller.onBack())
         };
 
@@ -89,6 +91,13 @@ public class ParentModeSelectView extends StackPane {
             if (e.getCode() == KeyCode.LEFT) { currentIndex = (currentIndex + cards.length - 1) % cards.length; updateSelection(true); }
             else if (e.getCode() == KeyCode.RIGHT) { currentIndex = (currentIndex + 1) % cards.length; updateSelection(true); }
             else if (e.getCode() == KeyCode.ENTER) { cards[currentIndex].fire(); }
+        });
+        // Assurer que la vue prend le focus quand elle est affichée
+        Platform.runLater(this::requestFocus);
+        sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene != null) {
+                Platform.runLater(this::requestFocus);
+            }
         });
     }
 
@@ -121,7 +130,7 @@ public class ParentModeSelectView extends StackPane {
 
             URL u = ParentModeSelectView.class.getResource(imgPath);
             if (u == null) {
-                u = ParentModeSelectView.class.getResource(\"/images/fulllogo.png\");
+                u = ParentModeSelectView.class.getResource("/images/fulllogo.png");
             }
             this.image = new ImageView(new Image(u.toExternalForm(), 130, 130, true, true));
             this.image.setOpacity(0.6);
