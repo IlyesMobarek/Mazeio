@@ -128,8 +128,8 @@ Graphisme : Implémentation visuelle du Brouillard (sprites de nuages) et correc
 - Audio & Ambiance :Développement du singleton AudioPlayer pour la gestion de la musique de fond (mazeiosong.mp3).
 -  Nouveaux Modes de Jeu : "Memory Game" (mémorisation chronométrée avec brouillard).
 
-* Tristan Roman-Gouin
-- Merge du mode Endless dans le master tout en ajoutant le mode memory à la liste des modes.
+* Tristan Roman-Gouin: Fusion de la branche
+  - Merge du mode Endless dans le master tout en ajoutant le mode memory à la liste des modes.
 
 #### 20 novembre 2025 — Dimitri Kaimakliotis
 - Consolidation UI (réduction des duplications) :
