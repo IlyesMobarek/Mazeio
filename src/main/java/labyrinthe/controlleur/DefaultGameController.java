@@ -68,6 +68,8 @@ public class DefaultGameController implements GameController {
     private boolean move(int dx, int dy) {
         if (game == null) return false;
         if (game instanceof MemoryGame mg) {
+            // Forcer la mise à jour de l'état mémoire (évite la dépendance aux seuls rafraîchissements UI)
+            try { mg.getFormattedTime(); } catch (Exception ignored) {}
             if (mg.isLost()) return false; // On ne bouge plus si perdu
             if (mg.isMemorizing()) return false; // On ne bouge pas pendant la mémorisation
         }
@@ -80,8 +82,9 @@ public class DefaultGameController implements GameController {
         ParentGame gp = (game instanceof ParentGame) ? (ParentGame) game : null;
         boolean hasReachedChild = gp != null && p.getPosition().equals(gp.getEnfantPosition());
 
-        // MODE PARENT : déplacer l'enfant uniquement si le parent ne l'a pas rejoint
-        if (game.isModeParent() && gp != null && !hasReachedChild) {
+        // MODE PARENT : déplacer l'enfant uniquement si le parent s'est VRAIMENT déplacé
+        // (ne pas bouger le bébé si le parent a tenté de traverser un mur sans bouger)
+        if (moved && game.isModeParent() && gp != null && !hasReachedChild) {
             gp.moveEnfant();
         }
 

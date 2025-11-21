@@ -221,6 +221,13 @@ public class GameScreen extends BorderPane {
         Game g = controller.getGame();
         if (!(g instanceof MemoryGame)) return;
         MemoryGame mg = (MemoryGame) g;
+        // Cas Game Over: couper la vue locale et afficher un écran de fin
+        if (mg.isLost()) {
+            memoryLocalActivated = true;
+            showMemoryGameOver();
+            if (memoryCheck != null) memoryCheck.stop();
+            return;
+        }
         if (!mg.isMemorizing() && !memoryLocalActivated) {
             memoryLocalActivated = true;
             // Créer localView si besoin, et n'afficher que la vue locale au centre
@@ -233,6 +240,25 @@ public class GameScreen extends BorderPane {
             setCenter(localView); // seule la vue locale au centre
             memoryCheck.stop();
         }
+    }
+
+    private void showMemoryGameOver() {
+        // Supprimer la vue locale et afficher un écran "GAME OVER"
+        VBox over = new VBox(18);
+        over.setAlignment(Pos.CENTER);
+        Label title = new Label("GAME OVER");
+        title.setStyle("-fx-font-size: 54px; -fx-text-fill: white; -fx-font-weight: bold; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.85), 12, 0, 0, 2);");
+        Label subtitle = new Label("Le temps est écoulé...");
+        subtitle.setStyle("-fx-font-size: 22px; -fx-text-fill: #dddddd; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.85), 10, 0, 0, 1);");
+        over.getChildren().addAll(title, subtitle);
+        setCenter(over);
+        // Afficher aussi une popup et retourner au menu principal à la validation
+        Stage s = (Stage) getScene().getWindow();
+        PopupOverlay.showInfo(s, "Perdu", "Le temps est écoulé... Retour au menu.", () -> {
+            AudioPlayer.stop();
+            Menu menu = new Menu(s, false);
+            labyrinthe.modele.SceneUtils.replaceRoot(s, menu, getScene().getWidth(), getScene().getHeight());
+        });
     }
 
     public void onKey(KeyEvent e) {

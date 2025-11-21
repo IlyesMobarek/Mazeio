@@ -234,7 +234,7 @@ public class MazeView extends BorderPane implements GameObserver {
         boolean hasLocalSibling = false;
         if (container instanceof HBox) {
             for (javafx.scene.Node n : ((HBox) container).getChildren()) {
-                if (n instanceof LocalMazeView) { hasLocalSibling = true; break; }
+                if (n instanceof LocalMazeView || n instanceof LocalMazeParentView) { hasLocalSibling = true; break; }
             }
         }
         if (hasLocalSibling) return;
